@@ -135,20 +135,61 @@ async function createBoxedDigitalPdf(filename: string) {
   const bold = await doc.embedFont(StandardFonts.HelveticaBold);
   const page = doc.addPage([595, 842]);
 
-  const draw = (text: string, x: number, y: number, size = 10, isBold = false) => {
+  const draw = (
+    text: string,
+    x: number,
+    y: number,
+    size = 10,
+    isBold = false,
+    color = rgb(0.1, 0.1, 0.12)
+  ) => {
     page.drawText(text, {
       x,
       y,
       size,
       font: isBold ? bold : font,
-      color: rgb(0.1, 0.1, 0.12),
+      color,
     });
   };
 
-  draw("PEP BRANDS", 50, 780, 16, true);
-  draw("PURCHASE ORDER", 410, 780, 14, true);
+  // Dark banner matching sample_4 layout
+  page.drawRectangle({
+    x: 45,
+    y: 760,
+    width: 505,
+    height: 44,
+    color: rgb(0.14, 0.14, 0.16),
+  });
+  draw("PEP BRANDS", 58, 780, 15, true, rgb(1, 1, 1));
+  draw("Procurement Department", 58, 767, 8, false, rgb(0.85, 0.85, 0.85));
+  draw("PURCHASE ORDER", 412, 780, 13, true, rgb(1, 1, 1));
 
   // Boxed header grid (two rows: labels on row 1, values on row 2)
+  page.drawRectangle({
+    x: 45,
+    y: 702,
+    width: 170,
+    height: 42,
+    borderWidth: 0.75,
+    borderColor: rgb(0.3, 0.3, 0.35),
+  });
+  page.drawRectangle({
+    x: 215,
+    y: 702,
+    width: 175,
+    height: 42,
+    borderWidth: 0.75,
+    borderColor: rgb(0.3, 0.3, 0.35),
+  });
+  page.drawRectangle({
+    x: 390,
+    y: 702,
+    width: 160,
+    height: 42,
+    borderWidth: 0.75,
+    borderColor: rgb(0.3, 0.3, 0.35),
+  });
+
   draw("Purchase Order No.", 55, 730, 9);
   draw("Order Date", 225, 730, 9);
   draw("Currency", 400, 730, 9);
@@ -157,21 +198,48 @@ async function createBoxedDigitalPdf(filename: string) {
   draw("22/11/2026", 225, 712, 11, true);
   draw("INR (Rs.)", 400, 712, 11, true);
 
+  // Supplier & Deliver To boxes
+  page.drawRectangle({
+    x: 45,
+    y: 636,
+    width: 245,
+    height: 54,
+    borderWidth: 0.75,
+    borderColor: rgb(0.3, 0.3, 0.35),
+  });
+  page.drawRectangle({
+    x: 305,
+    y: 636,
+    width: 245,
+    height: 54,
+    borderWidth: 0.75,
+    borderColor: rgb(0.3, 0.3, 0.35),
+  });
+
   draw("SUPPLIER", 55, 675, 9, true);
   draw("Green Leaf Naturals", 55, 660, 11, true);
   draw("14 Industrial Estate, Phase II, Baddi", 55, 646, 9);
 
-  draw("DELIVER TO", 320, 675, 9, true);
-  draw("PEP Brands - Bhiwandi Warehouse", 320, 660, 10, true);
+  draw("DELIVER TO", 315, 675, 9, true);
+  draw("PEP Brands - Bhiwandi Warehouse", 315, 660, 10, true);
 
-  // Table with Sr. column
+  // Table with Sr. column + borders
   const hdrY = 600;
+  page.drawRectangle({
+    x: 45,
+    y: hdrY - 7,
+    width: 505,
+    height: 22,
+    color: rgb(0.95, 0.95, 0.96),
+    borderWidth: 0.75,
+    borderColor: rgb(0.3, 0.3, 0.35),
+  });
   draw("Sr.", 50, hdrY, 10, true);
   draw("Item Code", 85, hdrY, 10, true);
   draw("Item Description", 160, hdrY, 10, true);
   draw("Qty", 365, hdrY, 10, true);
   draw("Rate (Rs.)", 420, hdrY, 10, true);
-  draw("Amount (Rs.)", 495, hdrY, 10, true);
+  draw("Amount (Rs.)", 480, hdrY, 10, true);
 
   const lines = [
     ["1", "HY-305", "Niacinamide Face Toner 150ml", "600", "88.00", "52,800.00"],
@@ -182,17 +250,33 @@ async function createBoxedDigitalPdf(filename: string) {
 
   let y = 576;
   for (const row of lines) {
+    page.drawRectangle({
+      x: 45,
+      y: y - 7,
+      width: 505,
+      height: 22,
+      borderWidth: 0.5,
+      borderColor: rgb(0.55, 0.55, 0.6),
+    });
     draw(row[0], 50, y, 10);
     draw(row[1], 85, y, 10);
     draw(row[2], 160, y, 10);
     draw(row[3], 365, y, 10);
     draw(row[4], 425, y, 10);
-    draw(row[5], 498, y, 10);
+    draw(row[5], 492, y, 10);
     y -= 22;
   }
 
-  draw("Grand Total", 400, y - 16, 11, true);
-  draw("Rs. 1,91,400.00", 475, y - 16, 11, true);
+  page.drawRectangle({
+    x: 365,
+    y: y - 24,
+    width: 185,
+    height: 24,
+    borderWidth: 0.75,
+    borderColor: rgb(0.3, 0.3, 0.35),
+  });
+  draw("Grand Total", 374, y - 16, 11, true);
+  draw("Rs. 1,91,400.00", 460, y - 16, 11, true);
 
   fs.writeFileSync(path.join(OUT_DIR, filename), await doc.save());
 }
