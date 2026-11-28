@@ -151,3 +151,12 @@ export function isValidPdfMagicHeader(bytes: Uint8Array): boolean {
     bytes[4] === 0x2d
   );
 }
+
+const UUID_SEG = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
+
+export function isOwnedStoragePath(storagePath: string, userId: string): boolean {
+  if (!storagePath || storagePath.includes("..")) return false;
+  const escapedUser = userId.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const pattern = new RegExp(`^pos/${escapedUser}/${UUID_SEG}\\.pdf$`, "i");
+  return pattern.test(storagePath);
+}

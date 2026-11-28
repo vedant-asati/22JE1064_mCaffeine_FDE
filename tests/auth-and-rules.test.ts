@@ -8,7 +8,7 @@ import {
 import { normalizeGeminiOcrPayload } from "@/lib/gemini-ocr";
 import { parsePositionedTextItems } from "@/lib/pdf-parser";
 import { normalizeLineItems } from "@/lib/po-service";
-import { isValidPdfMagicHeader } from "@/lib/storage";
+import { isOwnedStoragePath, isValidPdfMagicHeader } from "@/lib/storage";
 
 describe("auth helpers", () => {
   it("hashes and verifies passwords with bcrypt", async () => {
@@ -36,9 +36,15 @@ describe("auth helpers", () => {
 });
 
 describe("storage and line normalization guards", () => {
-  it("validates %PDF- magic bytes", () => {
+  it("validates %PDF- magic bytes and strict user-owned storage paths", () => {
     expect(isValidPdfMagicHeader(new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d]))).toBe(true);
     expect(isValidPdfMagicHeader(new Uint8Array([0x50, 0x4b, 0x03, 0x04, 0x00]))).toBe(false);
+
+    const uid = "11111111-1111-1111-1111-111111111111";
+    const fid = "22222222-2222-2222-2222-222222222222";
+    expect(isOwnedStoragePath(`pos/${uid}/${fid}.pdf`, uid)).toBe(true);
+    expect(isOwnedStoragePath(`pos/${uid}/../other/${fid}.pdf`, uid)).toBe(false);
+    expect(isOwnedStoragePath(`pos/${uid}/arbitrary.txt`, uid)).toBe(false);
   });
 
   it("rejects non-positive quantities or unit prices in normalizeLineItems", () => {

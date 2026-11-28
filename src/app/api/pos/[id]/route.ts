@@ -15,6 +15,7 @@ import {
 import {
   computeSha256Hex,
   downloadPdfBytes,
+  isOwnedStoragePath,
   isValidPdfMagicHeader,
   MAX_PDF_BYTES,
 } from "@/lib/storage";
@@ -82,7 +83,7 @@ export async function PATCH(
 
     let pdfSha256: string | undefined;
     if (parsed.data.pdfStoragePath) {
-      if (!parsed.data.pdfStoragePath.startsWith(`pos/${user.id}/`)) {
+      if (!isOwnedStoragePath(parsed.data.pdfStoragePath, user.id)) {
         return apiError(403, "Unauthorized storage object path.");
       }
       const bytes = await downloadPdfBytes(parsed.data.pdfStoragePath);

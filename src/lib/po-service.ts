@@ -10,6 +10,7 @@ import {
   type PoStatus,
 } from "@/db/schema";
 import { hasRole, type AuthUser } from "@/lib/auth";
+import { isOwnedStoragePath } from "@/lib/storage";
 import {
   parseCurrencyToPaise,
   parsePoDateToIso,
@@ -400,7 +401,7 @@ export async function createPurchaseOrderForUser(
   if (documentTotalPaise === null || documentTotalPaise <= 0) {
     return { ok: false, status: 400, error: "PO total must be a positive amount." };
   }
-  if (!input.pdfStoragePath || !input.pdfStoragePath.startsWith(`pos/${user.id}/`)) {
+  if (!input.pdfStoragePath || !isOwnedStoragePath(input.pdfStoragePath, user.id)) {
     return { ok: false, status: 400, error: "Valid uploaded PDF reference is required." };
   }
   if (!input.pdfOriginalName?.trim()) {
@@ -595,7 +596,7 @@ export async function updatePurchaseOrderForUser(
     input.pdfStoragePath !== existing.pdfStoragePath;
 
   if (replacingPdf) {
-    if (!input.pdfStoragePath!.startsWith(`pos/${user.id}/`)) {
+    if (!isOwnedStoragePath(input.pdfStoragePath!, user.id)) {
       return { ok: false, status: 403, error: "Unauthorized storage object path." };
     }
     if (!input.pdfOriginalName?.trim() || !input.pdfSha256?.trim()) {

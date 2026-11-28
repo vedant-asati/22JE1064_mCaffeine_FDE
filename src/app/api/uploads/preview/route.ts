@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getAuthenticatedUser, hasRole } from "@/lib/auth";
 import { apiError, getRequestId, handleUnexpectedError } from "@/lib/logger";
-import { createSignedPdfDownloadUrl } from "@/lib/storage";
+import { createSignedPdfDownloadUrl, isOwnedStoragePath } from "@/lib/storage";
 
 export async function GET(req: Request) {
   const requestId = getRequestId(req);
@@ -14,7 +14,7 @@ export async function GET(req: Request) {
 
     const url = new URL(req.url);
     const storagePath = url.searchParams.get("path")?.trim() ?? "";
-    if (!storagePath || !storagePath.startsWith(`pos/${user.id}/`)) {
+    if (!isOwnedStoragePath(storagePath, user.id)) {
       return apiError(403, "Unauthorized storage object path.");
     }
 

@@ -412,7 +412,7 @@ export function PoDetailClient({ user, detail }: PoDetailProps) {
 
   const previewUrl = stagedReplacement
     ? `/api/uploads/preview?path=${encodeURIComponent(stagedReplacement.storagePath)}`
-    : `/api/pos/${po.id}/pdf`;
+    : `/api/pos/${po.id}/pdf?v=${encodeURIComponent(po.updatedAt)}`;
 
   const previewFilename = stagedReplacement
     ? `${stagedReplacement.originalFilename} (pending save)`
@@ -525,13 +525,21 @@ export function PoDetailClient({ user, detail }: PoDetailProps) {
                 </div>
 
                 {stagedReplacement && (
-                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-3 text-xs text-indigo-900">
+                  <div
+                    className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-3 text-xs ${
+                      stagedReplacement.duplicateFile
+                        ? "border-rose-300 bg-rose-50 text-rose-900"
+                        : "border-indigo-200 bg-indigo-50 text-indigo-900"
+                    }`}
+                  >
                     <div>
                       <p className="font-semibold">
                         Replacement PDF ready ({stagedReplacement.extractionMethod})
                       </p>
                       <p className="mt-0.5">
-                        {stagedReplacement.readable
+                        {stagedReplacement.duplicateFile
+                          ? `${stagedReplacement.duplicateError} (Saving will be blocked if this file belongs to another PO.)`
+                          : stagedReplacement.readable
                           ? "Extracted values are ready. Apply them to overwrite the form, or keep your manual edits."
                           : "Replacement PDF could not be read automatically. Preview it on the right and edit manually."}
                       </p>

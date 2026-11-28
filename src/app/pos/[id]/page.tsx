@@ -38,5 +38,11 @@ export default async function PoDetailPage({
     })),
   };
 
-  return <PoDetailClient user={user} detail={serialized} />;
+  return (
+    <PoDetailClient
+      key={serialized.po.updatedAt}
+      user={user}
+      detail={serialized}
+    />
+  );
 }

@@ -14,6 +14,7 @@ import {
 import {
   computeSha256Hex,
   downloadPdfBytes,
+  isOwnedStoragePath,
   isValidPdfMagicHeader,
   MAX_PDF_BYTES,
 } from "@/lib/storage";
@@ -70,7 +71,7 @@ export async function POST(req: Request) {
       });
     }
 
-    if (!parsed.data.pdfStoragePath.startsWith(`pos/${user.id}/`)) {
+    if (!isOwnedStoragePath(parsed.data.pdfStoragePath, user.id)) {
       return apiError(403, "Unauthorized storage object path.");
     }
 
