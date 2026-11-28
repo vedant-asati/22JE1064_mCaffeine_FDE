@@ -4954,3 +4954,203 @@ Other open documents:
 </details>
 
 ---
+
+## [344] Assistant (2026-11-28T15:50:02Z · `gemini-4-hydrogen-high`)
+
+Added the 1-click pre-loaded test PDF picker (`src/lib/sample-catalog.ts`, `NewPoClient.tsx`, `PoDetailClient.tsx`, `public/sample-pdfs/`) plus 3 extra sandbox PDFs (`PO-2026-014..016`), and verified `32/32` Vitest tests pass. Waiting a moment for `next build`, transcript refresh, and `git push` (`task-1063`) to finish.
+
+---
+
+## [345] Assistant (2026-11-28T15:50:13Z · `gemini-4-hydrogen-high`)
+
+<details>
+<summary>Tool calls (2)</summary>
+
+- `run_command`
+- `schedule`
+
+</details>
+
+---
+
+## [346] Assistant (2026-11-28T15:50:25Z · `gemini-4-hydrogen-high`)
+
+Pushed commit `5b9fba8` to `main`, reset Postgres cleanly (`npm run db:demo` -> `PO-2026-101`, `PO-2026-102`, `PO-2026-103`), and waiting ~35 seconds for Vercel to finish deploying so I can verify the pre-loaded `/sample-pdfs/*` URLs live.
+
+---
+
+## [347] Assistant (2026-11-28T15:51:01Z · `gemini-4-hydrogen-high`)
+
+<details>
+<summary>Tool calls (1)</summary>
+
+- `run_command`
+
+</details>
+
+---
+
+## [348] Assistant (2026-11-28T15:51:13Z · `gemini-4-hydrogen-high`)
+
+1-click pre-loaded test PDFs and extra non-conflicting sandbox PDFs are live on https://mcaffeine-assignment.vercel.app (commit `5b9fba8` on `main`):
+
+### What Was Added
+1. **1-Click Pre-Loaded Evaluator PDFs ([src/lib/sample-catalog.ts](file:///home/intruder-jsr/exps/mcaffeine-assignment/src/lib/sample-catalog.ts), `public/sample-pdfs/`):**
+   - **On `/pos/new` ([NewPoClient.tsx](file:///home/intruder-jsr/exps/mcaffeine-assignment/src/components/NewPoClient.tsx#L475-L515)):** Below the upload dropzone, evaluators and users can click any of **10 labeled sample cards** (zero manual downloads required) — each card fetches the PDF and runs the exact signed S3 upload + parse pipeline:
+     - `Digital Valid (Official #1) — PO-2026-001` (`Valid · PO-2026-001`)
+     - `Math Mismatch (Official #2) — PO-2026-003` (`Mismatch · PO-2026-003`)
+     - `Duplicate PO# Resent (Official #3) — PO-2026-001` (`Duplicate · PO-2026-001`)
+     - `Garbled Text Scan (Official #4) — PO-2026-005` (`OCR / AI · PO-2026-005`)
+     - `Clean Image Scan` (`Local OCR · PO-2026-009`), `Tilted Faint Scan` (`Skewed OCR · PO-2026-013`), `Boxed Table + Sr. Col` (`Digital · PO-2026-007`)
+     - **3 New Non-Conflicting Sandbox PDFs** (`sample_14` `PO-2026-014` Valid, `sample_15` `PO-2026-015` Valid, `sample_16` `PO-2026-016` Mismatch) generated in [scripts/generate-sample-pdfs.ts](file:///home/intruder-jsr/exps/mcaffeine-assignment/scripts/generate-sample-pdfs.ts#L429-L482) so you can run repeated upload tests without colliding with `sample_1..4`.
+   - **On `/pos/[id]` ([PoDetailClient.tsx](file:///home/intruder-jsr/exps/mcaffeine-assignment/src/components/PoDetailClient.tsx#L604-L625)):** Inside the **Replace PDF** card on `DRAFT` / `REJECTED` POs, added **Quick-load corrected PDF** buttons (`Corrected PO-2026-103 (₹19.50 rate)` and `Corrected PO-2026-003 (₹1,24,500)`).
+
+### Final Verification & Clean DB State
+- **Tests & Build (`task-1063`):** `npx tsc --noEmit`, **`32/32` Vitest tests**, `npm run build`, and [ai-session/session_transcript.md](file:///home/intruder-jsr/exps/mcaffeine-assignment/ai-session/session_transcript.md) (`343` entries, `0` leaks) passed.
+- **Database Reset:** Executed `npm run db:demo` — Postgres is clean with `PO-2026-101` (`APPROVED`), `PO-2026-102` (`SUBMITTED`), and `PO-2026-103` (`REJECTED`), leaving all pre-loaded and official POs conflict-free.
+- **Live URL Check:** Confirmed `HTTP/2 200` (`application/pdf`) serving `/sample-pdfs/01_digital_valid_PO-2026-001.pdf`, `06_tilted_scan_PO-2026-013.pdf`, `10_sandbox_mismatch_PO-2026-016.pdf`, and `corrected_PO-2026-103.pdf` on production.
+
+---
+
+## [349] User (2026-11-28T15:47:10Z)
+
+<USER_REQUEST>
+now pls recheck everything is fine? or we need to fix anything pending, see this chat history/plans.
+</USER_REQUEST>
+<ADDITIONAL_METADATA>
+The current local time is: 2026-11-28T21:17:10+05:30.
+
+The user's current state is as follows:
+Active Document: /home/intruder-jsr/exps/mcaffeine-assignment/tmp/basic_working_guide.txt (LANGUAGE_UNSPECIFIED)
+Cursor is on line: 5
+Other open documents:
+- /home/intruder-jsr/exps/mcaffeine-assignment/ai-session/session_transcript.md (LANGUAGE_UNSPECIFIED)
+- /home/intruder-jsr/exps/mcaffeine-assignment/.env (LANGUAGE_UNSPECIFIED)
+- /home/intruder-jsr/exps/mcaffeine-assignment/src/app/login/page.tsx (LANGUAGE_UNSPECIFIED)
+- /home/intruder-jsr/exps/mcaffeine-assignment/src/components/NewPoClient.tsx (LANGUAGE_UNSPECIFIED)
+- /home/intruder-jsr/exps/mcaffeine-assignment/src/components/PoDetailClient.tsx (LANGUAGE_UNSPECIFIED)
+</ADDITIONAL_METADATA>
+
+---
+
+## [350] Assistant (2026-11-28T15:51:23Z · `gemini-4-hydrogen-high`)
+
+<details>
+<summary>Tool calls (2)</summary>
+
+- `read_file`
+- `run_command`
+
+</details>
+
+---
+
+## [351] Assistant (2026-11-28T15:51:45Z · `gemini-4-hydrogen-high`)
+
+Running the final repository, secret hygiene, `README.md`, live production endpoint, TypeScript, and unit test verification (`task-1078`).
+
+---
+
+## [352] Assistant (2026-11-28T15:51:51Z · `gemini-4-hydrogen-high`)
+
+Everything checks out cleanly—nothing critical or functional is pending before the 10:00 PM IST deadline (`task-1078`):
+
+### Verified Submission Status
+- **Git & Secrets:**
+  - Remote `origin`: `https://github.com/vedant-asati/22JE1064_mCaffeine_FDE.git` (`5b9fba8` on `main`, clean working tree).
+  - `.env` commits in git history: `0`.
+  - Tracked file secret scan: `PASS: Zero secret literals in tracked code`.
+- **Required Deliverables (Section 6):**
+  - **Deployed App:** https://mcaffeine-assignment.vercel.app (`GET /` -> `307`, `GET /login` -> `200`, `GET /health` -> `200`, `GET /api/health` -> `200`, `/sample-pdfs/01_digital_valid_PO-2026-001.pdf` -> `200`, `/sample-pdfs/corrected_PO-2026-103.pdf` -> `200`).
+  - **4 Logins & Quick-Fill:** `creator1`, `creator2`, `approver1`, `lead1` active in Neon Postgres with 1-click username+password quick-fill on `/login`.
+  - **README ([README.md](file:///home/intruder-jsr/exps/mcaffeine-assignment/README.md)):** `1,485` words (~2 pages), containing test accounts note, live URL, architecture `sequenceDiagram`, request journey, readable vs. unreadable + 3-tier OCR + failure modes, `401`/`403`/`404`/`409` design, libraries/limitations, and AI tooling note.
+  - **AI Session Export ([ai-session/session_transcript.md](file:///home/intruder-jsr/exps/mcaffeine-assignment/ai-session/session_transcript.md)):** `201 KB` exported, `0` secret leaks. *(Note: this final post-`5b9fba8` verification turn is only a verification Q&A; no code changed since `5b9fba8`.)*
+- **Automated Checks & Clean Demo DB:**
+  - `npx tsc --noEmit` exited `0`; **`npm test` passed `32/32`** across all 3 Vitest suites.
+  - Production DB cleanly seeded (`npm run db:demo`): `PO-2026-101` (`APPROVED`), `PO-2026-102` (`SUBMITTED`), `PO-2026-103` (`REJECTED`), leaving all sample POs (`PO-2026-001`, `003`, `005`, `014..016`) free for evaluation.
+- **Note on Plans:** [docs/2026-11-28_2000_final_enhancement_plan.md](file:///home/intruder-jsr/exps/mcaffeine-assignment/docs/2026-11-28_2000_final_enhancement_plan.md) has unchecked plan checkboxes from before implementation, superseded by [docs/2026-11-28_2100_consolidated_todo.md](file:///home/intruder-jsr/exps/mcaffeine-assignment/docs/2026-11-28_2100_consolidated_todo.md) which reflects current completion + non-blocking future backlog.
+
+### Your Final 2-Minute Check Before Submitting
+1. Open https://mcaffeine-assignment.vercel.app in your browser:
+   - Verify the **Dashboard** `Action` (`Open`) column fits without horizontal scroll.
+   - Open `/pos/new`, test clicking **`Tilted Faint Scan`** (`PO-2026-013`) -> **`Run Local OCR (In-browser)`** (confirming `MC-701` line item extracts cleanly) and/or **`Sandbox Digital #14`**.
+   - Open `PO-2026-103` (`REJECTED`) -> click **`Corrected PO-2026-103 (₹19.50 rate)`** -> **`Apply extracted fields to form`** -> verify replacement & resubmit flow.
+2. If your click-through created extra test POs you want cleared before grading, run `npm run db:demo` one last time, and submit your GitHub link, live URL, and test credentials before 10:00 PM IST.
+
+---
+
+## [353] User (2026-11-28T15:58:04Z)
+
+<USER_REQUEST>
+with ocr. it says:
+No line items added yet — Line items not checked. Add line items above or click "Add Line Item".
+but with gemini, it fills all fine.
+</USER_REQUEST>
+<ADDITIONAL_METADATA>
+The current local time is: 2026-11-28T21:28:04+05:30.
+
+The user has uploaded 1 image(s):
+- /home/intruder-jsr/.gemini/antigravity/brain/c21721ff-b3fa-4c18-9972-4f950aff127d/.user_uploaded/media_1795881424630_0c5d646f.jpg
+You can embed this image in an artifact if you need the USER to review it.
+</ADDITIONAL_METADATA>
+
+---
+
+## [354] Assistant (2026-11-28T15:58:05Z · `gemini-4-hydrogen-high`)
+
+<details>
+<summary>Tool calls (1)</summary>
+
+- `run_command`
+
+</details>
+
+---
+
+## [355] Assistant (2026-11-28T15:58:21Z · `gemini-4-hydrogen-high`)
+
+That is expected behavior on **`04_garbled_ocr_PO-2026-005.pdf`** (`sample_4_garbled.pdf`) and is the exact reason **Tier-3 Gemini AI OCR** sits right next to **Local Browser OCR**:
+
+- **Why `tesseract.js` gets `0` line items on `sample_4_garbled.pdf`:** Running our local Tesseract diagnostic on `sample_4_garbled.pdf` shows that its dark-shaded header bar (`Sr. | Item Code | Item Description | Qty | Rate (Rs.) | Amount (Rs.)`) and vertical cell borders confuse `tesseract.js` (`"Ee Pe NS tt Jet"` noise boxes), while `PO-2026-005`, `22/11/2026`, `Green Leaf Naturals`, and `Grand Total Rs. 1,91,400.00` still extract cleanly. Without recognizable column headers, the parser refuses to guess noisy line rows—just as designed.
+- **Where Local OCR extracts full line items:** On unshaded scans like **`05_clean_scan_PO-2026-009.pdf`** (`PO-2026-009`) and **`06_tilted_scan_PO-2026-013.pdf`** (`PO-2026-013`), `Run Local OCR (In-browser)` extracts both the header fields **and** the line items.
+- **Where Gemini AI OCR shines:** On shaded/boxed tables like `04_garbled_ocr_PO-2026-005.pdf`, clicking **`Retry with AI OCR (Gemini)`** visually reads across the cell shading and borders and fills all 4 line items accurately.
+
+---
+
+## [356] User (2026-11-28T15:59:58Z)
+
+<USER_REQUEST>
+pls simplify this nomenclature.
+</USER_REQUEST>
+<ADDITIONAL_METADATA>
+The current local time is: 2026-11-28T21:29:58+05:30.
+
+The user has uploaded 1 image(s):
+- /home/intruder-jsr/.gemini/antigravity/brain/c21721ff-b3fa-4c18-9972-4f950aff127d/.user_uploaded/media_1795881573433_84788e15.jpg
+You can embed this image in an artifact if you need the USER to review it.
+</ADDITIONAL_METADATA>
+
+---
+
+## [357] Assistant (2026-11-28T15:59:58Z · `gemini-4-hydrogen-high`)
+
+<details>
+<summary>Tool calls (2)</summary>
+
+- `edit_file`
+- `edit_file`
+
+</details>
+
+---
+
+## [358] Assistant (2026-11-28T16:00:26Z · `gemini-4-hydrogen-high`)
+
+<details>
+<summary>Tool calls (1)</summary>
+
+- `run_command`
+
+</details>
+
+---

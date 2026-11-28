@@ -493,10 +493,10 @@ export function NewPoClient() {
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h3 className="text-sm font-bold text-slate-900">
-                    Quick-Test Pre-Loaded PO PDFs (No Download Required)
+                    Or Test With Sample POs
                   </h3>
                   <p className="text-xs text-slate-500">
-                    Click any sample below to run the real signed upload, extraction, and validation flow immediately.
+                    Click any sample to upload and extract immediately — no download needed.
                   </p>
                 </div>
               </div>
