@@ -1,0 +1,296 @@
+/**
+ * End-to-end adversarial API verification script against a running server
+ * (local http://localhost:3000 or deployed https://<app>.vercel.app).
+ *
+ * Usage:
+ *   BASE_URL=http://localhost:3000 SEED_USER_PASSWORD=... npx tsx scripts/verify-api.ts
+ */
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+
+const BASE_URL = (process.env.BASE_URL || "http://localhost:3000").replace(/\/+$/, "");
+const PASSWORD = process.env.SEED_USER_PASSWORD;
+
+if (!PASSWORD) {
+  console.error("Missing SEED_USER_PASSWORD env var.");
+  process.exit(1);
+}
+
+async function login(identifier: string): Promise<string> {
+  const res = await fetch(`${BASE_URL}/api/auth/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ identifier, password: PASSWORD }),
+  });
+  assert.equal(res.status, 200, `Login failed for ${identifier}`);
+  const data = (await res.json()) as { token: string };
+  assert.ok(data.token, `Missing token for ${identifier}`);
+  return data.token;
+}
+
+async function api(
+  method: string,
+  urlPath: string,
+  token?: string,
+  body?: unknown
+): Promise<{ status: number; json: Record<string, unknown> }> {
+  const headers: Record<string, string> = {};
+  if (token) headers["Authorization"] = `Bearer ${token}`;
+  if (body !== undefined) headers["Content-Type"] = "application/json";
+
+  const res = await fetch(`${BASE_URL}${urlPath}`, {
+    method,
+    headers,
+    body: body !== undefined ? JSON.stringify(body) : undefined,
+  });
+  const text = await res.text();
+  let json: Record<string, unknown> = {};
+  try {
+    json = JSON.parse(text) as Record<string, unknown>;
+  } catch {
+    json = { raw: text };
+  }
+  return { status: res.status, json };
+}
+
+async function uploadAndParseSample(token: string, filename: string) {
+  const filePath = path.resolve(process.cwd(), "tmp/FDE_Assignment", filename);
+  const bytes = fs.readFileSync(filePath);
+
+  const sign = await api("POST", "/api/uploads/sign", token, {
+    filename,
+    sizeBytes: bytes.byteLength,
+    contentType: "application/pdf",
+  });
+  assert.equal(sign.status, 200, `Sign upload failed for ${filename}: ${JSON.stringify(sign.json)}`);
+
+  const putRes = await fetch(sign.json.signedUrl as string, {
+    method: "PUT",
+    headers: { "Content-Type": "application/pdf" },
+    body: bytes,
+  });
+  assert.equal(putRes.ok, true, `Supabase PUT failed for ${filename}: ${putRes.status}`);
+
+  const parse = await api("POST", "/api/pos/parse", token, {
+    storagePath: sign.json.storagePath,
+    originalFilename: filename,
+  });
+  assert.equal(parse.status, 200, `Parse failed for ${filename}`);
+  return parse.json;
+}
+
+async function main() {
+  console.log(`Verifying API at ${BASE_URL} ...`);
+
+  // 1. Health check
+  const health = await api("GET", "/api/health");
+  assert.equal(health.status, 200, `Health check failed: ${JSON.stringify(health.json)}`);
+  assert.equal(health.json.status, "ok");
+  console.log("✓ /api/health OK");
+
+  // 2. Unauthenticated rejected with 401
+  const unauth = await api("GET", "/api/pos");
+  assert.equal(unauth.status, 401);
+  console.log("✓ Unauthenticated GET /api/pos -> 401");
+
+  // 3. Log in all 4 test users
+  const [c1, c2, a1, l1] = await Promise.all([
+    login("creator1"),
+    login("creator2"),
+    login("approver1"),
+    login("lead1"),
+  ]);
+  console.log("✓ All 4 test users logged in");
+
+  // 4. Approver1 cannot create/upload (403)
+  const appUpload = await api("POST", "/api/uploads/sign", a1, {
+    filename: "test.pdf",
+    sizeBytes: 1024,
+    contentType: "application/pdf",
+  });
+  assert.equal(appUpload.status, 403);
+  console.log("✓ Approver-only user blocked from upload -> 403");
+
+  // 5. Oversized PDF (>5MB) rejected (400)
+  const bigSign = await api("POST", "/api/uploads/sign", c1, {
+    filename: "huge.pdf",
+    sizeBytes: 6 * 1024 * 1024,
+    contentType: "application/pdf",
+  });
+  assert.equal(bigSign.status, 400);
+  console.log("✓ Oversized PDF (>5MB) rejected -> 400");
+
+  // 6. Upload & parse sample_1_digital.pdf
+  const uniqueSuffix = Date.now().toString().slice(-4);
+  const s1 = await uploadAndParseSample(c1, "sample_1_digital.pdf");
+  assert.equal(s1.readable, true);
+  assert.equal(s1.poNumber, "PO-2026-001");
+
+  // Use unique PO number for repeatable test runs unless DB is clean
+  const poNum1 = s1.duplicatePo ? `PO-2026-${uniqueSuffix}` : (s1.poNumber as string);
+  const create1 = await api("POST", "/api/pos", c1, {
+    poNumber: poNum1,
+    poDate: s1.poDateIso,
+    vendorName: s1.vendorName,
+    documentTotal: Number(s1.documentTotalPaise) / 100,
+    extractionMethod: s1.extractionMethod,
+    pdfStoragePath: s1.storagePath,
+    pdfOriginalName: s1.originalFilename,
+    lineItems: (s1.lineItems as Array<Record<string, unknown>>).map((l) => ({
+      sku: l.sku,
+      description: l.description,
+      quantity: l.quantity,
+      unitPrice: Number(l.unitPricePaise) / 100,
+      lineTotal: Number(l.lineTotalPaise) / 100,
+    })),
+  });
+  assert.equal(create1.status, 201, `Create PO failed: ${JSON.stringify(create1.json)}`);
+  const po1Id = create1.json.id as string;
+  console.log(`✓ Created PO ${poNum1} (${po1Id})`);
+
+  // 7. Duplicate PO blocked (409) without leaking owner
+  const dupCreate = await api("POST", "/api/pos", c2, {
+    poNumber: poNum1,
+    poDate: "2026-11-15",
+    vendorName: "Other Vendor",
+    documentTotal: 1000,
+    extractionMethod: "manual",
+    pdfStoragePath: (await uploadAndParseSample(c2, "sample_3_resent.pdf")).storagePath,
+    pdfOriginalName: "sample_3_resent.pdf",
+    lineItems: [],
+  });
+  assert.equal(dupCreate.status, 409);
+  assert.equal(String(dupCreate.json.error).includes("creator1"), false);
+  console.log("✓ Duplicate PO blocked with 409 without leaking owner");
+
+  // 8. Creator2 cannot open Creator1's PO (404)
+  const c2Read = await api("GET", `/api/pos/${po1Id}`, c2);
+  assert.equal(c2Read.status, 404);
+  console.log("✓ Creator2 opening Creator1's PO -> 404");
+
+  // 9. Creator1 cannot approve own PO (403)
+  const c1Approve = await api("POST", `/api/pos/${po1Id}/approve`, c1, {});
+  assert.equal(c1Approve.status, 403);
+  console.log("✓ Creator1 approving PO -> 403");
+
+  // 10. Approver1 cannot approve DRAFT (409)
+  const a1DraftApprove = await api("POST", `/api/pos/${po1Id}/approve`, a1, {});
+  assert.equal(a1DraftApprove.status, 409);
+  console.log("✓ Approving DRAFT PO -> 409");
+
+  // 11. Submit PO1 -> SUBMITTED
+  const sub1 = await api("POST", `/api/pos/${po1Id}/submit`, c1);
+  assert.equal(sub1.status, 200);
+  console.log("✓ Creator1 submitted PO");
+
+  // 12. Creator1 cannot edit while SUBMITTED (409)
+  const editSub = await api("PATCH", `/api/pos/${po1Id}`, c1, {
+    poNumber: poNum1,
+    poDate: "2026-11-15",
+    vendorName: "Tampered",
+    documentTotal: 100,
+    lineItems: [],
+  });
+  assert.equal(editSub.status, 409);
+  console.log("✓ Editing SUBMITTED PO -> 409");
+
+  // 13. Empty rejection reason rejected (400)
+  const emptyReject = await api("POST", `/api/pos/${po1Id}/reject`, a1, { reason: "   " });
+  assert.equal(emptyReject.status, 400);
+  console.log("✓ Empty rejection reason -> 400");
+
+  // 14. Approver1 rejects with reason -> REJECTED
+  const rej1 = await api("POST", `/api/pos/${po1Id}/reject`, a1, {
+    reason: "Price mismatch on MC-001",
+  });
+  assert.equal(rej1.status, 200);
+  console.log("✓ Approver1 rejected PO with reason");
+
+  // 15. Creator1 edits and resubmits -> SUBMITTED
+  const editRej = await api("PATCH", `/api/pos/${po1Id}`, c1, {
+    poNumber: poNum1,
+    poDate: s1.poDateIso,
+    vendorName: s1.vendorName,
+    documentTotal: Number(s1.documentTotalPaise) / 100,
+    lineItems: (s1.lineItems as Array<Record<string, unknown>>).map((l) => ({
+      sku: l.sku,
+      description: l.description,
+      quantity: l.quantity,
+      unitPrice: Number(l.unitPricePaise) / 100,
+      lineTotal: Number(l.lineTotalPaise) / 100,
+    })),
+  });
+  assert.equal(editRej.status, 200);
+  const resub1 = await api("POST", `/api/pos/${po1Id}/submit`, c1);
+  assert.equal(resub1.status, 200);
+  console.log("✓ Creator1 fixed and resubmitted PO");
+
+  // 16. Concurrent double-approve race: only ONE succeeds (200), second gets 409
+  const [race1, race2] = await Promise.all([
+    api("POST", `/api/pos/${po1Id}/approve`, a1, { remark: "Race 1" }),
+    api("POST", `/api/pos/${po1Id}/approve`, a1, { remark: "Race 2" }),
+  ]);
+  const statuses = [race1.status, race2.status].sort();
+  assert.deepEqual(statuses, [200, 409], `Expected [200, 409], got ${statuses}`);
+  console.log("✓ Concurrent double-approve race -> strictly [200, 409]");
+
+  // 17. Lead1 creates & submits a PO, then tries to approve own PO -> 403
+  const leadPoNum = `PO-LEAD-${uniqueSuffix}`;
+  const sLead = await uploadAndParseSample(l1, "sample_1_digital.pdf");
+  const createLead = await api("POST", "/api/pos", l1, {
+    poNumber: leadPoNum,
+    poDate: "2026-11-16",
+    vendorName: "Lead Vendor",
+    documentTotal: 1000,
+    extractionMethod: "manual",
+    pdfStoragePath: sLead.storagePath,
+    pdfOriginalName: "sample_1_digital.pdf",
+    lineItems: [
+      { sku: "TEST-1", description: "Item", quantity: 10, unitPrice: 100, lineTotal: 1000 },
+    ],
+  });
+  assert.equal(createLead.status, 201);
+  const leadPoId = createLead.json.id as string;
+  assert.equal((await api("POST", `/api/pos/${leadPoId}/submit`, l1)).status, 200);
+  const selfApprove = await api("POST", `/api/pos/${leadPoId}/approve`, l1, {});
+  assert.equal(selfApprove.status, 403);
+  console.log("✓ Lead1 blocked from approving own PO -> 403");
+
+  // 18. Sample 2 mismatch blocked on submit
+  const s2 = await uploadAndParseSample(c1, "sample_2_mismatch.pdf");
+  const mismatchPoNum = `PO-MIS-${uniqueSuffix}`;
+  const createMis = await api("POST", "/api/pos", c1, {
+    poNumber: mismatchPoNum,
+    poDate: s2.poDateIso,
+    vendorName: s2.vendorName,
+    documentTotal: Number(s2.documentTotalPaise) / 100,
+    extractionMethod: s2.extractionMethod,
+    pdfStoragePath: s2.storagePath,
+    pdfOriginalName: s2.originalFilename,
+    lineItems: (s2.lineItems as Array<Record<string, unknown>>).map((l) => ({
+      sku: l.sku,
+      description: l.description,
+      quantity: l.quantity,
+      unitPrice: Number(l.unitPricePaise) / 100,
+      lineTotal: Number(l.lineTotalPaise) / 100,
+    })),
+  });
+  assert.equal(createMis.status, 201);
+  const subMis = await api("POST", `/api/pos/${createMis.json.id}/submit`, c1);
+  assert.equal(subMis.status, 400);
+  console.log("✓ Sample 2 math mismatch saved as DRAFT and blocked on submit -> 400");
+
+  // 19. Sample 4 garbled detected as unreadable
+  const s4 = await uploadAndParseSample(c1, "sample_4_garbled.pdf");
+  assert.equal(s4.readable, false);
+  assert.equal(s4.extractionMethod, "manual");
+  console.log("✓ Sample 4 garbled detected cleanly as unreadable -> manual");
+
+  console.log("\nALL ADVERSARIAL CHECKS PASSED!");
+}
+
+main().catch((err) => {
+  console.error("Verification failed:", err);
+  process.exit(1);
+});
