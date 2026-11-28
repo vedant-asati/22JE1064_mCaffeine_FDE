@@ -2,6 +2,7 @@ import { and, asc, desc, eq, ne, or, sql } from "drizzle-orm";
 import { getDb } from "@/db";
 import {
   poActionHistory,
+  poDocumentVersions,
   poLineItems,
   purchaseOrders,
   users,
@@ -116,15 +117,23 @@ export async function checkDuplicatePoNumber(
   return Boolean(existing);
 }
 
-export async function checkDuplicatePdfHash(sha256: string): Promise<boolean> {
+export async function checkDuplicatePdfHash(
+  sha256: string,
+  excludePoId?: string
+): Promise<boolean> {
   const normalized = sha256.trim().toLowerCase();
   if (!normalized) return false;
 
   const db = getDb();
+  const baseCondition = eq(purchaseOrders.pdfSha256, normalized);
+  const whereClause = excludePoId
+    ? and(baseCondition, ne(purchaseOrders.id, excludePoId))
+    : baseCondition;
+
   const [existing] = await db
     .select({ id: purchaseOrders.id })
     .from(purchaseOrders)
-    .where(eq(purchaseOrders.pdfSha256, normalized))
+    .where(whereClause)
     .limit(1);
 
   return Boolean(existing);
@@ -144,6 +153,19 @@ function getUniqueViolationField(err: unknown): "sha256" | "po_number" | null {
   return "po_number";
 }
 
+function getCreationRemark(method?: ExtractionMethod): string {
+  switch (method) {
+    case "text_layer":
+      return "Draft created from PDF text extraction";
+    case "ocr_tesseract":
+      return "Draft created via local OCR (Tesseract)";
+    case "ocr_gemini":
+      return "Draft created via AI OCR (Gemini)";
+    default:
+      return "Draft created via manual entry";
+  }
+}
+
 export async function listPurchaseOrdersForUser(user: AuthUser) {
   const db = getDb();
   const isCreator = hasRole(user, "CREATOR");
@@ -161,7 +183,7 @@ export async function listPurchaseOrdersForUser(user: AuthUser) {
     whereCondition = eq(purchaseOrders.creatorId, user.id);
   }
 
-  const rows = await db
+  return db
     .select({
       id: purchaseOrders.id,
       poNumber: purchaseOrders.poNumber,
@@ -184,8 +206,6 @@ export async function listPurchaseOrdersForUser(user: AuthUser) {
     .innerJoin(users, eq(purchaseOrders.creatorId, users.id))
     .where(whereCondition)
     .orderBy(desc(purchaseOrders.updatedAt));
-
-  return rows;
 }
 
 export async function getPurchaseOrderDetailForUser(
@@ -220,6 +240,16 @@ export async function getPurchaseOrderDetailForUser(
       quantity: string;
       unitPricePaise: number;
       lineTotalPaise: number;
+    }>;
+    documentVersions: Array<{
+      id: string;
+      versionNumber: number;
+      pdfStoragePath: string;
+      pdfOriginalName: string;
+      pdfSha256: string;
+      uploadedByUsername: string;
+      note: string | null;
+      createdAt: Date;
     }>;
     history: Array<{
       id: string;
@@ -271,40 +301,53 @@ export async function getPurchaseOrderDetailForUser(
   const isOwner = po.creatorId === user.id;
   const isApprover = hasRole(user, "APPROVER");
 
-  // Creators cannot see other creators' POs (404 to prevent ID enumeration).
-  // Approvers cannot see other creators' unsubmitted DRAFT POs (404).
   if (!isOwner && (!isApprover || po.status === "DRAFT")) {
     return { ok: false, status: 404, error: "Purchase Order not found." };
   }
 
-  const lineItems = await db
-    .select({
-      id: poLineItems.id,
-      lineOrder: poLineItems.lineOrder,
-      sku: poLineItems.sku,
-      description: poLineItems.description,
-      quantity: poLineItems.quantity,
-      unitPricePaise: poLineItems.unitPricePaise,
-      lineTotalPaise: poLineItems.lineTotalPaise,
-    })
-    .from(poLineItems)
-    .where(eq(poLineItems.poId, po.id))
-    .orderBy(asc(poLineItems.lineOrder));
-
-  const history = await db
-    .select({
-      id: poActionHistory.id,
-      actorId: poActionHistory.actorId,
-      actorUsername: poActionHistory.actorUsername,
-      action: poActionHistory.action,
-      fromStatus: poActionHistory.fromStatus,
-      toStatus: poActionHistory.toStatus,
-      remark: poActionHistory.remark,
-      createdAt: poActionHistory.createdAt,
-    })
-    .from(poActionHistory)
-    .where(eq(poActionHistory.poId, po.id))
-    .orderBy(asc(poActionHistory.createdAt));
+  const [lineItems, documentVersions, history] = await Promise.all([
+    db
+      .select({
+        id: poLineItems.id,
+        lineOrder: poLineItems.lineOrder,
+        sku: poLineItems.sku,
+        description: poLineItems.description,
+        quantity: poLineItems.quantity,
+        unitPricePaise: poLineItems.unitPricePaise,
+        lineTotalPaise: poLineItems.lineTotalPaise,
+      })
+      .from(poLineItems)
+      .where(eq(poLineItems.poId, po.id))
+      .orderBy(asc(poLineItems.lineOrder)),
+    db
+      .select({
+        id: poDocumentVersions.id,
+        versionNumber: poDocumentVersions.versionNumber,
+        pdfStoragePath: poDocumentVersions.pdfStoragePath,
+        pdfOriginalName: poDocumentVersions.pdfOriginalName,
+        pdfSha256: poDocumentVersions.pdfSha256,
+        uploadedByUsername: poDocumentVersions.uploadedByUsername,
+        note: poDocumentVersions.note,
+        createdAt: poDocumentVersions.createdAt,
+      })
+      .from(poDocumentVersions)
+      .where(eq(poDocumentVersions.poId, po.id))
+      .orderBy(asc(poDocumentVersions.versionNumber)),
+    db
+      .select({
+        id: poActionHistory.id,
+        actorId: poActionHistory.actorId,
+        actorUsername: poActionHistory.actorUsername,
+        action: poActionHistory.action,
+        fromStatus: poActionHistory.fromStatus,
+        toStatus: poActionHistory.toStatus,
+        remark: poActionHistory.remark,
+        createdAt: poActionHistory.createdAt,
+      })
+      .from(poActionHistory)
+      .where(eq(poActionHistory.poId, po.id))
+      .orderBy(asc(poActionHistory.createdAt)),
+  ]);
 
   const checks = validatePoChecks({
     poNumber: po.poNumber,
@@ -325,6 +368,7 @@ export async function getPurchaseOrderDetailForUser(
     data: {
       po: { ...po, status: po.status as PoStatus },
       lineItems,
+      documentVersions,
       history,
       checks,
     },
@@ -404,6 +448,7 @@ export async function createPurchaseOrderForUser(
   const db = getDb();
   try {
     const createdId = await db.transaction(async (tx) => {
+      const shaNorm = input.pdfSha256?.trim().toLowerCase() ?? null;
       const [inserted] = await tx
         .insert(purchaseOrders)
         .values({
@@ -418,7 +463,7 @@ export async function createPurchaseOrderForUser(
           creatorId: user.id,
           pdfStoragePath: input.pdfStoragePath!,
           pdfOriginalName: input.pdfOriginalName!.trim(),
-          pdfSha256: input.pdfSha256?.trim().toLowerCase() ?? null,
+          pdfSha256: shaNorm,
         })
         .returning({ id: purchaseOrders.id });
 
@@ -436,12 +481,18 @@ export async function createPurchaseOrderForUser(
         );
       }
 
-      const methodLabel =
-        input.extractionMethod === "text_layer"
-          ? "Draft created from PDF text extraction"
-          : input.extractionMethod === "ocr_gemini"
-          ? "Draft created via OCR extraction"
-          : "Draft created via manual entry";
+      if (shaNorm) {
+        await tx.insert(poDocumentVersions).values({
+          poId: inserted.id,
+          versionNumber: 1,
+          pdfStoragePath: input.pdfStoragePath!,
+          pdfOriginalName: input.pdfOriginalName!.trim(),
+          pdfSha256: shaNorm,
+          uploadedById: user.id,
+          uploadedByUsername: user.username,
+          note: "Initial upload",
+        });
+      }
 
       await tx.insert(poActionHistory).values({
         poId: inserted.id,
@@ -450,7 +501,7 @@ export async function createPurchaseOrderForUser(
         action: "CREATED",
         fromStatus: null,
         toStatus: "DRAFT",
-        remark: methodLabel,
+        remark: getCreationRemark(input.extractionMethod),
       });
 
       return inserted.id;
@@ -481,7 +532,8 @@ export async function createPurchaseOrderForUser(
 export async function updatePurchaseOrderForUser(
   poId: string,
   user: AuthUser,
-  input: Omit<PoWriteInput, "pdfStoragePath" | "pdfOriginalName" | "extractionMethod">
+  input: Partial<Pick<PoWriteInput, "pdfStoragePath" | "pdfOriginalName" | "pdfSha256" | "extractionMethod">> &
+    Omit<PoWriteInput, "pdfStoragePath" | "pdfOriginalName" | "pdfSha256" | "extractionMethod">
 ): Promise<ServiceResult<{ id: string; checks: PoCheckResult }>> {
   if (!hasRole(user, "CREATOR")) {
     return { ok: false, status: 403, error: "Only Creators can edit Purchase Orders." };
@@ -538,6 +590,28 @@ export async function updatePurchaseOrderForUser(
     };
   }
 
+  const replacingPdf =
+    Boolean(input.pdfStoragePath) &&
+    input.pdfStoragePath !== existing.pdfStoragePath;
+
+  if (replacingPdf) {
+    if (!input.pdfStoragePath!.startsWith(`pos/${user.id}/`)) {
+      return { ok: false, status: 403, error: "Unauthorized storage object path." };
+    }
+    if (!input.pdfOriginalName?.trim() || !input.pdfSha256?.trim()) {
+      return { ok: false, status: 400, error: "Replacement PDF metadata is required." };
+    }
+    const isDupFile = await checkDuplicatePdfHash(input.pdfSha256, poId);
+    if (isDupFile) {
+      return {
+        ok: false,
+        status: 409,
+        error:
+          "An identical PDF file (matching SHA-256 content hash) is already attached to another PO.",
+      };
+    }
+  }
+
   const checks = validatePoChecks({
     poNumber,
     poDateIso,
@@ -554,17 +628,28 @@ export async function updatePurchaseOrderForUser(
 
   try {
     const updatedOk = await db.transaction(async (tx) => {
+      const updateFields: Partial<typeof purchaseOrders.$inferInsert> = {
+        poNumber,
+        poDate: poDateIso,
+        vendorName,
+        documentTotalPaise,
+        calculatedTotalPaise: checks.calculatedTotalPaise,
+        totalsMatch: checks.totalsMatch,
+        updatedAt: new Date(),
+      };
+
+      if (replacingPdf) {
+        updateFields.pdfStoragePath = input.pdfStoragePath!;
+        updateFields.pdfOriginalName = input.pdfOriginalName!.trim();
+        updateFields.pdfSha256 = input.pdfSha256!.trim().toLowerCase();
+        if (input.extractionMethod) {
+          updateFields.extractionMethod = input.extractionMethod;
+        }
+      }
+
       const [updated] = await tx
         .update(purchaseOrders)
-        .set({
-          poNumber,
-          poDate: poDateIso,
-          vendorName,
-          documentTotalPaise,
-          calculatedTotalPaise: checks.calculatedTotalPaise,
-          totalsMatch: checks.totalsMatch,
-          updatedAt: new Date(),
-        })
+        .set(updateFields)
         .where(
           and(
             eq(purchaseOrders.id, poId),
@@ -591,6 +676,48 @@ export async function updatePurchaseOrderForUser(
         );
       }
 
+      let historyRemark = "Updated PO details";
+      if (replacingPdf) {
+        const existingVersions = await tx
+          .select({ versionNumber: poDocumentVersions.versionNumber })
+          .from(poDocumentVersions)
+          .where(eq(poDocumentVersions.poId, poId))
+          .orderBy(desc(poDocumentVersions.versionNumber))
+          .limit(1);
+
+        const nextVersion = (existingVersions[0]?.versionNumber ?? 0) + 1;
+
+        // Backfill v1 if a legacy PO had no version row before this replacement
+        if (existingVersions.length === 0 && existing.pdfSha256) {
+          await tx.insert(poDocumentVersions).values({
+            poId,
+            versionNumber: 1,
+            pdfStoragePath: existing.pdfStoragePath,
+            pdfOriginalName: existing.pdfOriginalName,
+            pdfSha256: existing.pdfSha256,
+            uploadedById: existing.creatorId,
+            uploadedByUsername: user.username,
+            note: "Initial upload",
+          });
+        }
+
+        const effectiveVersion =
+          existingVersions.length === 0 && existing.pdfSha256 ? 2 : nextVersion;
+
+        await tx.insert(poDocumentVersions).values({
+          poId,
+          versionNumber: effectiveVersion,
+          pdfStoragePath: input.pdfStoragePath!,
+          pdfOriginalName: input.pdfOriginalName!.trim(),
+          pdfSha256: input.pdfSha256!.trim().toLowerCase(),
+          uploadedById: user.id,
+          uploadedByUsername: user.username,
+          note: "Replaced PDF during edit",
+        });
+
+        historyRemark = `Replaced PDF (v${effectiveVersion}: ${input.pdfOriginalName!.trim()}) and updated PO details`;
+      }
+
       await tx.insert(poActionHistory).values({
         poId,
         actorId: user.id,
@@ -598,7 +725,7 @@ export async function updatePurchaseOrderForUser(
         action: "EDITED",
         fromStatus: existing.status,
         toStatus: existing.status,
-        remark: "Updated PO details",
+        remark: historyRemark,
       });
 
       return true;
@@ -614,7 +741,16 @@ export async function updatePurchaseOrderForUser(
 
     return { ok: true, data: { id: poId, checks } };
   } catch (err) {
-    if (getUniqueViolationField(err) === "po_number") {
+    const dupField = getUniqueViolationField(err);
+    if (dupField === "sha256") {
+      return {
+        ok: false,
+        status: 409,
+        error:
+          "An identical PDF file (matching SHA-256 content hash) is already attached to another PO.",
+      };
+    }
+    if (dupField === "po_number") {
       return {
         ok: false,
         status: 409,
@@ -762,7 +898,6 @@ export async function decidePurchaseOrderForUser(params: {
   const db = getDb();
 
   const outcome = await db.transaction(async (tx) => {
-    // Atomic conditional update prevents double-approve or approve/reject race
     const [updated] = await tx
       .update(purchaseOrders)
       .set({
@@ -794,7 +929,6 @@ export async function decidePurchaseOrderForUser(params: {
       return { kind: "updated" as const, status: targetStatus };
     }
 
-    // Determine exact reason why atomic update matched 0 rows
     const [existing] = await tx
       .select({
         id: purchaseOrders.id,

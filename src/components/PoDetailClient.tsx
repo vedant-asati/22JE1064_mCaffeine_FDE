@@ -2,22 +2,28 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState, type ChangeEvent } from "react";
 import {
   AlertTriangle,
   ArrowLeft,
   CheckCircle2,
   Clock,
+  FileText,
+  FileUp,
+  Loader2,
   Lock,
+  Sparkles,
   XCircle,
 } from "lucide-react";
 import type { AuthUser } from "@/lib/auth";
+import { runBrowserTesseractOcr } from "@/lib/browser-ocr";
 import {
   formatIsoToDisplayDate,
   formatPaiseToInr,
   paiseToDecimalString,
   type PoCheckResult,
 } from "@/lib/money-and-dates";
+import type { ParseApiResponse } from "./NewPoClient";
 import { PdfPreviewPanel } from "./PdfPreviewPanel";
 import { PoEditorForm, type EditableLineItem } from "./PoEditorForm";
 import { StatusBadge } from "./StatusBadge";
@@ -52,6 +58,16 @@ interface PoDetailProps {
       unitPricePaise: number;
       lineTotalPaise: number;
     }>;
+    documentVersions: Array<{
+      id: string;
+      versionNumber: number;
+      pdfStoragePath: string;
+      pdfOriginalName: string;
+      pdfSha256: string;
+      uploadedByUsername: string;
+      note: string | null;
+      createdAt: string;
+    }>;
     history: Array<{
       id: string;
       actorId: string;
@@ -68,9 +84,12 @@ interface PoDetailProps {
 
 export function PoDetailClient({ user, detail }: PoDetailProps) {
   const router = useRouter();
-  const { po, lineItems, history, checks } = detail;
+  const { po, lineItems, documentVersions, history, checks } = detail;
 
   const [busy, setBusy] = useState(false);
+  const [replacingPdf, setReplacingPdf] = useState(false);
+  const [aiRunning, setAiRunning] = useState(false);
+  const [aiOcrEnabled, setAiOcrEnabled] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
   const [savedNotice, setSavedNotice] = useState("");
   const [rejectReason, setRejectReason] = useState("");
@@ -78,6 +97,25 @@ export function PoDetailClient({ user, detail }: PoDetailProps) {
   const [confirmDecision, setConfirmDecision] = useState<"APPROVE" | "REJECT" | null>(
     null
   );
+
+  // Staged replacement PDF (before Save Changes / Save & Submit)
+  const [stagedReplacement, setStagedReplacement] =
+    useState<ParseApiResponse | null>(null);
+  const [editorInitial, setEditorInitial] = useState(() => ({
+    poNumber: po.poNumber,
+    poDate: po.poDate,
+    vendorName: po.vendorName,
+    documentTotal: paiseToDecimalString(po.documentTotalPaise),
+    extractionMethod: po.extractionMethod,
+    lineItems: lineItems.map((l) => ({
+      sku: l.sku,
+      description: l.description,
+      quantity: l.quantity,
+      unitPrice: paiseToDecimalString(l.unitPricePaise),
+      lineTotal: paiseToDecimalString(l.lineTotalPaise),
+    })),
+  }));
+  const [formRevision, setFormRevision] = useState(0);
 
   const isOwner = po.creatorId === user.id;
   const isCreator = user.roles.includes("CREATOR");
@@ -90,6 +128,159 @@ export function PoDetailClient({ user, detail }: PoDetailProps) {
   const isSelfSubmittedBlock =
     isApprover && isOwner && po.status === "SUBMITTED";
 
+  useEffect(() => {
+    if (!canCreatorEdit) return;
+    fetch("/api/settings/ocr")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data && typeof data.aiOcrEnabled === "boolean") {
+          setAiOcrEnabled(data.aiOcrEnabled);
+        }
+      })
+      .catch(() => {});
+  }, [canCreatorEdit]);
+
+  async function handleReplacePdfSelect(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setErrorMsg("");
+    setSavedNotice("");
+    if (!file.name.toLowerCase().endsWith(".pdf")) {
+      setErrorMsg("Replacement file must be a valid .pdf.");
+      return;
+    }
+    if (file.size === 0 || file.size > 5 * 1024 * 1024) {
+      setErrorMsg("Replacement PDF must be non-empty and at most 5 MB.");
+      return;
+    }
+
+    setReplacingPdf(true);
+    try {
+      const signRes = await fetch("/api/uploads/sign", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          filename: file.name,
+          sizeBytes: file.size,
+          contentType: file.type || "application/pdf",
+        }),
+      });
+      const signData = await signRes.json();
+      if (!signRes.ok) {
+        setErrorMsg(signData.error || "Could not prepare replacement upload.");
+        return;
+      }
+
+      const putRes = await fetch(signData.signedUrl, {
+        method: "PUT",
+        headers: { "Content-Type": "application/pdf" },
+        body: file,
+      });
+      if (!putRes.ok) {
+        setErrorMsg("Failed to upload replacement PDF.");
+        return;
+      }
+
+      const parseRes = await fetch("/api/pos/parse", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          storagePath: signData.storagePath,
+          originalFilename: file.name,
+        }),
+      });
+      let parseData = (await parseRes.json()) as ParseApiResponse & { error?: string };
+      if (!parseRes.ok) {
+        setErrorMsg(parseData.error || "Failed to read replacement PDF.");
+        return;
+      }
+
+      if (!parseData.readable) {
+        try {
+          const ocrPages = await runBrowserTesseractOcr(file);
+          if (ocrPages.length > 0) {
+            const ocrRes = await fetch("/api/pos/parse-ocr-items", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                storagePath: signData.storagePath,
+                originalFilename: file.name,
+                pages: ocrPages,
+              }),
+            });
+            if (ocrRes.ok) {
+              parseData = (await ocrRes.json()) as ParseApiResponse;
+            }
+          }
+        } catch {
+          // Fallback to keeping existing form values
+        }
+      }
+
+      setStagedReplacement(parseData);
+      setSavedNotice(
+        `Staged replacement PDF (${file.name}). Click "Save Changes" to record the new version.`
+      );
+    } catch {
+      setErrorMsg("Network error while uploading replacement PDF.");
+    } finally {
+      setReplacingPdf(false);
+    }
+  }
+
+  async function handleRetryReplacementWithAi() {
+    if (!stagedReplacement) return;
+    setAiRunning(true);
+    setErrorMsg("");
+    try {
+      const res = await fetch("/api/pos/ocr-ai", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          storagePath: stagedReplacement.storagePath,
+          originalFilename: stagedReplacement.originalFilename,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setErrorMsg(data.error || "AI OCR fallback failed.");
+        return;
+      }
+      setStagedReplacement(data as ParseApiResponse);
+    } catch {
+      setErrorMsg("Network error while running AI OCR fallback.");
+    } finally {
+      setAiRunning(false);
+    }
+  }
+
+  function applyReplacementExtractedFields() {
+    if (!stagedReplacement) return;
+    setEditorInitial({
+      poNumber: stagedReplacement.poNumber || po.poNumber,
+      poDate: stagedReplacement.poDateIso || po.poDate,
+      vendorName: stagedReplacement.vendorName || po.vendorName,
+      documentTotal:
+        stagedReplacement.documentTotalPaise !== null
+          ? paiseToDecimalString(stagedReplacement.documentTotalPaise)
+          : paiseToDecimalString(po.documentTotalPaise),
+      extractionMethod: stagedReplacement.extractionMethod,
+      lineItems:
+        stagedReplacement.lineItems.length > 0
+          ? stagedReplacement.lineItems.map((l) => ({
+              sku: l.sku,
+              description: l.description,
+              quantity: String(l.quantity),
+              unitPrice: paiseToDecimalString(l.unitPricePaise),
+              lineTotal: paiseToDecimalString(l.lineTotalPaise),
+            }))
+          : editorInitial.lineItems,
+    });
+    setFormRevision((r) => r + 1);
+    setSavedNotice("Applied extracted fields from replacement PDF. Review and save.");
+  }
+
   async function handleSaveEdits(payload: {
     poNumber: string;
     poDate: string;
@@ -101,16 +292,26 @@ export function PoDetailClient({ user, detail }: PoDetailProps) {
     setErrorMsg("");
     setSavedNotice("");
     try {
+      const bodyPayload = stagedReplacement
+        ? {
+            ...payload,
+            pdfStoragePath: stagedReplacement.storagePath,
+            pdfOriginalName: stagedReplacement.originalFilename,
+            extractionMethod: stagedReplacement.extractionMethod,
+          }
+        : payload;
+
       const res = await fetch(`/api/pos/${po.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        body: JSON.stringify(bodyPayload),
       });
       const data = await res.json();
       if (!res.ok) {
         setErrorMsg(data.error || "Failed to update Purchase Order.");
         return;
       }
+      setStagedReplacement(null);
       setSavedNotice("Changes saved.");
       router.refresh();
     } finally {
@@ -129,10 +330,19 @@ export function PoDetailClient({ user, detail }: PoDetailProps) {
     setErrorMsg("");
     setSavedNotice("");
     try {
+      const bodyPayload = stagedReplacement
+        ? {
+            ...payload,
+            pdfStoragePath: stagedReplacement.storagePath,
+            pdfOriginalName: stagedReplacement.originalFilename,
+            extractionMethod: stagedReplacement.extractionMethod,
+          }
+        : payload;
+
       const patchRes = await fetch(`/api/pos/${po.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        body: JSON.stringify(bodyPayload),
       });
       const patchData = await patchRes.json();
       if (!patchRes.ok) {
@@ -149,6 +359,7 @@ export function PoDetailClient({ user, detail }: PoDetailProps) {
         return;
       }
 
+      setStagedReplacement(null);
       router.refresh();
     } finally {
       setBusy(false);
@@ -199,6 +410,14 @@ export function PoDetailClient({ user, detail }: PoDetailProps) {
     }
   }
 
+  const previewUrl = stagedReplacement
+    ? `/api/uploads/preview?path=${encodeURIComponent(stagedReplacement.storagePath)}`
+    : `/api/pos/${po.id}/pdf`;
+
+  const previewFilename = stagedReplacement
+    ? `${stagedReplacement.originalFilename} (pending save)`
+    : po.pdfOriginalName;
+
   return (
     <div className="min-h-screen bg-slate-50 px-4 py-6 sm:px-6">
       <div className="mx-auto max-w-7xl space-y-6">
@@ -242,6 +461,24 @@ export function PoDetailClient({ user, detail }: PoDetailProps) {
           </div>
         )}
 
+        {!canCreatorEdit && isOwner && po.status === "SUBMITTED" && (
+          <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs text-slate-700">
+            <Lock className="h-4 w-4 shrink-0 text-slate-500" />
+            <span>
+              <strong>Locked for editing:</strong> This PO is awaiting Finance approval.
+            </span>
+          </div>
+        )}
+
+        {po.status === "APPROVED" && (
+          <div className="flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50/70 px-4 py-3 text-xs text-emerald-900">
+            <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-700" />
+            <span>
+              <strong>Approved &amp; Finalized:</strong> This PO is permanently locked.
+            </span>
+          </div>
+        )}
+
         {savedNotice && (
           <div className="rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-2.5 text-xs font-semibold text-emerald-800">
             {savedNotice}
@@ -260,32 +497,93 @@ export function PoDetailClient({ user, detail }: PoDetailProps) {
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
           <div className="order-2 space-y-6 lg:order-1 lg:col-span-7">
             {canCreatorEdit ? (
-              <PoEditorForm
-                initial={{
-                  poNumber: po.poNumber,
-                  poDate: po.poDate,
-                  vendorName: po.vendorName,
-                  documentTotal: paiseToDecimalString(po.documentTotalPaise),
-                  extractionMethod: po.extractionMethod,
-                  lineItems: lineItems.map((l) => ({
-                    sku: l.sku,
-                    description: l.description,
-                    quantity: l.quantity,
-                    unitPrice: paiseToDecimalString(l.unitPricePaise),
-                    lineTotal: paiseToDecimalString(l.lineTotalPaise),
-                  })),
-                }}
-                submitLabel="Save Changes"
-                submitAndSendLabel={
-                  po.status === "REJECTED"
-                    ? "Save & Resubmit for Approval"
-                    : "Save & Submit for Approval"
-                }
-                busy={busy}
-                serverError={errorMsg}
-                onSaveDraft={handleSaveEdits}
-                onSaveAndSubmit={handleSaveAndSubmit}
-              />
+              <div className="space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs shadow-sm">
+                  <div>
+                    <p className="font-semibold text-slate-800">
+                      Attached PDF: {stagedReplacement ? stagedReplacement.originalFilename : po.pdfOriginalName}
+                    </p>
+                    <p className="text-slate-500">
+                      Need to attach a corrected vendor PDF? Replacing keeps full version history.
+                    </p>
+                  </div>
+                  <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-semibold text-slate-700 hover:bg-slate-50">
+                    {replacingPdf ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <FileUp className="h-3.5 w-3.5" />
+                    )}
+                    <span>{replacingPdf ? "Uploading..." : "Replace PDF"}</span>
+                    <input
+                      type="file"
+                      accept="application/pdf,.pdf"
+                      disabled={replacingPdf || busy}
+                      onChange={handleReplacePdfSelect}
+                      className="hidden"
+                    />
+                  </label>
+                </div>
+
+                {stagedReplacement && (
+                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-3 text-xs text-indigo-900">
+                    <div>
+                      <p className="font-semibold">
+                        Replacement PDF ready ({stagedReplacement.extractionMethod})
+                      </p>
+                      <p className="mt-0.5">
+                        {stagedReplacement.readable
+                          ? "Extracted values are ready. Apply them to overwrite the form, or keep your manual edits."
+                          : "Replacement PDF could not be read automatically. Preview it on the right and edit manually."}
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      {stagedReplacement.readable && (
+                        <button
+                          type="button"
+                          onClick={applyReplacementExtractedFields}
+                          className="rounded-lg bg-indigo-700 px-3 py-1.5 font-semibold text-white hover:bg-indigo-800"
+                        >
+                          Apply extracted fields to form
+                        </button>
+                      )}
+                      {stagedReplacement.extractionMethod !== "text_layer" &&
+                        aiOcrEnabled && (
+                          <button
+                            type="button"
+                            disabled={aiRunning}
+                            onClick={handleRetryReplacementWithAi}
+                            className="inline-flex items-center gap-1 rounded-lg border border-indigo-300 bg-white px-2.5 py-1.5 font-semibold text-indigo-800 hover:bg-indigo-100"
+                          >
+                            <Sparkles className="h-3.5 w-3.5" />
+                            {aiRunning ? "Running AI..." : "Retry with AI OCR"}
+                          </button>
+                        )}
+                      <button
+                        type="button"
+                        onClick={() => setStagedReplacement(null)}
+                        className="font-semibold text-slate-600 underline"
+                      >
+                        Cancel replacement
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                <PoEditorForm
+                  key={formRevision}
+                  initial={editorInitial}
+                  submitLabel="Save Changes"
+                  submitAndSendLabel={
+                    po.status === "REJECTED"
+                      ? "Save & Resubmit for Approval"
+                      : "Save & Submit for Approval"
+                  }
+                  busy={busy || replacingPdf || aiRunning}
+                  serverError={errorMsg}
+                  onSaveDraft={handleSaveEdits}
+                  onSaveAndSubmit={handleSaveAndSubmit}
+                />
+              </div>
             ) : (
               <div className="space-y-5">
                 {errorMsg && (
@@ -341,6 +639,13 @@ export function PoDetailClient({ user, detail }: PoDetailProps) {
                           <AlertTriangle className="h-4 w-4" /> Line items not checked
                         </span>
                       )}
+                      {lineItems.length > 0 && (
+                        <div className="mt-0.5 text-[11px] font-normal text-slate-600">
+                          {checks.lineErrors.length === 0
+                            ? `All ${lineItems.length} line item(s) verified (qty × price = amount)`
+                            : `${checks.lineErrors.length} line item check issue(s)`}
+                        </div>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -393,7 +698,7 @@ export function PoDetailClient({ user, detail }: PoDetailProps) {
                       Finance Decision
                     </h3>
                     <p className="mt-0.5 text-xs text-slate-500">
-                      Verify extracted totals and line items against the Original PDF preview before deciding.
+                      Verify extracted totals and line items against the PDF preview before deciding.
                     </p>
                     <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
                       <div className="rounded-lg border border-emerald-200 bg-emerald-50/40 p-4">
@@ -513,6 +818,53 @@ export function PoDetailClient({ user, detail }: PoDetailProps) {
               </div>
             )}
 
+            {/* Document Version History */}
+            {documentVersions.length > 0 && (
+              <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+                <h3 className="flex items-center gap-2 text-sm font-bold text-slate-900">
+                  <FileText className="h-4 w-4 text-slate-500" /> PDF Version History ({documentVersions.length})
+                </h3>
+                <div className="mt-3 space-y-2">
+                  {documentVersions.map((ver, idx) => (
+                    <div
+                      key={ver.id}
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-100 bg-slate-50 px-3 py-2 text-xs"
+                    >
+                      <div>
+                        <span className="font-mono font-bold text-slate-900">
+                          v{ver.versionNumber}
+                        </span>{" "}
+                        {idx === documentVersions.length - 1 && (
+                          <span className="mr-1.5 rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-800">
+                            Current
+                          </span>
+                        )}
+                        <span className="font-medium text-slate-800">
+                          {ver.pdfOriginalName}
+                        </span>
+                        <span className="ml-2 font-mono text-[11px] text-slate-500">
+                          {ver.pdfSha256.slice(0, 10)}…
+                        </span>
+                        {ver.note && (
+                          <span className="ml-2 text-slate-600">— {ver.note}</span>
+                        )}
+                      </div>
+                      <a
+                        href={`/api/pos/${po.id}/pdf?versionId=${encodeURIComponent(
+                          ver.id
+                        )}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-semibold text-slate-700 underline hover:text-slate-900"
+                      >
+                        Open v{ver.versionNumber}
+                      </a>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
             {/* Append-only Action History */}
             <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
               <h3 className="flex items-center gap-2 text-sm font-bold text-slate-900">
@@ -559,8 +911,10 @@ export function PoDetailClient({ user, detail }: PoDetailProps) {
 
           <div className="order-1 lg:order-2 lg:col-span-5">
             <PdfPreviewPanel
-              previewUrl={`/api/pos/${po.id}/pdf`}
-              filename={po.pdfOriginalName}
+              previewUrl={previewUrl}
+              filename={previewFilename}
+              versions={stagedReplacement ? undefined : documentVersions}
+              basePdfEndpoint={`/api/pos/${po.id}/pdf`}
             />
           </div>
         </div>

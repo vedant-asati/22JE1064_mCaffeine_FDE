@@ -28,6 +28,10 @@ export default async function PoDetailPage({
       createdAt: result.data.po.createdAt.toISOString(),
       updatedAt: result.data.po.updatedAt.toISOString(),
     },
+    documentVersions: result.data.documentVersions.map((v) => ({
+      ...v,
+      createdAt: v.createdAt.toISOString(),
+    })),
     history: result.data.history.map((h) => ({
       ...h,
       createdAt: h.createdAt.toISOString(),

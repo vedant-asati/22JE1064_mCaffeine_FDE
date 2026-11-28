@@ -8,6 +8,7 @@ import {
   CheckCircle2,
   FilePlus2,
   LogOut,
+  Search,
   ShieldCheck,
 } from "lucide-react";
 import type { AuthUser } from "@/lib/auth";
@@ -45,17 +46,29 @@ export function DashboardClient({
   const [filter, setFilter] = useState<string>(
     isApprover && !isCreator ? "PENDING_APPROVAL" : "ALL"
   );
+  const [query, setQuery] = useState("");
 
   const pendingApprovalCount = initialOrders.filter(
     (p) => p.status === "SUBMITTED" && p.creatorId !== user.id
   ).length;
 
+  const q = query.trim().toLowerCase();
   const filtered = initialOrders.filter((po) => {
-    if (filter === "ALL") return true;
-    if (filter === "PENDING_APPROVAL") {
-      return po.status === "SUBMITTED" && po.creatorId !== user.id;
-    }
-    return po.status === filter;
+    const matchesTab =
+      filter === "ALL"
+        ? true
+        : filter === "PENDING_APPROVAL"
+        ? po.status === "SUBMITTED" && po.creatorId !== user.id
+        : po.status === filter;
+
+    if (!matchesTab) return false;
+    if (!q) return true;
+
+    return (
+      po.poNumber.toLowerCase().includes(q) ||
+      po.vendorName.toLowerCase().includes(q) ||
+      po.creatorUsername.toLowerCase().includes(q)
+    );
   });
 
   async function handleLogout() {
@@ -119,9 +132,7 @@ export function DashboardClient({
                     },
                   ]
                 : []),
-              ...(isCreator
-                ? [{ id: "DRAFT", label: "Drafts" }]
-                : []),
+              ...(isCreator ? [{ id: "DRAFT", label: "Drafts" }] : []),
               { id: "SUBMITTED", label: "Submitted" },
               { id: "APPROVED", label: "Approved" },
               { id: "REJECTED", label: "Rejected" },
@@ -141,21 +152,34 @@ export function DashboardClient({
             ))}
           </div>
 
-          {isCreator && (
-            <Link
-              href="/pos/new"
-              className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800"
-            >
-              <FilePlus2 className="h-4 w-4" /> Upload &amp; Create PO
-            </Link>
-          )}
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-2.5 top-2 h-3.5 w-3.5 text-slate-400" />
+              <input
+                type="text"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search PO #, vendor, creator..."
+                className="w-56 rounded-lg border border-slate-300 bg-white py-1.5 pl-8 pr-3 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-400"
+              />
+            </div>
+
+            {isCreator && (
+              <Link
+                href="/pos/new"
+                className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800"
+              >
+                <FilePlus2 className="h-4 w-4" /> Upload &amp; Create PO
+              </Link>
+            )}
+          </div>
         </div>
 
         <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
           {filtered.length === 0 ? (
             <div className="p-10 text-center text-sm text-slate-500">
-              No Purchase Orders in this view.
-              {isCreator && " Click “Upload & Create PO” to ingest a PO PDF."}
+              No Purchase Orders match this view.
+              {isCreator && !q && " Click “Upload & Create PO” to ingest a PO PDF."}
             </div>
           ) : (
             <div className="overflow-x-auto">
@@ -182,23 +206,30 @@ export function DashboardClient({
                       <td className="px-4 py-3 text-xs text-slate-700">
                         {formatIsoToDisplayDate(po.poDate)}
                       </td>
-                      <td className="px-4 py-3 text-slate-800">{po.vendorName}</td>
+                      <td className="px-4 py-3 text-slate-800">
+                        <div>{po.vendorName}</div>
+                        {po.status === "REJECTED" && po.rejectionReason && (
+                          <div className="mt-0.5 max-w-xs truncate text-[11px] font-medium text-rose-700">
+                            Reason: {po.rejectionReason}
+                          </div>
+                        )}
+                      </td>
                       <td className="px-4 py-3 text-right font-semibold text-slate-900">
                         {formatPaiseToInr(po.documentTotalPaise)}
                       </td>
                       <td className="px-4 py-3 text-xs">
                         {po.totalsMatch === true && (
-                          <span className="inline-flex items-center gap-1 text-emerald-700 font-medium">
+                          <span className="inline-flex items-center gap-1 font-medium text-emerald-700">
                             <CheckCircle2 className="h-3.5 w-3.5" /> Match
                           </span>
                         )}
                         {po.totalsMatch === false && (
-                          <span className="inline-flex items-center gap-1 text-rose-700 font-medium">
+                          <span className="inline-flex items-center gap-1 font-medium text-rose-700">
                             <AlertTriangle className="h-3.5 w-3.5" /> Mismatch
                           </span>
                         )}
                         {po.totalsMatch === null && (
-                          <span className="text-amber-700 font-medium">
+                          <span className="font-medium text-amber-700">
                             Not checked
                           </span>
                         )}

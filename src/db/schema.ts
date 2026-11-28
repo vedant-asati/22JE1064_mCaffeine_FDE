@@ -16,10 +16,15 @@ import {
 export const PO_STATUSES = ["DRAFT", "SUBMITTED", "APPROVED", "REJECTED"] as const;
 export type PoStatus = (typeof PO_STATUSES)[number];
 
-export const USER_ROLES = ["CREATOR", "APPROVER"] as const;
+export const USER_ROLES = ["CREATOR", "APPROVER", "ADMIN"] as const;
 export type UserRole = (typeof USER_ROLES)[number];
 
-export const EXTRACTION_METHODS = ["text_layer", "manual", "ocr_gemini"] as const;
+export const EXTRACTION_METHODS = [
+  "text_layer",
+  "manual",
+  "ocr_tesseract",
+  "ocr_gemini",
+] as const;
 export type ExtractionMethod = (typeof EXTRACTION_METHODS)[number];
 
 export const PO_ACTIONS = [
@@ -97,6 +102,23 @@ export const poLineItems = pgTable(
   ]
 );
 
+export const poDocumentVersions = pgTable("po_document_versions", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  poId: uuid("po_id")
+    .notNull()
+    .references(() => purchaseOrders.id, { onDelete: "cascade" }),
+  versionNumber: integer("version_number").notNull(),
+  pdfStoragePath: text("pdf_storage_path").notNull(),
+  pdfOriginalName: text("pdf_original_name").notNull(),
+  pdfSha256: text("pdf_sha256").notNull(),
+  uploadedById: uuid("uploaded_by_id")
+    .notNull()
+    .references(() => users.id),
+  uploadedByUsername: text("uploaded_by_username").notNull(),
+  note: text("note"),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
 export const poActionHistory = pgTable("po_action_history", {
   id: uuid("id").defaultRandom().primaryKey(),
   poId: uuid("po_id")
@@ -111,4 +133,11 @@ export const poActionHistory = pgTable("po_action_history", {
   toStatus: text("to_status").notNull(),
   remark: text("remark"),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const appSettings = pgTable("app_settings", {
+  key: text("key").primaryKey(),
+  value: text("value").notNull(),
+  updatedBy: uuid("updated_by").references(() => users.id),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
 });

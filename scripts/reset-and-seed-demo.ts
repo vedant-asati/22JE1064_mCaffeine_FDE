@@ -6,6 +6,7 @@ import { eq } from "drizzle-orm";
 import { getDb } from "../src/db";
 import {
   poActionHistory,
+  poDocumentVersions,
   poLineItems,
   purchaseOrders,
   users,
@@ -109,6 +110,17 @@ async function main() {
         lineTotalPaise: l.lineTotalPaise,
       }))
     );
+
+    await db.insert(poDocumentVersions).values({
+      poId: po.id,
+      versionNumber: 1,
+      pdfStoragePath: storagePath,
+      pdfOriginalName: spec.file,
+      pdfSha256: sha256,
+      uploadedById: spec.creator.id,
+      uploadedByUsername: spec.creator.username,
+      note: "Initial upload",
+    });
 
     for (const h of spec.history) {
       await db.insert(poActionHistory).values({

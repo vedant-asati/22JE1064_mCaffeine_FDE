@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import type { ExtractionMethod } from "@/db/schema";
 import { getAuthenticatedUser, hasRole } from "@/lib/auth";
 import {
   apiError,
@@ -11,6 +12,12 @@ import {
   getPurchaseOrderDetailForUser,
   updatePurchaseOrderForUser,
 } from "@/lib/po-service";
+import {
+  computeSha256Hex,
+  downloadPdfBytes,
+  isValidPdfMagicHeader,
+  MAX_PDF_BYTES,
+} from "@/lib/storage";
 
 const lineItemSchema = z.object({
   sku: z.string(),
@@ -26,6 +33,11 @@ const patchPoSchema = z.object({
   vendorName: z.string(),
   documentTotal: z.union([z.number(), z.string()]),
   lineItems: z.array(lineItemSchema).default([]),
+  pdfStoragePath: z.string().trim().min(1).optional(),
+  pdfOriginalName: z.string().trim().min(1).optional(),
+  extractionMethod: z
+    .enum(["text_layer", "manual", "ocr_tesseract", "ocr_gemini"])
+    .optional(),
 });
 
 export async function GET(
@@ -68,8 +80,27 @@ export async function PATCH(
       });
     }
 
+    let pdfSha256: string | undefined;
+    if (parsed.data.pdfStoragePath) {
+      if (!parsed.data.pdfStoragePath.startsWith(`pos/${user.id}/`)) {
+        return apiError(403, "Unauthorized storage object path.");
+      }
+      const bytes = await downloadPdfBytes(parsed.data.pdfStoragePath);
+      if (bytes.byteLength === 0 || bytes.byteLength > MAX_PDF_BYTES) {
+        return apiError(400, "Uploaded PDF is empty or exceeds the 5 MB limit.");
+      }
+      if (!isValidPdfMagicHeader(bytes)) {
+        return apiError(400, "Uploaded file is not a valid PDF document.");
+      }
+      pdfSha256 = computeSha256Hex(bytes);
+    }
+
     const { id } = await context.params;
-    const result = await updatePurchaseOrderForUser(id, user, parsed.data);
+    const result = await updatePurchaseOrderForUser(id, user, {
+      ...parsed.data,
+      pdfSha256,
+      extractionMethod: parsed.data.extractionMethod as ExtractionMethod | undefined,
+    });
     if (!result.ok) {
       return apiError(result.status, result.error, { details: result.details });
     }
@@ -79,6 +110,7 @@ export async function PATCH(
       requestId,
       poId: id,
       userId: user.id,
+      replacedPdf: Boolean(parsed.data.pdfStoragePath),
     });
 
     return NextResponse.json(result.data);

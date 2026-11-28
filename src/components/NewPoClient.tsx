@@ -2,22 +2,28 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type ChangeEvent } from "react";
-import { ArrowLeft, FileUp, Loader2 } from "lucide-react";
+import {
+  useEffect,
+  useState,
+  type ChangeEvent,
+  type DragEvent,
+} from "react";
+import { ArrowLeft, FileUp, Loader2, Sparkles } from "lucide-react";
 import { PdfPreviewPanel } from "@/components/PdfPreviewPanel";
 import {
   PoEditorForm,
   type EditableLineItem,
   type PoEditorInitialValues,
 } from "@/components/PoEditorForm";
+import { runBrowserTesseractOcr } from "@/lib/browser-ocr";
 import { paiseToDecimalString } from "@/lib/money-and-dates";
 
-interface ParseApiResponse {
+export interface ParseApiResponse {
   storagePath: string;
   originalFilename: string;
   pdfSha256: string;
   readable: boolean;
-  extractionMethod: "text_layer" | "manual";
+  extractionMethod: "text_layer" | "manual" | "ocr_tesseract" | "ocr_gemini";
   unreadableReason?: string;
   poNumber: string;
   poDateIso: string;
@@ -38,16 +44,29 @@ interface ParseApiResponse {
 export function NewPoClient() {
   const router = useRouter();
   const [stage, setStage] = useState<"upload" | "review">("upload");
+  const [dragging, setDragging] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [statusMessage, setStatusMessage] = useState("");
+  const [aiRunning, setAiRunning] = useState(false);
   const [saving, setSaving] = useState(false);
   const [uploadError, setUploadError] = useState("");
   const [saveError, setSaveError] = useState("");
   const [parsed, setParsed] = useState<ParseApiResponse | null>(null);
+  const [formRevision, setFormRevision] = useState(0);
+  const [aiOcrEnabled, setAiOcrEnabled] = useState(false);
 
-  async function handleFileSelect(e: ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  useEffect(() => {
+    fetch("/api/settings/ocr")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data && typeof data.aiOcrEnabled === "boolean") {
+          setAiOcrEnabled(data.aiOcrEnabled);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
+  async function processFile(file: File) {
     setUploadError("");
     if (!file.name.toLowerCase().endsWith(".pdf")) {
       setUploadError("Please select a valid .pdf file.");
@@ -59,6 +78,7 @@ export function NewPoClient() {
     }
 
     setUploading(true);
+    setStatusMessage("Uploading PDF to private storage...");
     try {
       const signRes = await fetch("/api/uploads/sign", {
         method: "POST",
@@ -85,6 +105,7 @@ export function NewPoClient() {
         return;
       }
 
+      setStatusMessage("Reading PDF text layer...");
       const parseRes = await fetch("/api/pos/parse", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -93,19 +114,94 @@ export function NewPoClient() {
           originalFilename: file.name,
         }),
       });
-      const parseData = await parseRes.json();
+      let parseData = (await parseRes.json()) as ParseApiResponse & { error?: string };
       if (!parseRes.ok) {
         setUploadError(parseData.error || "Failed to parse uploaded PDF.");
         return;
       }
 
+      // Tier 2: Private local browser OCR when deterministic text layer is unreadable
+      if (!parseData.readable && !parseData.duplicateFile) {
+        try {
+          const ocrPages = await runBrowserTesseractOcr(file, (msg) =>
+            setStatusMessage(msg)
+          );
+          if (ocrPages.length > 0) {
+            setStatusMessage("Checking local OCR output on server...");
+            const ocrRes = await fetch("/api/pos/parse-ocr-items", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                storagePath: signData.storagePath,
+                originalFilename: file.name,
+                pages: ocrPages,
+              }),
+            });
+            if (ocrRes.ok) {
+              parseData = (await ocrRes.json()) as ParseApiResponse;
+            }
+          }
+        } catch {
+          // Graceful fallback to manual entry if local OCR fails
+        }
+      }
+
       setParsed(parseData);
+      setFormRevision((r) => r + 1);
       setStage("review");
     } catch {
       setUploadError("Network error while uploading or reading PDF.");
     } finally {
       setUploading(false);
+      setStatusMessage("");
     }
+  }
+
+  function handleFileSelect(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (file) void processFile(file);
+  }
+
+  function handleDrop(e: DragEvent<HTMLDivElement>) {
+    e.preventDefault();
+    setDragging(false);
+    if (uploading) return;
+    const file = e.dataTransfer.files?.[0];
+    if (file) void processFile(file);
+  }
+
+  async function handleRetryWithAi() {
+    if (!parsed) return;
+    setAiRunning(true);
+    setSaveError("");
+    try {
+      const res = await fetch("/api/pos/ocr-ai", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          storagePath: parsed.storagePath,
+          originalFilename: parsed.originalFilename,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setSaveError(data.error || "AI OCR fallback failed.");
+        return;
+      }
+      setParsed(data as ParseApiResponse);
+      setFormRevision((r) => r + 1);
+    } catch {
+      setSaveError("Network error while running AI OCR fallback.");
+    } finally {
+      setAiRunning(false);
+    }
+  }
+
+  function resetToUpload() {
+    setStage("upload");
+    setParsed(null);
+    setSaveError("");
+    setUploadError("");
   }
 
   async function saveDraft(payload: {
@@ -200,6 +296,15 @@ export function NewPoClient() {
       }
     : null;
 
+  const ocrBanner =
+    parsed?.extractionMethod === "ocr_tesseract"
+      ? "PDF text layer was unreadable — extracted locally in your browser via Tesseract OCR. Please verify every number against the PDF preview."
+      : parsed?.extractionMethod === "ocr_gemini"
+      ? "Extracted via Gemini AI OCR — please verify every number against the PDF preview before submitting."
+      : parsed && !parsed.readable
+      ? parsed.unreadableReason
+      : undefined;
+
   return (
     <div className="min-h-screen bg-slate-50 px-4 py-6 sm:px-6">
       <div className="mx-auto max-w-7xl space-y-6">
@@ -215,13 +320,25 @@ export function NewPoClient() {
               Upload &amp; Review Purchase Order
             </h1>
             <p className="text-xs text-slate-500">
-              PDFs are hashed (SHA-256), stored in private object storage, and checked on the server.
+              Text layer runs first, followed by private browser OCR for scans and server verification.
             </p>
           </div>
         </div>
 
         {stage === "upload" && (
-          <div className="mx-auto max-w-3xl rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center shadow-sm">
+          <div
+            onDragOver={(e) => {
+              e.preventDefault();
+              setDragging(true);
+            }}
+            onDragLeave={() => setDragging(false)}
+            onDrop={handleDrop}
+            className={`mx-auto max-w-3xl rounded-xl border-2 border-dashed p-10 text-center shadow-sm transition ${
+              dragging
+                ? "border-slate-900 bg-slate-100"
+                : "border-slate-300 bg-white"
+            }`}
+          >
             <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-700">
               {uploading ? (
                 <Loader2 className="h-6 w-6 animate-spin" />
@@ -230,11 +347,17 @@ export function NewPoClient() {
               )}
             </div>
             <h2 className="text-base font-semibold text-slate-900">
-              Select a Purchase Order PDF (max 5 MB)
+              Drag &amp; drop a Purchase Order PDF here, or choose a file (max 5 MB)
             </h2>
             <p className="mt-1 text-xs text-slate-500">
-              Digital PDFs auto-fill header and line items. Scans/garbled PDFs open manual entry with side-by-side preview.
+              Digital PDFs extract instantly. Scans run local browser OCR with side-by-side preview.
             </p>
+
+            {statusMessage && (
+              <p className="mt-3 text-xs font-semibold text-slate-700">
+                {statusMessage}
+              </p>
+            )}
 
             {uploadError && (
               <div className="mx-auto mt-4 max-w-md rounded-lg border border-rose-300 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-800">
@@ -243,7 +366,7 @@ export function NewPoClient() {
             )}
 
             <label className="mt-5 inline-flex cursor-pointer items-center gap-2 rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-800">
-              <span>{uploading ? "Uploading & Reading PDF..." : "Choose PDF File"}</span>
+              <span>{uploading ? "Processing PDF..." : "Choose PDF File"}</span>
               <input
                 type="file"
                 accept="application/pdf,.pdf"
@@ -257,7 +380,7 @@ export function NewPoClient() {
 
         {stage === "review" && parsed && initialEditorValues && (
           <div className="space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-4 py-3 text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white px-4 py-3 text-xs">
               <div className="flex flex-wrap items-center gap-3">
                 <span>
                   Uploaded: <strong>{parsed.originalFilename}</strong>
@@ -266,22 +389,40 @@ export function NewPoClient() {
                   SHA-256: {parsed.pdfSha256.slice(0, 12)}…
                 </span>
               </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setStage("upload");
-                  setParsed(null);
-                  setSaveError("");
-                }}
-                className="font-semibold text-slate-600 underline hover:text-slate-900"
-              >
-                Discard / Upload a different PDF
-              </button>
+
+              <div className="flex flex-wrap items-center gap-3">
+                {parsed.extractionMethod !== "text_layer" &&
+                  !parsed.duplicateFile &&
+                  aiOcrEnabled && (
+                    <button
+                      type="button"
+                      disabled={aiRunning || saving}
+                      onClick={handleRetryWithAi}
+                      title="Sends this PDF to Google Gemini API for structured OCR extraction"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-300 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-800 hover:bg-indigo-100 disabled:opacity-50"
+                    >
+                      {aiRunning ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      ) : (
+                        <Sparkles className="h-3.5 w-3.5" />
+                      )}
+                      {aiRunning ? "Running AI OCR..." : "Retry with AI OCR (Gemini)"}
+                    </button>
+                  )}
+                <button
+                  type="button"
+                  onClick={resetToUpload}
+                  className="font-semibold text-slate-600 underline hover:text-slate-900"
+                >
+                  Discard / Upload a different PDF
+                </button>
+              </div>
             </div>
 
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
               <div className="order-2 lg:order-1 lg:col-span-7">
                 <PoEditorForm
+                  key={formRevision}
                   initial={initialEditorValues}
                   duplicateFileError={
                     parsed.duplicateFile ? parsed.duplicateError : undefined
@@ -291,17 +432,20 @@ export function NewPoClient() {
                       ? parsed.duplicateError
                       : undefined
                   }
-                  unreadableNotice={!parsed.readable ? parsed.unreadableReason : undefined}
+                  unreadableNotice={ocrBanner}
                   submitLabel="Save as Draft"
-                  busy={saving}
+                  busy={saving || aiRunning}
                   serverError={saveError}
+                  onDiscardUpload={resetToUpload}
                   onSaveDraft={handleSaveDraftOnly}
                   onSaveAndSubmit={handleSaveAndSubmit}
                 />
               </div>
               <div className="order-1 lg:order-2 lg:col-span-5">
                 <PdfPreviewPanel
-                  previewUrl={`/api/uploads/preview?path=${encodeURIComponent(parsed.storagePath)}`}
+                  previewUrl={`/api/uploads/preview?path=${encodeURIComponent(
+                    parsed.storagePath
+                  )}`}
                   filename={parsed.originalFilename}
                 />
               </div>

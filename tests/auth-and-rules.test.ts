@@ -1,10 +1,12 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   hashPassword,
   signSessionToken,
   verifyPassword,
   verifySessionToken,
 } from "@/lib/auth";
+import { normalizeGeminiOcrPayload } from "@/lib/gemini-ocr";
+import { parsePositionedTextItems } from "@/lib/pdf-parser";
 import { normalizeLineItems } from "@/lib/po-service";
 import { isValidPdfMagicHeader } from "@/lib/storage";
 
@@ -64,5 +66,83 @@ describe("storage and line normalization guards", () => {
       expect(good.data[0].unitPricePaise).toBe(12000);
       expect(good.data[0].lineTotalPaise).toBe(6000000);
     }
+  });
+});
+
+describe("Tier-2 OCR box parser & Tier-3 Gemini normalization", () => {
+  it("parses simulated Tesseract OCR bounding boxes into a valid PO", () => {
+    const ocrPage = [
+      { str: "PO Number : PO-2026-099", x: 50, y: 700, width: 140, height: 12 },
+      { str: "PO Date : 18-11-2026", x: 420, y: 700, width: 120, height: 12 },
+      { str: "Vendor : Lotus Packaging", x: 50, y: 680, width: 140, height: 12 },
+      { str: "SKU", x: 50, y: 620, width: 25, height: 10 },
+      { str: "Description", x: 112, y: 620, width: 65, height: 10 },
+      { str: "Qty", x: 352, y: 620, width: 25, height: 10 },
+      { str: "Unit Price", x: 404, y: 620, width: 50, height: 10 },
+      { str: "Amount", x: 509, y: 620, width: 40, height: 10 },
+      { str: "PK-10", x: 50, y: 595, width: 35, height: 10 },
+      { str: "Pump Dispenser", x: 112, y: 595, width: 90, height: 10 },
+      { str: "100", x: 353, y: 595, width: 22, height: 10 },
+      { str: "Rs. 50.00", x: 410, y: 595, width: 45, height: 10 },
+      { str: "Rs. 5,000.00", x: 498, y: 595, width: 60, height: 10 },
+      { str: "PO TOTAL :", x: 310, y: 550, width: 65, height: 12 },
+      { str: "Rs. 5,000.00", x: 495, y: 550, width: 65, height: 12 },
+    ];
+
+    const res = parsePositionedTextItems([ocrPage], "ocr_tesseract");
+    expect(res.readable).toBe(true);
+    expect(res.extractionMethod).toBe("ocr_tesseract");
+    expect(res.poNumber).toBe("PO-2026-099");
+    expect(res.poDateIso).toBe("2026-11-18");
+    expect(res.vendorName).toBe("Lotus Packaging");
+    expect(res.lineItems).toHaveLength(1);
+    expect(res.checks.totalsMatch).toBe(true);
+  });
+
+  it("normalizes Gemini JSON output and preserves mismatched printed totals", () => {
+    const res = normalizeGeminiOcrPayload({
+      po_number: "PO-2026-005",
+      po_date: "22/11/2026",
+      vendor_name: "Green Leaf Naturals",
+      document_total: "Rs. 1,99,999.00", // mismatched on purpose
+      line_items: [
+        {
+          sku: "HY-305",
+          description: "Niacinamide Face Toner 150ml",
+          quantity: "600",
+          unit_price: "88.00",
+          line_total: "52,800.00",
+        },
+      ],
+    });
+
+    expect(res.poNumber).toBe("PO-2026-005");
+    expect(res.poDateIso).toBe("2026-11-22");
+    expect(res.documentTotalPaise).toBe(19999900);
+    expect(res.checks.calculatedTotalPaise).toBe(5280000);
+    expect(res.checks.totalsMatch).toBe(false);
+    expect(res.checks.validForSubmit).toBe(false);
+  });
+});
+
+describe("/api/health unreachable database check", () => {
+  it("returns 503 when database is unreachable", async () => {
+    vi.resetModules();
+    vi.doMock("@/db", () => ({
+      checkDbHealth: async () => ({
+        ok: false,
+        latencyMs: 5,
+        error: "Connection refused",
+      }),
+    }));
+
+    const { GET } = await import("@/app/api/health/route");
+    const response = await GET(new Request("http://localhost/api/health"));
+    expect(response.status).toBe(503);
+    const body = (await response.json()) as { status: string; db: string };
+    expect(body.status).toBe("error");
+    expect(body.db).toBe("unreachable");
+
+    vi.doUnmock("@/db");
   });
 });

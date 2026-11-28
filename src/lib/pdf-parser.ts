@@ -17,7 +17,7 @@ export interface ParsedLineItem {
 
 export interface ParsedPoResult {
   readable: boolean;
-  extractionMethod: "text_layer" | "manual";
+  extractionMethod: "text_layer" | "manual" | "ocr_tesseract";
   unreadableReason?: string;
   poNumber: string;
   poDateIso: string;
@@ -26,6 +26,14 @@ export interface ParsedPoResult {
   lineItems: ParsedLineItem[];
   checks: PoCheckResult;
   rawPreview?: string;
+}
+
+export interface OcrBoxItem {
+  str: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
 }
 
 interface Segment {
@@ -37,7 +45,7 @@ interface Segment {
 
 interface TextRow {
   y: number;
-  items: StructuredTextItem[];
+  items: OcrBoxItem[];
   segments: Segment[];
 }
 
@@ -60,10 +68,10 @@ const PO_VOCAB = [
 ];
 
 /**
- * Group PDF text items into visual rows by Y coordinate (top-to-bottom),
+ * Group positioned text items into visual rows by Y coordinate (top-to-bottom),
  * and split horizontally distant items on the same row into distinct segments.
  */
-function groupItemsIntoRows(pages: StructuredTextItem[][]): TextRow[] {
+function groupItemsIntoRows(pages: OcrBoxItem[][]): TextRow[] {
   const allRows: TextRow[] = [];
 
   for (const pageItems of pages) {
@@ -76,7 +84,7 @@ function groupItemsIntoRows(pages: StructuredTextItem[][]): TextRow[] {
 
     const rows: TextRow[] = [];
     for (const item of nonEmpty) {
-      const existing = rows.find((r) => Math.abs(r.y - item.y) <= 4);
+      const existing = rows.find((r) => Math.abs(r.y - item.y) <= 6);
       if (existing) {
         existing.items.push(item);
       } else {
@@ -123,7 +131,7 @@ export function assessTextReadability(rawText: string): {
     return {
       readable: false,
       reason:
-        "This PDF has no usable text layer (it appears to be a scanned image). Please enter the PO details manually.",
+        "This PDF has no usable text layer (it appears to be a scanned image). Please review or enter details manually.",
     };
   }
 
@@ -156,7 +164,7 @@ export function assessTextReadability(rawText: string): {
     return {
       readable: false,
       reason:
-        "This PDF's text layer is garbled and cannot be read reliably. Please enter the PO details manually.",
+        "This PDF's text layer is garbled and cannot be read reliably.",
     };
   }
 
@@ -166,7 +174,7 @@ export function assessTextReadability(rawText: string): {
     return {
       readable: false,
       reason:
-        "Could not detect recognizable Purchase Order text in this PDF. Please enter the PO details manually.",
+        "Could not detect recognizable Purchase Order text in this PDF.",
     };
   }
 
@@ -192,7 +200,6 @@ function extractHeaderValue(
         const inlineValue = (match[1] ?? "").replace(/^[:#\-\s]+/, "").trim();
         if (inlineValue) return inlineValue;
 
-        // Check next segment on the same row only if it is NOT another column's label
         const nextSeg = row.segments[sIdx + 1];
         if (
           nextSeg &&
@@ -203,7 +210,6 @@ function extractHeaderValue(
           return nextSeg.text.replace(/^[:\-\s]+/, "").trim();
         }
 
-        // Check row immediately below at roughly same X (boxed header layout)
         const nextRow = rows[rIdx + 1];
         if (nextRow) {
           const belowSeg = nextRow.segments.find(
@@ -228,12 +234,12 @@ interface TableColumnBounds {
 }
 
 function detectTableColumns(row: TextRow): TableColumnBounds | null {
-  let skuItem: StructuredTextItem | undefined;
-  let descItem: StructuredTextItem | undefined;
-  let qtyItem: StructuredTextItem | undefined;
-  let priceItem: StructuredTextItem | undefined;
-  let amountItem: StructuredTextItem | undefined;
-  let srItem: StructuredTextItem | undefined;
+  let skuItem: OcrBoxItem | undefined;
+  let descItem: OcrBoxItem | undefined;
+  let qtyItem: OcrBoxItem | undefined;
+  let priceItem: OcrBoxItem | undefined;
+  let amountItem: OcrBoxItem | undefined;
+  let srItem: OcrBoxItem | undefined;
 
   for (const item of row.items) {
     const t = item.str.trim().toLowerCase();
@@ -257,7 +263,7 @@ function detectTableColumns(row: TextRow): TableColumnBounds | null {
     return null;
   }
 
-  const centerOf = (it: StructuredTextItem) =>
+  const centerOf = (it: OcrBoxItem) =>
     it.x + Math.max(it.width, it.str.trim().length * 5) / 2;
 
   return {
@@ -304,11 +310,11 @@ function extractLineItems(rows: TextRow[]): ParsedLineItem[] {
       continue;
     }
 
-    let skuParts: string[] = [];
-    let descParts: string[] = [];
-    let qtyParts: string[] = [];
-    let priceParts: string[] = [];
-    let amountParts: string[] = [];
+    const skuParts: string[] = [];
+    const descParts: string[] = [];
+    const qtyParts: string[] = [];
+    const priceParts: string[] = [];
+    const amountParts: string[] = [];
 
     const skuDescBoundary = (cols.skuLeft + cols.descLeft) / 2;
     const numericZoneStart = cols.qtyLeft - 38;
@@ -319,7 +325,6 @@ function extractLineItems(rows: TextRow[]): ParsedLineItem[] {
       const itemCenter = item.x + Math.max(item.width, txt.length * 4) / 2;
 
       if (cols.srCenter !== undefined && item.x < (cols.srCenter + cols.skuLeft) / 2) {
-        // Ignore serial number column
         continue;
       }
 
@@ -350,7 +355,6 @@ function extractLineItems(rows: TextRow[]): ParsedLineItem[] {
     const priceStr = priceParts.join(" ").trim();
     const amountStr = amountParts.join(" ").trim();
 
-    // Wrapped continuation line: only description text, no SKU/numbers
     if (!sku && desc && !qtyStr && !priceStr && !amountStr && items.length > 0) {
       items[items.length - 1].description = `${items[items.length - 1].description} ${desc}`.trim();
       continue;
@@ -383,12 +387,15 @@ function extractLineItems(rows: TextRow[]): ParsedLineItem[] {
   return items;
 }
 
-export async function parsePurchaseOrderPdf(
-  pdfBytes: Uint8Array
-): Promise<ParsedPoResult> {
-  // Pass a copy because pdf.js transfers/detaches the underlying ArrayBuffer
-  const { items: pageItems } = await extractTextItems(new Uint8Array(pdfBytes));
-  const rows = groupItemsIntoRows(pageItems);
+/**
+ * Shared coordinate-aware PO parser used by both unpdf text-layer extraction
+ * and browser Tesseract OCR bounding boxes.
+ */
+export function parsePositionedTextItems(
+  pages: OcrBoxItem[][],
+  method: "text_layer" | "ocr_tesseract" = "text_layer"
+): ParsedPoResult {
+  const rows = groupItemsIntoRows(pages);
 
   const rawText = rows
     .map((r) => r.segments.map((s) => s.text).join(" "))
@@ -419,7 +426,7 @@ export async function parsePurchaseOrderPdf(
   const poNumberRaw = extractHeaderValue(
     rows,
     /^(?:purchase\s*order\s*no\.?|po\s*number|p\.?o\.?\s*(?:no\.?|#)|order\s*no\.?)\s*:?\s*(.*)$/i,
-    { maxX: 350 }
+    { maxX: 400 }
   );
 
   const poDateRaw = extractHeaderValue(
@@ -431,7 +438,7 @@ export async function parsePurchaseOrderPdf(
   const vendorName = extractHeaderValue(
     rows,
     /^(?:vendor|supplier)(?:\s*name)?\s*:?\s*(.*)$/i,
-    { maxX: 300 }
+    { maxX: 350 }
   );
 
   const totalRaw = extractHeaderValue(
@@ -458,7 +465,7 @@ export async function parsePurchaseOrderPdf(
 
   return {
     readable: true,
-    extractionMethod: "text_layer",
+    extractionMethod: method,
     poNumber: poNumberRaw,
     poDateIso,
     vendorName,
@@ -467,4 +474,21 @@ export async function parsePurchaseOrderPdf(
     checks,
     rawPreview: rawText.slice(0, 800),
   };
+}
+
+export async function parsePurchaseOrderPdf(
+  pdfBytes: Uint8Array
+): Promise<ParsedPoResult> {
+  // Pass a copy because pdf.js transfers/detaches the underlying ArrayBuffer
+  const { items: pageItems } = await extractTextItems(new Uint8Array(pdfBytes));
+  const normalizedPages: OcrBoxItem[][] = pageItems.map((items) =>
+    (items as StructuredTextItem[]).map((it) => ({
+      str: it.str,
+      x: it.x,
+      y: it.y,
+      width: it.width,
+      height: it.height,
+    }))
+  );
+  return parsePositionedTextItems(normalizedPages, "text_layer");
 }

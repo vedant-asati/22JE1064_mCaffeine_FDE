@@ -19,16 +19,27 @@ export async function GET(
       return apiError(detail.status, detail.error);
     }
 
-    const signedUrl = await createSignedPdfDownloadUrl(
-      detail.data.po.pdfStoragePath,
-      60
-    );
-
     const url = new URL(req.url);
+    const versionId = url.searchParams.get("versionId")?.trim();
+
+    let targetPath = detail.data.po.pdfStoragePath;
+    let targetName = detail.data.po.pdfOriginalName;
+
+    if (versionId) {
+      const matched = detail.data.documentVersions.find((v) => v.id === versionId);
+      if (!matched) {
+        return apiError(404, "Requested document version not found.");
+      }
+      targetPath = matched.pdfStoragePath;
+      targetName = matched.pdfOriginalName;
+    }
+
+    const signedUrl = await createSignedPdfDownloadUrl(targetPath, 60);
+
     if (url.searchParams.get("mode") === "json") {
       return NextResponse.json({
         url: signedUrl,
-        filename: detail.data.po.pdfOriginalName,
+        filename: targetName,
       });
     }
 

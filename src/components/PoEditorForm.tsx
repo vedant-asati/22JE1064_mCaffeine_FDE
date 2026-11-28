@@ -40,6 +40,7 @@ interface PoEditorFormProps {
   canSubmitDirectly?: boolean;
   busy?: boolean;
   serverError?: string;
+  onDiscardUpload?: () => void;
   onSaveDraft: (payload: {
     poNumber: string;
     poDate: string;
@@ -66,6 +67,7 @@ export function PoEditorForm({
   canSubmitDirectly = true,
   busy = false,
   serverError,
+  onDiscardUpload,
   onSaveDraft,
   onSaveAndSubmit,
 }: PoEditorFormProps) {
@@ -174,12 +176,28 @@ export function PoEditorForm({
       )}
 
       {activeDuplicateError && (
-        <div className="flex items-start gap-3 rounded-lg border border-rose-300 bg-rose-50 p-4 text-sm text-rose-900">
-          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-rose-600" />
-          <div>
-            <p className="font-semibold">Duplicate Purchase Order Blocked</p>
-            <p className="mt-0.5">{activeDuplicateError}</p>
+        <div className="flex flex-wrap items-start justify-between gap-3 rounded-lg border border-rose-300 bg-rose-50 p-4 text-sm text-rose-900">
+          <div className="flex items-start gap-3">
+            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-rose-600" />
+            <div>
+              <p className="font-semibold">Duplicate Purchase Order Blocked</p>
+              <p className="mt-0.5">{activeDuplicateError}</p>
+              {!duplicateFileError && (
+                <p className="mt-1 text-xs text-rose-800">
+                  If the parser misread the PO number, correct it below; otherwise discard this duplicate.
+                </p>
+              )}
+            </div>
           </div>
+          {onDiscardUpload && (
+            <button
+              type="button"
+              onClick={onDiscardUpload}
+              className="rounded-lg border border-rose-400 bg-white px-3 py-1.5 text-xs font-semibold text-rose-800 hover:bg-rose-100"
+            >
+              Discard &amp; Upload Another PDF
+            </button>
+          )}
         </div>
       )}
 
@@ -294,10 +312,26 @@ export function PoEditorForm({
               </span>
             )}
             {liveChecks.totalsMatch === false && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-2.5 py-0.5 font-semibold text-rose-700">
-                <AlertTriangle className="h-3.5 w-3.5" /> Mismatch
-                {variancePaise !== null && (
-                  <> ({variancePaise > 0 ? "+" : ""}{formatPaiseToInr(variancePaise)})</>
+              <span className="inline-flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-2.5 py-0.5 font-semibold text-rose-700">
+                  <AlertTriangle className="h-3.5 w-3.5" /> Mismatch
+                  {variancePaise !== null && (
+                    <> ({variancePaise > 0 ? "+" : ""}{formatPaiseToInr(variancePaise)})</>
+                  )}
+                </span>
+                {liveChecks.calculatedTotalPaise > 0 && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setDocumentTotal(
+                        paiseToDecimalString(liveChecks.calculatedTotalPaise)
+                      )
+                    }
+                    className="rounded border border-slate-300 bg-white px-2 py-0.5 text-[11px] font-semibold text-slate-700 hover:bg-slate-50"
+                  >
+                    Set total = line sum (
+                    {formatPaiseToInr(liveChecks.calculatedTotalPaise)})
+                  </button>
                 )}
               </span>
             )}

@@ -32,7 +32,9 @@ const createPoSchema = z.object({
   poDate: z.string(),
   vendorName: z.string(),
   documentTotal: z.union([z.number(), z.string()]),
-  extractionMethod: z.enum(["text_layer", "manual", "ocr_gemini"]).optional(),
+  extractionMethod: z
+    .enum(["text_layer", "manual", "ocr_tesseract", "ocr_gemini"])
+    .optional(),
   pdfStoragePath: z.string(),
   pdfOriginalName: z.string(),
   lineItems: z.array(lineItemSchema).default([]),

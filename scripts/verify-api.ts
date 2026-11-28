@@ -327,6 +327,91 @@ async function main() {
   assert.equal(s4.extractionMethod, "manual");
   console.log("✓ Sample 4 garbled detected cleanly as unreadable -> manual");
 
+  // 20. Superadmin-only OCR governance check (creator1 and approver1 get 403 on PATCH /api/settings/ocr)
+  const ocrCfg = await api("GET", "/api/settings/ocr", c1);
+  assert.equal(ocrCfg.status, 200);
+  assert.equal((await api("PATCH", "/api/settings/ocr", c1, { aiOcrEnabled: false })).status, 403);
+  assert.equal((await api("PATCH", "/api/settings/ocr", a1, { aiOcrEnabled: false })).status, 403);
+  console.log("✓ Superadmin AI OCR governance blocks creator1 and approver1 -> 403");
+
+  // 21. Tier-2 server parse-ocr-items check
+  const s7 = await uploadAndParseSample(c1, "sample_7_boxed_digital.pdf", "samples/01_valid_digital");
+  const ocrItemsRes = await api("POST", "/api/pos/parse-ocr-items", c1, {
+    storagePath: s7.storagePath,
+    originalFilename: s7.originalFilename,
+    pages: [
+      [
+        { str: "PO Number : PO-OCR-BOX-1", x: 50, y: 700, width: 140, height: 12 },
+        { str: "PO Date : 20-11-2026", x: 420, y: 700, width: 120, height: 12 },
+        { str: "Vendor : Boxed Test Vendor", x: 50, y: 680, width: 140, height: 12 },
+        { str: "SKU", x: 50, y: 620, width: 25, height: 10 },
+        { str: "Description", x: 112, y: 620, width: 65, height: 10 },
+        { str: "Qty", x: 352, y: 620, width: 25, height: 10 },
+        { str: "Unit Price", x: 404, y: 620, width: 50, height: 10 },
+        { str: "Amount", x: 509, y: 620, width: 40, height: 10 },
+        { str: "TS-1", x: 50, y: 595, width: 35, height: 10 },
+        { str: "Test Item", x: 112, y: 595, width: 60, height: 10 },
+        { str: "10", x: 353, y: 595, width: 20, height: 10 },
+        { str: "100.00", x: 410, y: 595, width: 40, height: 10 },
+        { str: "1,000.00", x: 505, y: 595, width: 45, height: 10 },
+        { str: "PO TOTAL :", x: 310, y: 550, width: 65, height: 12 },
+        { str: "1,000.00", x: 505, y: 550, width: 45, height: 12 },
+      ],
+    ],
+  });
+  assert.equal(ocrItemsRes.status, 200);
+  assert.equal(ocrItemsRes.json.extractionMethod, "ocr_tesseract");
+  console.log("✓ Tier-2 /api/pos/parse-ocr-items works -> ocr_tesseract");
+
+  // 22. Tier-3 Gemini AI OCR on sample_4_garbled.pdf (when enabled in env)
+  if (ocrCfg.json.aiOcrEnabled === true) {
+    const aiRes = await api("POST", "/api/pos/ocr-ai", c1, {
+      storagePath: s4.storagePath,
+      originalFilename: s4.originalFilename,
+    });
+    assert.equal(aiRes.status, 200, `Gemini OCR failed: ${JSON.stringify(aiRes.json)}`);
+    assert.equal(aiRes.json.extractionMethod, "ocr_gemini");
+    assert.equal(aiRes.json.poNumber, "PO-2026-005");
+    assert.equal(aiRes.json.documentTotalPaise, 19140000);
+    console.log("✓ Tier-3 Gemini AI OCR extracted sample_4_garbled.pdf -> PO-2026-005 (₹1,91,400.00)");
+  } else {
+    const aiDisabled = await api("POST", "/api/pos/ocr-ai", c1, {
+      storagePath: s4.storagePath,
+      originalFilename: s4.originalFilename,
+    });
+    assert.equal(aiDisabled.status, 403);
+    console.log("✓ Tier-3 Gemini AI OCR disabled by Superadmin -> 403");
+  }
+
+  // 23. PDF replacement during DRAFT edit + append-only version history (v1, v2)
+  const s8 = await uploadAndParseSample(c1, "sample_8_multipage.pdf", "samples/01_valid_digital");
+  const replacePatch = await api("PATCH", `/api/pos/${createMis.json.id}`, c1, {
+    poNumber: mismatchPoNum,
+    poDate: s8.poDateIso,
+    vendorName: s8.vendorName,
+    documentTotal: Number(s8.documentTotalPaise) / 100,
+    pdfStoragePath: s8.storagePath,
+    pdfOriginalName: s8.originalFilename,
+    extractionMethod: s8.extractionMethod,
+    lineItems: (s8.lineItems as Array<Record<string, unknown>>).map((l) => ({
+      sku: l.sku,
+      description: l.description,
+      quantity: l.quantity,
+      unitPrice: Number(l.unitPricePaise) / 100,
+      lineTotal: Number(l.lineTotalPaise) / 100,
+    })),
+  });
+  assert.equal(replacePatch.status, 200, `Replace PDF patch failed: ${JSON.stringify(replacePatch.json)}`);
+  const detailAfterReplace = await api("GET", `/api/pos/${createMis.json.id}`, c1);
+  assert.equal(detailAfterReplace.status, 200);
+  const versions = detailAfterReplace.json.documentVersions as Array<{ id: string; versionNumber: number }>;
+  assert.equal(versions.length, 2);
+  assert.equal(versions[0].versionNumber, 1);
+  assert.equal(versions[1].versionNumber, 2);
+  const v1PdfRes = await api("GET", `/api/pos/${createMis.json.id}/pdf?versionId=${versions[0].id}&mode=json`, c1);
+  assert.equal(v1PdfRes.status, 200);
+  console.log("✓ PDF replacement recorded v1 & v2 in po_document_versions and serves historical PDF");
+
   console.log("\nALL ADVERSARIAL CHECKS PASSED!");
 }
 
