@@ -266,14 +266,28 @@ function detectTableColumns(row: TextRow): TableColumnBounds | null {
   let amountBox: HeaderBox | undefined;
   let srBox: HeaderBox | undefined;
 
-  const candidates: Array<{ x: number; rightX: number; text: string }> = [
-    ...row.segments,
-    ...row.items.map((it) => ({
+  const candidates: Array<{ x: number; rightX: number; text: string }> = row.items.map(
+    (it) => ({
       x: it.x,
       rightX: it.x + Math.max(it.width, it.str.trim().length * 5),
       text: it.str,
-    })),
-  ];
+    })
+  );
+
+  // Also include tight two-word pairs (word spacing <= 10px) for OCR boxes like "Unit" + "Price"
+  for (let i = 0; i < row.items.length - 1; i++) {
+    const a = row.items[i];
+    const b = row.items[i + 1];
+    const aRight = a.x + Math.max(a.width, a.str.trim().length * 5);
+    if (b.x - aRight <= 10) {
+      const bRight = b.x + Math.max(b.width, b.str.trim().length * 5);
+      candidates.push({
+        x: a.x,
+        rightX: bRight,
+        text: `${a.str.trim()} ${b.str.trim()}`,
+      });
+    }
+  }
 
   for (const box of candidates) {
     const t = box.text.trim().toLowerCase();
@@ -365,10 +379,11 @@ function extractLineItems(rows: TextRow[]): ParsedLineItem[] {
     const skuDescBoundary = (cols.skuLeft + cols.descLeft) / 2;
     const numericZoneStart = cols.qtyLeft - 38;
 
+    const numericTokens: OcrBoxItem[] = [];
+
     for (const item of row.items) {
       const txt = item.str.trim();
       if (!txt) continue;
-      const itemCenter = item.x + Math.max(item.width, txt.length * 4) / 2;
 
       if (cols.srCenter !== undefined && item.x < (cols.srCenter + cols.skuLeft) / 2) {
         continue;
@@ -386,17 +401,41 @@ function extractLineItems(rows: TextRow[]): ParsedLineItem[] {
       } else if (belongsToDescription) {
         descParts.push(txt);
       } else {
-        const distQty = Math.abs(itemCenter - cols.qtyCenter);
-        const distPrice = Math.abs(itemCenter - cols.priceCenter);
-        const distAmount = Math.abs(itemCenter - cols.amountCenter);
-        const minDist = Math.min(distQty, distPrice, distAmount);
-        if (minDist === distQty) {
-          qtyParts.push(txt);
-        } else if (minDist === distPrice) {
-          priceParts.push(txt);
-        } else {
-          amountParts.push(txt);
-        }
+        numericTokens.push(item);
+      }
+    }
+
+    // Merge currency prefix/suffix with its number (e.g. "Rs." + "3,200.00") without merging distinct number columns
+    const numericCells: Array<{ x: number; rightX: number; text: string }> = [];
+    const currencyWordRe = /^(?:₹|rs\.?|inr|\/-)$/i;
+    for (const tok of numericTokens) {
+      const txt = tok.str.trim();
+      const rightX = tok.x + Math.max(tok.width, txt.length * 4);
+      const last = numericCells[numericCells.length - 1];
+      if (
+        last &&
+        tok.x - last.rightX <= 20 &&
+        (currencyWordRe.test(last.text.trim()) || currencyWordRe.test(txt))
+      ) {
+        last.text = `${last.text} ${txt}`;
+        last.rightX = Math.max(last.rightX, rightX);
+      } else {
+        numericCells.push({ x: tok.x, rightX, text: txt });
+      }
+    }
+
+    for (const cell of numericCells) {
+      const cellCenter = (cell.x + cell.rightX) / 2;
+      const distQty = Math.abs(cellCenter - cols.qtyCenter);
+      const distPrice = Math.abs(cellCenter - cols.priceCenter);
+      const distAmount = Math.abs(cellCenter - cols.amountCenter);
+      const minDist = Math.min(distQty, distPrice, distAmount);
+      if (minDist === distQty) {
+        qtyParts.push(cell.text);
+      } else if (minDist === distPrice) {
+        priceParts.push(cell.text);
+      } else {
+        amountParts.push(cell.text);
       }
     }
 
