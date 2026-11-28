@@ -5,7 +5,7 @@ import {
   S3Client,
 } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
-import { getOptionalEnv, requireEnv } from "@/lib/env";
+import { getOptionalAnyEnv, getOptionalEnv, requireAnyEnv } from "@/lib/env";
 
 export const MAX_PDF_BYTES = 5 * 1024 * 1024; // 5 MB
 
@@ -24,14 +24,19 @@ export function getBucketName(): string {
 
 function getS3Client(): S3Client {
   if (!cachedS3) {
-    const endpoint = requireEnv("S3_ENDPOINT");
-    const region = getOptionalEnv("S3_REGION") || inferRegionFromEndpoint(endpoint);
+    const endpoint = requireAnyEnv(["AWS_ENDPOINT_URL_S3", "S3_ENDPOINT"]);
+    const region =
+      getOptionalAnyEnv(["AWS_REGION", "S3_REGION"]) ||
+      inferRegionFromEndpoint(endpoint);
     cachedS3 = new S3Client({
       region,
       endpoint,
       credentials: {
-        accessKeyId: requireEnv("S3_ACCESS_KEY_ID"),
-        secretAccessKey: requireEnv("S3_SECRET_ACCESS_KEY"),
+        accessKeyId: requireAnyEnv(["AWS_ACCESS_KEY_ID", "S3_ACCESS_KEY_ID"]),
+        secretAccessKey: requireAnyEnv([
+          "AWS_SECRET_ACCESS_KEY",
+          "S3_SECRET_ACCESS_KEY",
+        ]),
       },
       forcePathStyle: true,
     });

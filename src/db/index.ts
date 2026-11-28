@@ -2,7 +2,7 @@ import { sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 import * as schema from "./schema";
-import { requireEnv } from "@/lib/env";
+import { requireAnyEnv } from "@/lib/env";
 
 const globalForDb = globalThis as unknown as {
   pgPool?: Pool;
@@ -10,7 +10,7 @@ const globalForDb = globalThis as unknown as {
 
 function getPool(): Pool {
   if (!globalForDb.pgPool) {
-    const connectionString = requireEnv("DATABASE_URL");
+    const connectionString = requireAnyEnv(["DATABASE_URL_POOLED", "DATABASE_URL"]);
     globalForDb.pgPool = new Pool({
       connectionString,
       max: 10,

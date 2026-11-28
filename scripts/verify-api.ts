@@ -164,10 +164,21 @@ async function main() {
   assert.equal(String(dupCreate.json.error).includes("creator1"), false);
   console.log("✓ Duplicate PO blocked with 409 without leaking owner");
 
-  // 8. Creator2 cannot open Creator1's PO (404)
+  // 8. Creator2 cannot open Creator1's PO (404) or its PDF (404)
   const c2Read = await api("GET", `/api/pos/${po1Id}`, c2);
   assert.equal(c2Read.status, 404);
-  console.log("✓ Creator2 opening Creator1's PO -> 404");
+  const c2Pdf = await api("GET", `/api/pos/${po1Id}/pdf?mode=json`, c2);
+  assert.equal(c2Pdf.status, 404);
+  console.log("✓ Creator2 opening Creator1's PO & PDF -> 404");
+
+  // 8b. Creator1 can get signed PDF URL and download valid %PDF bytes
+  const c1Pdf = await api("GET", `/api/pos/${po1Id}/pdf?mode=json`, c1);
+  assert.equal(c1Pdf.status, 200);
+  const pdfDownload = await fetch(c1Pdf.json.url as string);
+  assert.equal(pdfDownload.ok, true);
+  const pdfBuf = new Uint8Array(await pdfDownload.arrayBuffer());
+  assert.equal(String.fromCharCode(...pdfBuf.slice(0, 5)), "%PDF-");
+  console.log("✓ Signed private bucket PDF download returns valid %PDF- bytes");
 
   // 9. Creator1 cannot approve own PO (403)
   const c1Approve = await api("POST", `/api/pos/${po1Id}/approve`, c1, {});
