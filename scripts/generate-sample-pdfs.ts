@@ -7,6 +7,8 @@
  *     sample_5_line_mismatch.pdf, sample_12_po_total_mismatch.pdf
  * - samples/04_demo_seed/:
  *     demo_101_approved.pdf, demo_102_submitted.pdf, demo_103_rejected.pdf
+ * - samples/05_corrected_replacements/:
+ *     demo_103_corrected.pdf, sample_2_corrected.pdf, sample_5_corrected.pdf, sample_12_corrected.pdf
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -476,6 +478,84 @@ async function main() {
     ],
     totalLabel: "PO TOTAL :",
     totalValue: "Rs. 33,000.00",
+  });
+
+  // 05_corrected_replacements (valid vendor-revised PDFs for Replace-PDF & resubmission testing)
+  await createStandardPoPdf({
+    subdir: "05_corrected_replacements",
+    filename: "demo_103_corrected.pdf",
+    poLabel: "PO Number",
+    poNumber: "PO-2026-103",
+    dateLabel: "PO Date",
+    poDate: "16-11-2026",
+    vendorLabel: "Vendor",
+    vendorName: "Western Glassware Works",
+    vendorAddr: ["Tarapur MIDC, Palghar"],
+    rows: [
+      { sku: "MC-305", descLines: ["30ml Frosted Serum Bottle"], qty: "1500", price: "Rs. 19.50", amount: "Rs. 29,250.00" },
+    ],
+    totalLabel: "PO TOTAL :",
+    totalValue: "Rs. 29,250.00",
+  });
+
+  await createStandardPoPdf({
+    subdir: "05_corrected_replacements",
+    filename: "sample_2_corrected.pdf",
+    poLabel: "PO Number",
+    poNumber: "PO-2026-003",
+    dateLabel: "PO Date",
+    poDate: "20-11-2026",
+    vendorLabel: "Vendor",
+    vendorName: "XYZ Cosmetics LLP",
+    vendorAddr: ["Andheri East, Mumbai 400069"],
+    rows: [
+      { sku: "MC-001", descLines: ["Body Wash 200ml"], qty: "500", price: "Rs. 120.00", amount: "Rs. 60,000.00" },
+      { sku: "MC-014", descLines: ["Coffee Face Scrub 100g"], qty: "300", price: "Rs. 95.00", amount: "Rs. 28,500.00" },
+      { sku: "HY-203", descLines: ["Sunscreen SPF50 50ml"], qty: "200", price: "Rs. 180.00", amount: "Rs. 36,000.00" },
+    ],
+    totalLabel: "PO TOTAL :",
+    totalValue: "Rs. 1,24,500.00",
+  });
+
+  await createStandardPoPdf({
+    subdir: "05_corrected_replacements",
+    filename: "sample_5_corrected.pdf",
+    poLabel: "PO Number",
+    poNumber: "PO-2026-005L",
+    dateLabel: "PO Date",
+    poDate: "18-11-2026",
+    vendorLabel: "Vendor",
+    vendorName: "Deccan Packaging Co.",
+    vendorAddr: ["Plot 9, Jeedimetla", "Hyderabad 500055"],
+    rows: [
+      {
+        sku: "PK-101",
+        descLines: ["100ml Amber Glass Pump Bottle"],
+        qty: "100",
+        price: "Rs. 50.00",
+        amount: "Rs. 5,000.00",
+      },
+    ],
+    totalLabel: "PO TOTAL :",
+    totalValue: "Rs. 5,000.00",
+  });
+
+  await createStandardPoPdf({
+    subdir: "05_corrected_replacements",
+    filename: "sample_12_corrected.pdf",
+    poLabel: "PO Number",
+    poNumber: "PO-2026-012",
+    dateLabel: "PO Date",
+    poDate: "21-11-2026",
+    vendorLabel: "Vendor",
+    vendorName: "Narmada Carton Printers",
+    vendorAddr: ["Sanwer Road, Indore"],
+    rows: [
+      { sku: "CT-201", descLines: ["Master Shipper 5-Ply Box"], qty: "500", price: "Rs. 32.00", amount: "Rs. 16,000.00" },
+      { sku: "CT-202", descLines: ["Inner Partition Corrugated"], qty: "500", price: "Rs. 9.00", amount: "Rs. 4,500.00" },
+    ],
+    totalLabel: "PO TOTAL :",
+    totalValue: "Rs. 20,500.00",
   });
 
   console.log("Generated grouped vector sample PDFs under samples/");

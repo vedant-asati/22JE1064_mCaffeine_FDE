@@ -173,4 +173,23 @@ describe("parsePurchaseOrderPdf on grouped synthetic fixtures", () => {
     expect(res.extractionMethod).toBe("manual");
     expect(res.unreadableReason).toMatch(/corrupt|malformed|manually/i);
   });
+
+  it("extracts valid replacement PDFs under samples/05_corrected_replacements cleanly", async () => {
+    const expected: Array<[string, string, number]> = [
+      ["demo_103_corrected.pdf", "PO-2026-103", 2925000],
+      ["sample_2_corrected.pdf", "PO-2026-003", 12450000],
+      ["sample_5_corrected.pdf", "PO-2026-005L", 500000],
+      ["sample_12_corrected.pdf", "PO-2026-012", 2050000],
+    ];
+    for (const [file, poNumber, totalPaise] of expected) {
+      const res = await parsePurchaseOrderPdf(
+        readPdf(SAMPLES_DIR, "05_corrected_replacements", file)
+      );
+      expect(res.readable).toBe(true);
+      expect(res.poNumber).toBe(poNumber);
+      expect(res.documentTotalPaise).toBe(totalPaise);
+      expect(res.checks.totalsMatch).toBe(true);
+      expect(res.checks.validForSubmit).toBe(true);
+    }
+  });
 });

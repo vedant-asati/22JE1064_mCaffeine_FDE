@@ -36,6 +36,7 @@ All four test accounts are seeded in PostgreSQL with `bcryptjs` password hashes.
     - `samples/02_math_errors/` (`sample_5_line_mismatch.pdf`, `sample_12_po_total_mismatch.pdf`)
     - `samples/03_unreadable_scans/` (`sample_9_scanned_image.pdf`, `sample_13_tilted_faint_scan.pdf`)
     - `samples/04_demo_seed/` (`demo_101_approved.pdf`, `demo_102_submitted.pdf`, `demo_103_rejected.pdf`)
+    - `samples/05_corrected_replacements/` (`demo_103_corrected.pdf`, `sample_2_corrected.pdf`, `sample_5_corrected.pdf`, `sample_12_corrected.pdf` — corrected replacement PDFs matching rejected/mismatched POs)
 
 ---
 
