@@ -1,91 +1,132 @@
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import {
+  GetObjectCommand,
+  PutBucketCorsCommand,
+  PutObjectCommand,
+  S3Client,
+} from "@aws-sdk/client-s3";
+import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { getOptionalEnv, requireEnv } from "@/lib/env";
 
 export const MAX_PDF_BYTES = 5 * 1024 * 1024; // 5 MB
 
-let cachedClient: SupabaseClient | null = null;
+let cachedS3: S3Client | null = null;
 
-function getSupabaseAdmin(): SupabaseClient {
-  if (!cachedClient) {
-    cachedClient = createClient(
-      requireEnv("SUPABASE_URL"),
-      requireEnv("SUPABASE_SERVICE_ROLE_KEY"),
-      {
-        auth: { persistSession: false, autoRefreshToken: false },
-      }
-    );
-  }
-  return cachedClient;
+function inferRegionFromEndpoint(endpoint: string): string {
+  // e.g. https://br-xxx.storage.c-2.ap-southeast-1.aws.neon.tech -> ap-southeast-1
+  const match = endpoint.match(/\.([a-z]{2}-[a-z]+-\d)\.aws\./i);
+  if (match) return match[1];
+  return "ap-southeast-1";
 }
 
 export function getBucketName(): string {
-  return getOptionalEnv("SUPABASE_STORAGE_BUCKET", "po-documents");
+  return getOptionalEnv("S3_BUCKET", "uploads");
+}
+
+function getS3Client(): S3Client {
+  if (!cachedS3) {
+    const endpoint = requireEnv("S3_ENDPOINT");
+    const region = getOptionalEnv("S3_REGION") || inferRegionFromEndpoint(endpoint);
+    cachedS3 = new S3Client({
+      region,
+      endpoint,
+      credentials: {
+        accessKeyId: requireEnv("S3_ACCESS_KEY_ID"),
+        secretAccessKey: requireEnv("S3_SECRET_ACCESS_KEY"),
+      },
+      forcePathStyle: true,
+    });
+  }
+  return cachedS3;
 }
 
 export async function createSignedPdfUpload(
   storagePath: string
 ): Promise<{ signedUrl: string; token: string; path: string }> {
-  const supabase = getSupabaseAdmin();
+  const s3 = getS3Client();
   const bucket = getBucketName();
-  const { data, error } = await supabase.storage
-    .from(bucket)
-    .createSignedUploadUrl(storagePath);
 
-  if (error || !data) {
-    throw new Error(`Supabase createSignedUploadUrl failed: ${error?.message ?? "unknown"}`);
-  }
+  const command = new PutObjectCommand({
+    Bucket: bucket,
+    Key: storagePath,
+    ContentType: "application/pdf",
+  });
+
+  const signedUrl = await getSignedUrl(s3, command, { expiresIn: 600 });
 
   return {
-    signedUrl: data.signedUrl,
-    token: data.token,
-    path: data.path,
+    signedUrl,
+    token: "",
+    path: storagePath,
   };
 }
 
 export async function downloadPdfBytes(storagePath: string): Promise<Uint8Array> {
-  const supabase = getSupabaseAdmin();
+  const s3 = getS3Client();
   const bucket = getBucketName();
-  const { data, error } = await supabase.storage.from(bucket).download(storagePath);
+  const res = await s3.send(
+    new GetObjectCommand({
+      Bucket: bucket,
+      Key: storagePath,
+    })
+  );
 
-  if (error || !data) {
-    throw new Error(`Supabase download failed: ${error?.message ?? "object not found"}`);
+  if (!res.Body) {
+    throw new Error("Object storage returned an empty body.");
   }
 
-  const arrayBuffer = await data.arrayBuffer();
-  return new Uint8Array(arrayBuffer);
+  return res.Body.transformToByteArray();
 }
 
 export async function uploadPdfBuffer(
   storagePath: string,
   buffer: Uint8Array
 ): Promise<void> {
-  const supabase = getSupabaseAdmin();
+  const s3 = getS3Client();
   const bucket = getBucketName();
-  const { error } = await supabase.storage.from(bucket).upload(storagePath, buffer, {
-    contentType: "application/pdf",
-    upsert: false,
-  });
-
-  if (error) {
-    throw new Error(`Supabase upload failed: ${error.message}`);
-  }
+  await s3.send(
+    new PutObjectCommand({
+      Bucket: bucket,
+      Key: storagePath,
+      Body: buffer,
+      ContentType: "application/pdf",
+    })
+  );
 }
 
 export async function createSignedPdfDownloadUrl(
   storagePath: string,
   expiresInSeconds = 60
 ): Promise<string> {
-  const supabase = getSupabaseAdmin();
+  const s3 = getS3Client();
   const bucket = getBucketName();
-  const { data, error } = await supabase.storage
-    .from(bucket)
-    .createSignedUrl(storagePath, expiresInSeconds);
+  const command = new GetObjectCommand({
+    Bucket: bucket,
+    Key: storagePath,
+    ResponseContentType: "application/pdf",
+  });
 
-  if (error || !data?.signedUrl) {
-    throw new Error(`Supabase createSignedUrl failed: ${error?.message ?? "unknown"}`);
-  }
+  return getSignedUrl(s3, command, { expiresIn: expiresInSeconds });
+}
 
-  return data.signedUrl;
+export async function configureBucketCors(allowedOrigins = ["*"]): Promise<void> {
+  const s3 = getS3Client();
+  const bucket = getBucketName();
+  await s3.send(
+    new PutBucketCorsCommand({
+      Bucket: bucket,
+      CORSConfiguration: {
+        CORSRules: [
+          {
+            AllowedOrigins: allowedOrigins,
+            AllowedMethods: ["PUT", "GET", "HEAD"],
+            AllowedHeaders: ["*"],
+            ExposeHeaders: ["ETag"],
+            MaxAgeSeconds: 3600,
+          },
+        ],
+      },
+    })
+  );
 }
 
 export function isValidPdfMagicHeader(bytes: Uint8Array): boolean {
