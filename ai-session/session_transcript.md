@@ -5154,3 +5154,152 @@ You can embed this image in an artifact if you need the USER to review it.
 </details>
 
 ---
+
+## [359] Assistant (2026-11-28T16:00:56Z · `gemini-4-hydrogen-high`)
+
+Simplified all pre-loaded sample PO card labels and status badges in [sample-catalog.ts](file:///home/intruder-jsr/exps/mcaffeine-assignment/src/lib/sample-catalog.ts) and [NewPoClient.tsx](file:///home/intruder-jsr/exps/mcaffeine-assignment/src/components/NewPoClient.tsx) (`32/32` Vitest tests passed). Waiting a moment for `next build`, transcript refresh, and `git push` (`task-1092`) to complete.
+
+---
+
+## [360] Assistant (2026-11-28T16:01:03Z · `gemini-4-hydrogen-high`)
+
+Updated the sample card nomenclature in [sample-catalog.ts](file:///home/intruder-jsr/exps/mcaffeine-assignment/src/lib/sample-catalog.ts#L11-L103) and [NewPoClient.tsx](file:///home/intruder-jsr/exps/mcaffeine-assignment/src/components/NewPoClient.tsx#L494-L499) and pushed commit `d1819ca` to `main`:
+
+- **Section Heading:** `Or Test With Sample POs` (*"Click any sample to upload and extract immediately — no download needed."*)
+- **Clean Titles & 5 Simple Badges:**
+  - `PO-2026-001 · Standard Digital PO` (`Valid`)
+  - `PO-2026-003 · Total Mismatch PO` (`Math Error`)
+  - `PO-2026-001 · Re-sent Duplicate PO` (`Duplicate`)
+  - `PO-2026-005 · Garbled & Shaded Table` (`Needs AI OCR`)
+  - `PO-2026-009 · Scanned PO` / `PO-2026-013 · Tilted Scanned PO` (`Local OCR`)
+  - `PO-2026-007 · Boxed Digital PO`, `PO-2026-014 · Valid Digital PO #2`, `PO-2026-015 · Valid Digital PO #3` (`Valid`)
+  - `PO-2026-016 · Total Mismatch PO #2` (`Math Error`)
+- **Verified:** `npx tsc --noEmit`, **`32/32` Vitest tests**, `npm run build`, and [ai-session/session_transcript.md](file:///home/intruder-jsr/exps/mcaffeine-assignment/ai-session/session_transcript.md) (`358` entries, `0` leaks) passed. Refresh https://mcaffeine-assignment.vercel.app/pos/new in ~35 seconds to see the cleaner cards.
+
+---
+
+## [361] User (2026-11-28T16:04:20Z)
+
+<USER_REQUEST>
+pls refresh db. whats the cmd for it.
+</USER_REQUEST>
+<ADDITIONAL_METADATA>
+The current local time is: 2026-11-28T21:34:20+05:30.
+
+The user's current state is as follows:
+Other open documents:
+- /home/intruder-jsr/exps/mcaffeine-assignment/src/components/NewPoClient.tsx (LANGUAGE_UNSPECIFIED)
+- /home/intruder-jsr/exps/mcaffeine-assignment/src/lib/sample-catalog.ts (LANGUAGE_UNSPECIFIED)
+</ADDITIONAL_METADATA>
+
+---
+
+## [362] Assistant (2026-11-28T16:04:21Z · `gemini-4-hydrogen-high`)
+
+<details>
+<summary>Tool calls (2)</summary>
+
+- `read_file`
+- `run_command`
+
+</details>
+
+---
+
+## [363] Assistant (2026-11-28T16:04:37Z · `gemini-4-hydrogen-high`)
+
+Database refreshed! The command is:
+
+```bash
+npm run db:demo
+```
+
+(Runs `tsx scripts/reset-and-seed-demo.ts` per [package.json](file:///home/intruder-jsr/exps/mcaffeine-assignment/package.json#L13); if you ever also need to re-seed the 4 user logins, run `npm run db:seed`.)
+
+**Output confirmed:**
+- Cleared existing `purchase_orders` (and cascaded line items / versions / history).
+- Re-seeded **`PO-2026-101`** (`APPROVED`), **`PO-2026-102`** (`SUBMITTED`), and **`PO-2026-103`** (`REJECTED`), leaving all test/sample POs free for upload.
+
+---
+
+## [364] User (2026-11-28T16:12:42Z)
+
+<USER_REQUEST>
+pls see @[tmp/screenshots] we might use them in final readme.
+</USER_REQUEST>
+<ADDITIONAL_METADATA>
+The current local time is: 2026-11-28T21:42:42+05:30.
+
+The user has mentioned some items in the form @[ITEM]. Here is extra information about the items that were mentioned by the user, in the order that they appear:
+
+@[tmp/screenshots] is a [Directory]:
+/home/intruder-jsr/exps/mcaffeine-assignment/tmp/screenshots
+</ADDITIONAL_METADATA>
+
+---
+
+## [365] Assistant (2026-11-28T16:12:43Z · `gemini-4-hydrogen-high`)
+
+<details>
+<summary>Tool calls (2)</summary>
+
+- `read_file`
+- `run_command`
+
+</details>
+
+---
+
+## [366] Assistant (2026-11-28T16:12:57Z · `gemini-4-hydrogen-high`)
+
+<details>
+<summary>Tool calls (6)</summary>
+
+- `read_file`
+- `read_file`
+- `read_file`
+- `read_file`
+- `read_file`
+- `read_file`
+
+</details>
+
+---
+
+## [367] Assistant (2026-11-28T16:13:13Z · `gemini-4-hydrogen-high`)
+
+<details>
+<summary>Tool calls (5)</summary>
+
+- `read_file`
+- `read_file`
+- `read_file`
+- `read_file`
+- `read_file`
+
+</details>
+
+---
+
+## [368] Assistant (2026-11-28T16:13:26Z · `gemini-4-hydrogen-high`)
+
+<details>
+<summary>Tool calls (2)</summary>
+
+- `run_command`
+- `edit_file`
+
+</details>
+
+---
+
+## [369] Assistant (2026-11-28T16:13:50Z · `gemini-4-hydrogen-high`)
+
+<details>
+<summary>Tool calls (1)</summary>
+
+- `run_command`
+
+</details>
+
+---

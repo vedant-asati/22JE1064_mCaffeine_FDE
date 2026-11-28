@@ -140,3 +140,40 @@ sequenceDiagram
 
 - **Limitations:** Handwritten or heavily skewed multi-page scans rely on Tier-3 Gemini OCR (or manual entry if Superadmin disables external AI); horizontal/rotated tables or tax/freight sub-rows beyond `Qty × Unit Price = Amount` are not parsed automatically; abandoned S3 uploads never saved as `DRAFT` lack an automated TTL cleanup job.
 - **Next Steps:** Replace browser `tesseract.js` with a self-hosted Python `RapidOCR`/`PaddleOCR` service inside a VPC for table-grade private OCR, add an S3 lifecycle cleanup policy for orphaned uploads, and add Playwright E2E CI tests.
+
+---
+
+## Live Portal Screenshots
+
+<table>
+  <tr>
+    <td width="50%">
+      <strong>1. 1-Click Role Quick-Fill Login</strong><br/>
+      <img src="./docs/screenshots/01_login_quickfill.png" alt="1-Click Role Quick-Fill Login" />
+    </td>
+    <td width="50%">
+      <strong>2. Drag &amp; Drop + Pre-Loaded Sample POs</strong><br/>
+      <img src="./docs/screenshots/02_upload_sample_picker.png" alt="Pre-Loaded Sample POs" />
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <strong>3. Local Browser OCR (Tilted Scan)</strong><br/>
+      <img src="./docs/screenshots/03_local_ocr_tilted_scan.png" alt="Local Browser OCR on Tilted Scan" />
+    </td>
+    <td width="50%">
+      <strong>4. Gemini AI OCR Fallback (Shaded Garbled Table)</strong><br/>
+      <img src="./docs/screenshots/04_gemini_ai_ocr.png" alt="Gemini AI OCR Fallback" />
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <strong>5. Rejected PO PDF Replacement &amp; Staging</strong><br/>
+      <img src="./docs/screenshots/05_replace_rejected_pdf.png" alt="Rejected PO PDF Replacement" />
+    </td>
+    <td width="50%">
+      <strong>6. PDF Version History (v1/v2) &amp; Audit Trail</strong><br/>
+      <img src="./docs/screenshots/06_version_history_audit.png" alt="PDF Version History and Audit Trail" />
+    </td>
+  </tr>
+</table>
