@@ -72,18 +72,26 @@ BASE_URL=http://localhost:3000 npx tsx --env-file=.env scripts/verify-api.ts
 ## Architecture & Request Journey
 
 ```mermaid
-flowchart LR
-    B[Browser UI] -->|1. POST /api/uploads/sign| API[Next.js API on Vercel]
-    API -->|2. Presigned S3 PUT URL| B
-    B -->|3. Direct PUT PDF <=5MB| S3[(Neon Private Object Storage)]
-    B -->|4. POST /api/pos/parse| API
-    API -->|5. Download & verify %PDF + SHA-256| S3
-    API -->|6. Tier 1: unpdf text layer + checks| DB[(Neon PostgreSQL)]
-    API -->|7a. Readable -> text_layer JSON| B
-    API -->|7b. Unreadable -> Browser tesseract.js| B
-    B -->|8. Optional Tier 3: POST /api/pos/ocr-ai| API
-    B -->|9. Review & POST /api/pos| API
-    API -->|10. Atomic tx: PO + lines + v1 + history| DB
+sequenceDiagram
+    autonumber
+    actor B as Browser UI
+    participant API as Next.js API (Vercel)
+    participant S3 as Neon Private S3
+    participant DB as Neon PostgreSQL
+
+    B->>API: POST /api/uploads/sign
+    API-->>B: Presigned S3 PUT URL
+    B->>S3: Direct PUT PDF (<= 5 MB)
+    B->>API: POST /api/pos/parse
+    API->>S3: Fetch & verify %PDF + SHA-256
+    API->>DB: Check SHA-256 & PO# uniqueness
+    API-->>B: unpdf extraction + math checks
+    opt Unreadable scan (explicit opt-in)
+        B->>API: Local Tesseract boxes or Gemini AI OCR
+        API-->>B: Normalized lines + math checks
+    end
+    B->>API: Review & POST /api/pos (or submit)
+    API->>DB: Atomic tx (PO + lines + v1 + history)
 ```
 
 **Upload Request Journey (`Click Upload -> Response`):**

@@ -3886,3 +3886,219 @@ Running final TypeScript check, Vitest suite (`30/30` passed), and production `n
 </details>
 
 ---
+
+## [260] Assistant (2026-11-28T15:23:33Z · `gemini-4-hydrogen-high`)
+
+<details>
+<summary>Tool calls (2)</summary>
+
+- `read_file`
+- `run_command`
+
+</details>
+
+---
+
+## [261] Assistant (2026-11-28T15:23:49Z · `gemini-4-hydrogen-high`)
+
+<details>
+<summary>Tool calls (1)</summary>
+
+- `schedule`
+
+</details>
+
+---
+
+## [262] Assistant (2026-11-28T15:24:00Z · `gemini-4-hydrogen-high`)
+
+Applied the UX polish (`DashboardClient`, `PoEditorForm`, `PoDetailClient` friendly labels, counts, search fields, tooltips, and `browser-ocr.ts` multi-page notice), security headers in `next.config.ts`, updated `README.md`, and exported the unedited session transcript to `ai-session/session_transcript.md` (verified zero leaked `.env` secrets, pushed commit `da8ddb6` to `main`).
+
+Waiting ~45 seconds for Vercel to deploy `da8ddb6` before running the final live verification check and seeding clean demo POs.
+
+---
+
+## [263] Assistant (2026-11-28T15:24:45Z · `gemini-4-hydrogen-high`)
+
+<details>
+<summary>Tool calls (2)</summary>
+
+- `update_steps`
+- `run_command`
+
+</details>
+
+---
+
+## [264] Assistant (2026-11-28T15:25:06Z · `gemini-4-hydrogen-high`)
+
+Deployment `da8ddb6` is live (`HTTP/2 200` on `/health` with security headers active); waiting for the live API verification script and demo PO reseed to finish.
+
+---
+
+## [265] Assistant (2026-11-28T15:26:19Z · `gemini-4-hydrogen-high`)
+
+Everything is implemented, pushed (`da8ddb6` on `main`), deployed to Vercel, and verified live with **~33 minutes to spare before 10:00 PM IST**.
+
+### What Was Completed in This Final Pass
+1. **UX & Code Polish:**
+   - Added `formatExtractionMethod` (`"Digital PDF"`, `"Local OCR"`, `"Gemini AI OCR"`, `"Manual Entry"`) in [money-and-dates.ts](file:///home/intruder-jsr/exps/mcaffeine-assignment/src/lib/money-and-dates.ts#L201-L211) and applied it across [DashboardClient.tsx](file:///home/intruder-jsr/exps/mcaffeine-assignment/src/components/DashboardClient.tsx), [PoEditorForm.tsx](file:///home/intruder-jsr/exps/mcaffeine-assignment/src/components/PoEditorForm.tsx), and [PoDetailClient.tsx](file:///home/intruder-jsr/exps/mcaffeine-assignment/src/components/PoDetailClient.tsx).
+   - Added per-status tab counts (`Drafts`, `Submitted`, `Approved`, `Rejected`), expanded dashboard search to include `creatorDisplayName` and `pdfOriginalName`, and added hover `title` tooltips on truncated rejection reasons in [DashboardClient.tsx](file:///home/intruder-jsr/exps/mcaffeine-assignment/src/components/DashboardClient.tsx#L51-L238).
+   - Reused `computeExpectedLineTotalPaise` in [PoEditorForm.tsx](file:///home/intruder-jsr/exps/mcaffeine-assignment/src/components/PoEditorForm.tsx#L141-L149), guarded `po.updatedAt` sync via ref in [PoDetailClient.tsx](file:///home/intruder-jsr/exps/mcaffeine-assignment/src/components/PoDetailClient.tsx#L125-L143), and added a multi-page cap notice in [browser-ocr.ts](file:///home/intruder-jsr/exps/mcaffeine-assignment/src/lib/browser-ocr.ts#L59-L65).
+   - Added `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, and `Referrer-Policy` headers in [next.config.ts](file:///home/intruder-jsr/exps/mcaffeine-assignment/next.config.ts#L12-L21).
+2. **Compulsory AI Session Deliverable & Secret Hygiene:**
+   - Exported the full conversation log (259 turns, unedited prompt/response text, zero `.env` credentials) to [ai-session/session_transcript.md](file:///home/intruder-jsr/exps/mcaffeine-assignment/ai-session/session_transcript.md) and linked it in [README.md](file:///home/intruder-jsr/exps/mcaffeine-assignment/README.md#L7).
+
+---
+
+### Final Verification Summary (Post-Final Edit)
+- **Typecheck, Tests & Production Build (`task-849`):** `npx tsc --noEmit && npm test && npm run build` exited `0` (**`30/30` Vitest tests passed** across 3 files).
+- **Secret Audit & Git Push:** `Secret leaks in ai-session: []`, `No secret literals in tracked files`; pushed `da8ddb6` to `https://github.com/vedant-asati/22JE1064_mCaffeine_FDE.git` (`main`).
+- **Live Production Verification (`task-868` on `https://mcaffeine-assignment.vercel.app`):**
+  - `GET /health` returned `HTTP/2 200` with `x-frame-options: SAMEORIGIN`, `x-content-type-options: nosniff`, and `referrer-policy: strict-origin-when-cross-origin`.
+  - [verify-api.ts](file:///home/intruder-jsr/exps/mcaffeine-assignment/scripts/verify-api.ts) passed **all 23 adversarial checks** (`ALL ADVERSARIAL CHECKS PASSED!`), including Tier-2 OCR (`ocr_tesseract`), Tier-3 Gemini AI OCR (`PO-2026-005`, `₹1,91,400.00`), self-approval `403`, concurrent approve race `[200, 409]`, and PDF replacement versioning `v1`/`v2`.
+  - `npm run db:demo` left the database cleanly seeded with `PO-2026-101` (`APPROVED`), `PO-2026-102` (`SUBMITTED`), and `PO-2026-103` (`REJECTED`).
+
+*(Reminder: Automated headless browser testing could not run on this machine due to missing Chrome `DevToolsActivePort`, so give https://mcaffeine-assignment.vercel.app one quick manual click-through before submitting your form!)*
+
+---
+
+## [266] User (2026-11-28T15:22:03Z)
+
+<USER_REQUEST>
+make a single todo with suitable details.
+also i want you to check ocr performace locally.
+how are we handling gemini api rate limits.
+any new envs need to be exported? i previously exported what the current .env state shows. 
+</USER_REQUEST>
+<ADDITIONAL_METADATA>
+The current local time is: 2026-11-28T20:52:03+05:30.
+
+The user's current state is as follows:
+Active Document: /home/intruder-jsr/exps/mcaffeine-assignment/.env (LANGUAGE_UNSPECIFIED)
+Cursor is on line: 1
+</ADDITIONAL_METADATA>
+
+---
+
+## [267] Assistant (2026-11-28T15:26:31Z · `gemini-4-hydrogen-high`)
+
+<details>
+<summary>Tool calls (3)</summary>
+
+- `read_file`
+- `read_file`
+- `run_command`
+
+</details>
+
+---
+
+## [268] Assistant (2026-11-28T15:26:54Z · `gemini-4-hydrogen-high`)
+
+<details>
+<summary>Tool calls (1)</summary>
+
+- `run_command`
+
+</details>
+
+---
+
+## [269] Assistant (2026-11-28T15:27:18Z · `gemini-4-hydrogen-high`)
+
+Audited `.env` variable names against `.env.example`/`src/lib` and ran Tier-1 `unpdf` (`0.6–18.8 ms` on all POs) and Tier-3 Gemini (`~2.6s` on scanned/garbled POs) benchmarks. Waiting a moment for the local Tier-2 `tesseract.js` benchmark (`task-878`) to finish before writing the consolidated TODO document.
+
+---
+
+## [270] Assistant (2026-11-28T15:27:45Z · `gemini-4-hydrogen-high`)
+
+<details>
+<summary>Tool calls (1)</summary>
+
+- `write_file`
+
+</details>
+
+---
+
+## [271] Assistant (2026-11-28T15:28:08Z · `gemini-4-hydrogen-high`)
+
+Created the single consolidated master TODO document at [docs/2026-11-28_2100_consolidated_todo.md](file:///home/intruder-jsr/exps/mcaffeine-assignment/docs/2026-11-28_2100_consolidated_todo.md). Below are the direct answers from running live local benchmarks and inspecting your env & code:
+
+### 1. Local OCR Performance (Observed Today)
+- **Tier 1 — Deterministic `unpdf` ([src/lib/pdf-parser.ts](file:///home/intruder-jsr/exps/mcaffeine-assignment/src/lib/pdf-parser.ts)):**
+  - `sample_1_digital.pdf`: `14.7 ms` (`5` lines, `match=true`)
+  - `sample_2_mismatch.pdf`: `18.8 ms` (`3` lines, `match=false` flagged)
+  - `sample_3_resent.pdf`: `10.0 ms` (`5` lines, `match=true`)
+  - `sample_4_garbled.pdf`: `5.5 ms` (`readable=false` -> safe `manual` fallback)
+  - Synthetic fixtures (`sample_5`..`sample_13`): `0.6 ms – 7.8 ms` (`100%` accurate digital parsing; scans caught in `< 1 ms`)
+- **Tier 2 — Local `tesseract.js` (`eng` LSTM on `180 DPI` raster images):**
+  - `sample_9_scanned_image.pdf`: Cold init `34,324 ms` (cached: `353 ms`), OCR recognition `589 ms` -> **Cleanly extracted `PO-2026-009`, `₹18,000.00`, `1` line item, `match=true`** (confirming our word-box header & bottom-up `PO Total` fixes).
+  - `sample_4_garbled.pdf`: Warm init `353 ms`, OCR recognition `1,104 ms` -> Found `PO Total = ₹1,91,400.00`, while boxed table cells returned `0` lines and `P0O-2026-005` typo (confirming why opt-in Tier-2 + Tier-3 fallback works much better than silent auto-fill).
+- **Tier 3 — Gemini AI OCR (`gemini-3.5-flash-lite` via [src/lib/gemini-ocr.ts](file:///home/intruder-jsr/exps/mcaffeine-assignment/src/lib/gemini-ocr.ts)):**
+  - `sample_4_garbled.pdf`: `2,631 ms` -> `PO-2026-005`, `4` lines, `match=true`.
+  - `sample_9_scanned_image.pdf`: `2,603 ms` -> `PO-2026-009`, `1` line, `match=true`.
+
+### 2. How Gemini API Rate Limits Are Handled ([src/lib/gemini-ocr.ts](file:///home/intruder-jsr/exps/mcaffeine-assignment/src/lib/gemini-ocr.ts) & [/api/pos/ocr-ai](file:///home/intruder-jsr/exps/mcaffeine-assignment/src/app/api/pos/ocr-ai/route.ts))
+- **Handled today:**
+  - Gemini never runs automatically on upload—Tier-1 `unpdf` runs first and Gemini is triggered only when a Creator clicks **"Retry with AI OCR (Gemini)"**.
+  - `/api/pos/ocr-ai` checks the `AI_OCR_ENABLED` kill switch (`403` when off) and **skips calling Gemini** when `duplicateFile` (`pdf_sha256`) matches an existing upload.
+  - Requests enforce a `25s` `AbortController` timeout (`504`) and catch HTTP `429` (`lines 192-198`), returning `429` with `"AI OCR free-tier rate limit reached. Please try again in a moment or enter manually."` without losing form state.
+- **Not yet implemented (documented in backlog):** No automatic exponential-backoff retry on `429`/`503`, no multi-model fallback chain, and no server-side cooldown/cache on repeated clicks for the same S3 path.
+
+### 3. Environment Variables Check (`.env` vs Code)
+- **No new required env vars need to be exported.** All 14 active variables in `.env` match every required database, S3 object storage, JWT, seed, and Gemini key referenced in `src/lib/`.
+- Only two **optional** overrides exist in code:
+  - `GEMINI_OCR_MODEL` (defaults to `gemini-3.5-flash-lite`)
+  - `AI_OCR_ENABLED` (defaults ON when `GEMINI_API_KEY` is set; only export `AI_OCR_ENABLED=false` on Vercel if you want to disable Gemini AI OCR org-wide without deleting `GEMINI_API_KEY`).
+
+### Remaining Action Before 10:00 PM IST
+Just run one quick manual browser click-through on https://mcaffeine-assignment.vercel.app (following the 5-step checklist in [docs/2026-11-28_2100_consolidated_todo.md](file:///home/intruder-jsr/exps/mcaffeine-assignment/docs/2026-11-28_2100_consolidated_todo.md)), then submit your GitHub repo link, live URL, and 4 test logins.
+
+---
+
+## [272] User (2026-11-28T15:25:22Z)
+
+<USER_REQUEST>
+also this diag in readme looks little crowded. near "browser ui box" and "next vercel box"
+</USER_REQUEST>
+<ADDITIONAL_METADATA>
+The current local time is: 2026-11-28T20:55:22+05:30.
+
+The user's current state is as follows:
+Active Document: /home/intruder-jsr/exps/mcaffeine-assignment/.env (LANGUAGE_UNSPECIFIED)
+Cursor is on line: 1
+Other open documents:
+- /home/intruder-jsr/exps/mcaffeine-assignment/src/components/PoDetailClient.tsx (LANGUAGE_UNSPECIFIED)
+- /home/intruder-jsr/exps/mcaffeine-assignment/src/components/PoEditorForm.tsx (LANGUAGE_UNSPECIFIED)
+- /home/intruder-jsr/exps/mcaffeine-assignment/src/lib/browser-ocr.ts (LANGUAGE_UNSPECIFIED)
+
+The user has uploaded 1 image(s):
+- /home/intruder-jsr/.gemini/antigravity/brain/c21721ff-b3fa-4c18-9972-4f950aff127d/.user_uploaded/media_1795879474869_6754a693.jpg
+You can embed this image in an artifact if you need the USER to review it.
+</ADDITIONAL_METADATA>
+
+---
+
+## [273] Assistant (2026-11-28T15:28:18Z · `gemini-4-hydrogen-high`)
+
+<details>
+<summary>Tool calls (1)</summary>
+
+- `edit_file`
+
+</details>
+
+---
+
+## [274] Assistant (2026-11-28T15:28:34Z · `gemini-4-hydrogen-high`)
+
+<details>
+<summary>Tool calls (1)</summary>
+
+- `run_command`
+
+</details>
+
+---
