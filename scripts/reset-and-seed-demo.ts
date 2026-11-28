@@ -71,7 +71,7 @@ async function main() {
   ];
 
   for (const spec of specs) {
-    const filePath = path.resolve(process.cwd(), "samples", spec.file);
+    const filePath = path.resolve(process.cwd(), "samples/04_demo_seed", spec.file);
     const bytes = new Uint8Array(fs.readFileSync(filePath));
     const parsed = await parsePurchaseOrderPdf(bytes);
     const sha256 = computeSha256Hex(bytes);

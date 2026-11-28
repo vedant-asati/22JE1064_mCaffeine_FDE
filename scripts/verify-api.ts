@@ -269,7 +269,11 @@ async function main() {
 
   // 17. Lead1 creates & submits a PO (using distinct sample_6), then tries to approve own PO -> 403
   const leadPoNum = `PO-LEAD-${uniqueSuffix}`;
-  const sLead = await uploadAndParseSample(l1, "sample_6_messy_formats.pdf", "samples");
+  const sLead = await uploadAndParseSample(
+    l1,
+    "sample_6_messy_formats.pdf",
+    "samples/01_valid_digital"
+  );
   const createLead = await api("POST", "/api/pos", l1, {
     poNumber: leadPoNum,
     poDate: sLead.poDateIso,

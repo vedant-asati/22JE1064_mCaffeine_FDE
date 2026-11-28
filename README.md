@@ -31,7 +31,11 @@ All four test accounts are seeded in PostgreSQL with `bcryptjs` password hashes:
   - **L2:** Coordinate-aware extraction of line items (`sku`, `description`, `quantity`, `unit_price`, `line_total`) into an editable table, including multi-line wrapped descriptions (`MC-027`), multi-page tables, boxed headers, and Indian/standard currency parsing (`₹`, `Rs.`, `INR`) stored as `BIGINT` paise.
 - **Demo & Sample Data:**
   - `npm run db:demo` seeds 3 non-conflicting demo POs (`PO-2026-101` Approved, `PO-2026-102` Submitted, `PO-2026-103` Rejected) with matching vector PDFs, leaving `PO-2026-001`, `PO-2026-003`, and `PO-2026-005` free so all four official sample PDFs can be uploaded directly.
-  - Extended synthetic test fixtures live in `samples/` (`sample_5_line_mismatch.pdf` through `sample_9_scanned_image.pdf`).
+  - Extended synthetic test fixtures live in grouped folders under `samples/`:
+    - `samples/01_valid_digital/` (`sample_6_messy_formats.pdf`, `sample_7_boxed_digital.pdf`, `sample_8_multipage.pdf`, `sample_10_decimal_qty.pdf`, `sample_11_large_po.pdf`)
+    - `samples/02_math_errors/` (`sample_5_line_mismatch.pdf`, `sample_12_po_total_mismatch.pdf`)
+    - `samples/03_unreadable_scans/` (`sample_9_scanned_image.pdf`, `sample_13_tilted_faint_scan.pdf`)
+    - `samples/04_demo_seed/` (`demo_101_approved.pdf`, `demo_102_submitted.pdf`, `demo_103_rejected.pdf`)
 
 ---
 
@@ -50,7 +54,7 @@ npm run db:seed
 npm run storage:cors
 npm run db:demo
 
-# 4. Run unit & PDF fixture tests (22 tests) and start dev server
+# 4. Run unit & PDF fixture tests (25 tests) and start dev server
 npm test
 npm run dev
 ```

@@ -1,12 +1,12 @@
 /**
- * Generates additional realistic PO sample PDFs in samples/ for testing edge cases:
- * - sample_5_line_mismatch.pdf  (line qty * price != line amount)
- * - sample_6_messy_formats.pdf  (Order No., DD/MM/YYYY, Rs., wrapped desc, within ₹1 tolerance)
- * - sample_7_boxed_digital.pdf  (boxed template: Purchase Order No., Order Date, SUPPLIER, Sr., Rate, Grand Total)
- * - sample_8_multipage.pdf      (line items spanning 2 pages)
- * - demo_101_approved.pdf       (clean PO-2026-101 for demo seed)
- * - demo_102_submitted.pdf      (clean PO-2026-102 for demo seed)
- * - demo_103_rejected.pdf       (clean PO-2026-103 for demo seed)
+ * Generates organized sample PO PDFs under samples/:
+ * - samples/01_valid_digital/:
+ *     sample_6_messy_formats.pdf, sample_7_boxed_digital.pdf, sample_8_multipage.pdf,
+ *     sample_10_decimal_qty.pdf, sample_11_large_po.pdf
+ * - samples/02_math_errors/:
+ *     sample_5_line_mismatch.pdf, sample_12_po_total_mismatch.pdf
+ * - samples/04_demo_seed/:
+ *     demo_101_approved.pdf, demo_102_submitted.pdf, demo_103_rejected.pdf
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -15,6 +15,7 @@ import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 const OUT_DIR = path.resolve(process.cwd(), "samples");
 
 async function createStandardPoPdf(opts: {
+  subdir: string;
   filename: string;
   poLabel: string;
   poNumber: string;
@@ -125,11 +126,12 @@ async function createStandardPoPdf(opts: {
     8
   );
 
-  const bytes = await doc.save();
-  fs.writeFileSync(path.join(OUT_DIR, opts.filename), bytes);
+  const dir = path.join(OUT_DIR, opts.subdir);
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, opts.filename), await doc.save());
 }
 
-async function createBoxedDigitalPdf(filename: string) {
+async function createBoxedDigitalPdf(subdir: string, filename: string) {
   const doc = await PDFDocument.create();
   const font = await doc.embedFont(StandardFonts.Helvetica);
   const bold = await doc.embedFont(StandardFonts.HelveticaBold);
@@ -152,7 +154,6 @@ async function createBoxedDigitalPdf(filename: string) {
     });
   };
 
-  // Dark banner matching sample_4 layout
   page.drawRectangle({
     x: 45,
     y: 760,
@@ -164,7 +165,6 @@ async function createBoxedDigitalPdf(filename: string) {
   draw("Procurement Department", 58, 767, 8, false, rgb(0.85, 0.85, 0.85));
   draw("PURCHASE ORDER", 412, 780, 13, true, rgb(1, 1, 1));
 
-  // Boxed header grid (two rows: labels on row 1, values on row 2)
   page.drawRectangle({
     x: 45,
     y: 702,
@@ -198,7 +198,6 @@ async function createBoxedDigitalPdf(filename: string) {
   draw("22/11/2026", 225, 712, 11, true);
   draw("INR (Rs.)", 400, 712, 11, true);
 
-  // Supplier & Deliver To boxes
   page.drawRectangle({
     x: 45,
     y: 636,
@@ -223,7 +222,6 @@ async function createBoxedDigitalPdf(filename: string) {
   draw("DELIVER TO", 315, 675, 9, true);
   draw("PEP Brands - Bhiwandi Warehouse", 315, 660, 10, true);
 
-  // Table with Sr. column + borders
   const hdrY = 600;
   page.drawRectangle({
     x: 45,
@@ -278,37 +276,15 @@ async function createBoxedDigitalPdf(filename: string) {
   draw("Grand Total", 374, y - 16, 11, true);
   draw("Rs. 1,91,400.00", 460, y - 16, 11, true);
 
-  fs.writeFileSync(path.join(OUT_DIR, filename), await doc.save());
+  const dir = path.join(OUT_DIR, subdir);
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, filename), await doc.save());
 }
 
 async function main() {
-  fs.mkdirSync(OUT_DIR, { recursive: true });
-
-  // Sample 5: Line-item math error (100 * 50 = 5,000, printed 4,500; PO total matches line sum 4,500)
+  // 01_valid_digital
   await createStandardPoPdf({
-    filename: "sample_5_line_mismatch.pdf",
-    poLabel: "PO Number",
-    poNumber: "PO-2026-005L",
-    dateLabel: "PO Date",
-    poDate: "18-11-2026",
-    vendorLabel: "Vendor",
-    vendorName: "Deccan Packaging Co.",
-    vendorAddr: ["Plot 9, Jeedimetla", "Hyderabad 500055"],
-    rows: [
-      {
-        sku: "PK-101",
-        descLines: ["100ml Amber Glass Pump Bottle"],
-        qty: "100",
-        price: "Rs. 50.00",
-        amount: "Rs. 4,500.00", // Wrong line math (should be 5,000.00)
-      },
-    ],
-    totalLabel: "PO TOTAL :",
-    totalValue: "Rs. 4,500.00",
-  });
-
-  // Sample 6: Messy labels ("Order No.", DD/MM/YYYY, Rs., 2-line wrap, ₹0.50 rounding within ₹1)
-  await createStandardPoPdf({
+    subdir: "01_valid_digital",
     filename: "sample_6_messy_formats.pdf",
     poLabel: "Order No.",
     poNumber: "PO-2026-006",
@@ -337,14 +313,13 @@ async function main() {
       },
     ],
     totalLabel: "Grand Total :",
-    totalValue: "Rs. 32,000.50", // ₹0.50 difference -> within ₹1 tolerance!
+    totalValue: "Rs. 32,000.50",
   });
 
-  // Sample 7: Boxed digital template (matching sample_4's visual structure)
-  await createBoxedDigitalPdf("sample_7_boxed_digital.pdf");
+  await createBoxedDigitalPdf("01_valid_digital", "sample_7_boxed_digital.pdf");
 
-  // Sample 8: Multi-page PO (items across Page 1 and Page 2)
   await createStandardPoPdf({
+    subdir: "01_valid_digital",
     filename: "sample_8_multipage.pdf",
     poLabel: "PO Number",
     poNumber: "PO-2026-008",
@@ -364,8 +339,94 @@ async function main() {
     totalValue: "INR 23,200.00",
   });
 
-  // Demo seed PDFs (PO-2026-101, 102, 103) — non-conflicting with sample_1..4
   await createStandardPoPdf({
+    subdir: "01_valid_digital",
+    filename: "sample_10_decimal_qty.pdf",
+    poLabel: "P.O. #",
+    poNumber: "PO-2026-010",
+    dateLabel: "PO Date",
+    poDate: "19.11.2026",
+    vendorLabel: "Vendor",
+    vendorName: "Nilgiri Essential Oils",
+    vendorAddr: ["Coonoor Road, Coimbatore"],
+    rows: [
+      { sku: "EO-101", descLines: ["Cold-Pressed Sweet Orange Oil (kg)"], qty: "12.5", price: "Rs. 440.00", amount: "Rs. 5,500.00" },
+      { sku: "EO-102", descLines: ["Tea Tree Essential Oil USP (kg)"], qty: "7.25", price: "Rs. 1,200.00", amount: "Rs. 8,700.00" },
+    ],
+    totalLabel: "PO TOTAL :",
+    totalValue: "Rs. 14,200.00",
+  });
+
+  await createStandardPoPdf({
+    subdir: "01_valid_digital",
+    filename: "sample_11_large_po.pdf",
+    poLabel: "PO Number",
+    poNumber: "PO-2026-011",
+    dateLabel: "PO Date",
+    poDate: "27-11-2026",
+    vendorLabel: "Vendor",
+    vendorName: "Apex Actives & Formulation Supplies",
+    vendorAddr: ["GIDC Ankleshwar, Gujarat"],
+    rows: [
+      { sku: "RM-001", descLines: ["Squalane Plant Derived 25kg"], qty: "10", price: "2,200.00", amount: "22,000.00" },
+      { sku: "RM-002", descLines: ["Sodium Hyaluronate Cosmetic Grade"], qty: "4", price: "6,500.00", amount: "26,000.00" },
+      { sku: "RM-003", descLines: ["Alpha Arbutin 99% Pure 1kg"], qty: "6", price: "4,800.00", amount: "28,800.00" },
+      { sku: "RM-004", descLines: ["Kojic Acid Dipalmitate 5kg"], qty: "8", price: "3,100.00", amount: "24,800.00" },
+      { sku: "RM-005", descLines: ["Tocopherol Acetate (Vitamin E)"], qty: "15", price: "1,400.00", amount: "21,000.00" },
+      { sku: "RM-006", descLines: ["Cetearyl Olivate Emulsifier"], qty: "25", price: "850.00", amount: "21,250.00" },
+      { sku: "RM-007", descLines: ["Xanthan Gum Clear Grade"], qty: "30", price: "450.00", amount: "13,500.00" },
+      { sku: "RM-008", descLines: ["Phenoxyethanol Preservative"], qty: "40", price: "380.00", amount: "15,200.00" },
+    ],
+    pageBreakAfterRow: 5,
+    totalLabel: "PO TOTAL :",
+    totalValue: "INR 1,72,550.00",
+  });
+
+  // 02_math_errors
+  await createStandardPoPdf({
+    subdir: "02_math_errors",
+    filename: "sample_5_line_mismatch.pdf",
+    poLabel: "PO Number",
+    poNumber: "PO-2026-005L",
+    dateLabel: "PO Date",
+    poDate: "18-11-2026",
+    vendorLabel: "Vendor",
+    vendorName: "Deccan Packaging Co.",
+    vendorAddr: ["Plot 9, Jeedimetla", "Hyderabad 500055"],
+    rows: [
+      {
+        sku: "PK-101",
+        descLines: ["100ml Amber Glass Pump Bottle"],
+        qty: "100",
+        price: "Rs. 50.00",
+        amount: "Rs. 4,500.00",
+      },
+    ],
+    totalLabel: "PO TOTAL :",
+    totalValue: "Rs. 4,500.00",
+  });
+
+  await createStandardPoPdf({
+    subdir: "02_math_errors",
+    filename: "sample_12_po_total_mismatch.pdf",
+    poLabel: "PO Number",
+    poNumber: "PO-2026-012",
+    dateLabel: "PO Date",
+    poDate: "21-11-2026",
+    vendorLabel: "Vendor",
+    vendorName: "Narmada Carton Printers",
+    vendorAddr: ["Sanwer Road, Indore"],
+    rows: [
+      { sku: "CT-201", descLines: ["Master Shipper 5-Ply Box"], qty: "500", price: "Rs. 32.00", amount: "Rs. 16,000.00" },
+      { sku: "CT-202", descLines: ["Inner Partition Corrugated"], qty: "500", price: "Rs. 9.00", amount: "Rs. 4,500.00" },
+    ],
+    totalLabel: "PO TOTAL :",
+    totalValue: "Rs. 23,000.00", // Lines sum to 20,500.00 (+2,500 mismatch)
+  });
+
+  // 04_demo_seed
+  await createStandardPoPdf({
+    subdir: "04_demo_seed",
     filename: "demo_101_approved.pdf",
     poLabel: "PO Number",
     poNumber: "PO-2026-101",
@@ -383,6 +444,7 @@ async function main() {
   });
 
   await createStandardPoPdf({
+    subdir: "04_demo_seed",
     filename: "demo_102_submitted.pdf",
     poLabel: "PO Number",
     poNumber: "PO-2026-102",
@@ -400,6 +462,7 @@ async function main() {
   });
 
   await createStandardPoPdf({
+    subdir: "04_demo_seed",
     filename: "demo_103_rejected.pdf",
     poLabel: "PO Number",
     poNumber: "PO-2026-103",
@@ -415,7 +478,7 @@ async function main() {
     totalValue: "Rs. 33,000.00",
   });
 
-  console.log("Generated vector sample PDFs in samples/");
+  console.log("Generated grouped vector sample PDFs under samples/");
 }
 
 main().catch((err) => {
