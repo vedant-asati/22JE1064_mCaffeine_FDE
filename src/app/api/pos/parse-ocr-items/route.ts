@@ -11,17 +11,12 @@ import { parsePositionedTextItems } from "@/lib/pdf-parser";
 import {
   checkDuplicatePdfHash,
   checkDuplicatePoNumber,
+  resolveOwnedExcludePoId,
 } from "@/lib/po-service";
-import {
-  computeSha256Hex,
-  downloadPdfBytes,
-  isOwnedStoragePath,
-  isValidPdfMagicHeader,
-  MAX_PDF_BYTES,
-} from "@/lib/storage";
+import { fetchValidatedCreatorPdf } from "@/lib/storage";
 
 const itemSchema = z.object({
-  str: z.string(),
+  str: z.string().max(500),
   x: z.number(),
   y: z.number(),
   width: z.number(),
@@ -31,7 +26,8 @@ const itemSchema = z.object({
 const requestSchema = z.object({
   storagePath: z.string().trim().min(1),
   originalFilename: z.string().trim().min(1),
-  pages: z.array(z.array(itemSchema)).min(1),
+  excludePoId: z.string().trim().optional(),
+  pages: z.array(z.array(itemSchema).max(2500)).min(1).max(20),
 });
 
 export async function POST(req: Request) {
@@ -50,26 +46,23 @@ export async function POST(req: Request) {
     }
 
     const { storagePath, originalFilename, pages } = parsed.data;
-    if (!isOwnedStoragePath(storagePath, user.id)) {
-      return apiError(403, "Unauthorized storage object path.");
+    const pdfRes = await fetchValidatedCreatorPdf(storagePath, user.id);
+    if (!pdfRes.ok) {
+      return apiError(pdfRes.status, pdfRes.error);
     }
 
-    const bytes = await downloadPdfBytes(storagePath);
-    if (bytes.byteLength === 0 || bytes.byteLength > MAX_PDF_BYTES) {
-      return apiError(400, "Uploaded PDF is empty or exceeds the 5 MB limit.");
-    }
-    if (!isValidPdfMagicHeader(bytes)) {
-      return apiError(400, "Uploaded file is not a valid PDF document.");
-    }
-
-    const pdfSha256 = computeSha256Hex(bytes);
-    const duplicateFile = await checkDuplicatePdfHash(pdfSha256);
+    const ownedExcludeId = await resolveOwnedExcludePoId(
+      user.id,
+      parsed.data.excludePoId
+    );
+    const pdfSha256 = pdfRes.sha256;
+    const duplicateFile = await checkDuplicatePdfHash(pdfSha256, ownedExcludeId);
 
     const extracted = parsePositionedTextItems(pages, "ocr_tesseract");
 
     let duplicatePo = false;
     if (extracted.poNumber.trim()) {
-      duplicatePo = await checkDuplicatePoNumber(extracted.poNumber);
+      duplicatePo = await checkDuplicatePoNumber(extracted.poNumber, ownedExcludeId);
     }
 
     let duplicateError: string | undefined;

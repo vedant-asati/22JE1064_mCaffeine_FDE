@@ -74,7 +74,7 @@ async function uploadAndParseSample(
     headers: { "Content-Type": "application/pdf" },
     body: bytes,
   });
-  assert.equal(putRes.ok, true, `Supabase PUT failed for ${filename}: ${putRes.status}`);
+  assert.equal(putRes.ok, true, `Object storage PUT failed for ${filename}: ${putRes.status}`);
 
   const parse = await api("POST", "/api/pos/parse", token, {
     storagePath: sign.json.storagePath,
@@ -87,11 +87,13 @@ async function uploadAndParseSample(
 async function main() {
   console.log(`Verifying API at ${BASE_URL} ...`);
 
-  // 1. Health check
+  // 1. Health check (/api/health and /health rewrite)
   const health = await api("GET", "/api/health");
   assert.equal(health.status, 200, `Health check failed: ${JSON.stringify(health.json)}`);
   assert.equal(health.json.status, "ok");
-  console.log("✓ /api/health OK");
+  const rootHealth = await api("GET", "/health");
+  assert.equal(rootHealth.status, 200, `/health rewrite check failed: ${rootHealth.status}`);
+  console.log("✓ /api/health & /health OK");
 
   // 2. Unauthenticated rejected with 401
   const unauth = await api("GET", "/api/pos");

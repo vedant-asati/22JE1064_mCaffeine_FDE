@@ -10,6 +10,20 @@ import { getOptionalAnyEnv, getOptionalEnv, requireAnyEnv } from "@/lib/env";
 
 export const MAX_PDF_BYTES = 5 * 1024 * 1024; // 5 MB
 
+export class StorageNotFoundError extends Error {
+  constructor(message = "Uploaded PDF was not found in storage.") {
+    super(message);
+    this.name = "StorageNotFoundError";
+  }
+}
+
+export class StorageSizeLimitError extends Error {
+  constructor(message = "Uploaded PDF is empty or exceeds the 5 MB limit.") {
+    super(message);
+    this.name = "StorageSizeLimitError";
+  }
+}
+
 let cachedS3: S3Client | null = null;
 
 function inferRegionFromEndpoint(endpoint: string): string {
@@ -69,12 +83,33 @@ export async function createSignedPdfUpload(
 export async function downloadPdfBytes(storagePath: string): Promise<Uint8Array> {
   const s3 = getS3Client();
   const bucket = getBucketName();
-  const res = await s3.send(
-    new GetObjectCommand({
-      Bucket: bucket,
-      Key: storagePath,
-    })
-  );
+  let res;
+  try {
+    res = await s3.send(
+      new GetObjectCommand({
+        Bucket: bucket,
+        Key: storagePath,
+      })
+    );
+  } catch (err) {
+    const errRec = err as { name?: string; $metadata?: { httpStatusCode?: number } };
+    if (
+      errRec?.name === "NoSuchKey" ||
+      errRec?.name === "NotFound" ||
+      errRec?.$metadata?.httpStatusCode === 404
+    ) {
+      throw new StorageNotFoundError();
+    }
+    throw err;
+  }
+
+  if (
+    typeof res.ContentLength === "number" &&
+    (res.ContentLength <= 0 || res.ContentLength > MAX_PDF_BYTES)
+  ) {
+    (res.Body as { destroy?: () => void } | undefined)?.destroy?.();
+    throw new StorageSizeLimitError();
+  }
 
   if (!res.Body) {
     throw new Error("Object storage returned an empty body.");
@@ -159,4 +194,43 @@ export function isOwnedStoragePath(storagePath: string, userId: string): boolean
   const escapedUser = userId.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const pattern = new RegExp(`^pos/${escapedUser}/${UUID_SEG}\\.pdf$`, "i");
   return pattern.test(storagePath);
+}
+
+export async function fetchValidatedCreatorPdf(
+  storagePath: string,
+  userId: string
+): Promise<
+  | { ok: true; bytes: Uint8Array; sha256: string }
+  | { ok: false; status: number; error: string }
+> {
+  if (!isOwnedStoragePath(storagePath, userId)) {
+    return { ok: false, status: 403, error: "Unauthorized storage object path." };
+  }
+
+  let bytes: Uint8Array;
+  try {
+    bytes = await downloadPdfBytes(storagePath);
+  } catch (err) {
+    if (err instanceof StorageNotFoundError || err instanceof StorageSizeLimitError) {
+      return { ok: false, status: 400, error: err.message };
+    }
+    throw err;
+  }
+
+  if (bytes.byteLength === 0 || bytes.byteLength > MAX_PDF_BYTES) {
+    return {
+      ok: false,
+      status: 400,
+      error: "Uploaded PDF is empty or exceeds the 5 MB limit.",
+    };
+  }
+  if (!isValidPdfMagicHeader(bytes)) {
+    return {
+      ok: false,
+      status: 400,
+      error: "Uploaded file is not a valid PDF document.",
+    };
+  }
+
+  return { ok: true, bytes, sha256: computeSha256Hex(bytes) };
 }

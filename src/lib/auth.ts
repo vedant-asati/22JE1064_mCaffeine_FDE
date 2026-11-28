@@ -45,7 +45,9 @@ export async function signSessionToken(user: AuthUser): Promise<string> {
 
 export async function verifySessionToken(token: string): Promise<AuthUser | null> {
   try {
-    const { payload } = await jwtVerify(token, getJwtKey());
+    const { payload } = await jwtVerify(token, getJwtKey(), {
+      algorithms: ["HS256"],
+    });
     if (
       typeof payload.sub !== "string" ||
       typeof payload.username !== "string" ||
@@ -80,7 +82,11 @@ export async function extractTokenFromRequest(req?: Request): Promise<string | n
       for (const item of cookiesList) {
         const [rawName, ...rest] = item.trim().split("=");
         if (rawName === AUTH_COOKIE_NAME) {
-          return decodeURIComponent(rest.join("="));
+          try {
+            return decodeURIComponent(rest.join("="));
+          } catch {
+            return null;
+          }
         }
       }
     }

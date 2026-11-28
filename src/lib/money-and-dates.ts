@@ -25,38 +25,49 @@ const MONTHS: Record<string, number> = {
   december: 12,
 };
 
+export const MAX_PAISE = 9_999_999_999_999; // Safely fits JS safe integer & PostgreSQL bigint
+export const MAX_QTY_MILLI = 999_999_999_000; // Fits PostgreSQL numeric(12,3)
+
 /**
  * Parse currency strings like "₹1,24,500.00", "Rs. 124500", "INR 1,24,500",
- * "124,500", or numbers into integer paise without floating-point drift.
+ * "Rs. 1,24,500/-", "-₹1,200.00", or numbers into integer paise without float drift.
  */
 export function parseCurrencyToPaise(input: string | number | null | undefined): number | null {
   if (input === null || input === undefined) return null;
   if (typeof input === "number") {
     if (!Number.isFinite(input)) return null;
-    return Math.round(input * 100);
+    const scaled = Math.round(input * 100);
+    if (!Number.isSafeInteger(scaled) || Math.abs(scaled) > MAX_PAISE) return null;
+    return scaled;
   }
 
-  const trimmed = input.trim();
+  let trimmed = input.trim();
   if (!trimmed) return null;
 
-  // Strip currency prefixes and whitespace/commas
+  let isLeadingNeg = false;
+  if (trimmed.startsWith("-")) {
+    isLeadingNeg = true;
+    trimmed = trimmed.slice(1).trim();
+  }
+
+  // Strip currency prefixes/suffixes, trailing "/-", and whitespace/commas
   const cleaned = trimmed
     .replace(/^(?:₹|rs\.?|inr)\s*/i, "")
     .replace(/\s*(?:₹|rs\.?|inr)$/i, "")
+    .replace(/\s*\/-\s*$/, "")
     .replace(/,/g, "")
     .trim();
 
-  const match = cleaned.match(/^(-?\d+)(?:\.(\d+))?$/);
-  if (!match) return null;
+  const match = cleaned.match(/^(-?\d*)(?:\.(\d+))?$/);
+  if (!match || (!match[1] && !match[2])) return null;
 
-  const isNeg = match[1].startsWith("-");
-  const wholeStr = isNeg ? match[1].slice(1) : match[1];
-  const fracRaw = match[2] ?? "";
-
-  const whole = Number.parseInt(wholeStr, 10);
+  const isNeg = isLeadingNeg || match[1].startsWith("-");
+  const wholePart = match[1].startsWith("-") ? match[1].slice(1) : match[1];
+  if (wholePart.length > 13) return null;
+  const whole = wholePart ? Number.parseInt(wholePart, 10) : 0;
   if (!Number.isSafeInteger(whole)) return null;
 
-  // Round fractional part cleanly to 2 digits (paise)
+  const fracRaw = match[2] ?? "";
   const padded = (fracRaw + "000").slice(0, 3);
   let paiseFrac = Number.parseInt(padded.slice(0, 2), 10);
   if (Number.parseInt(padded[2], 10) >= 5) {
@@ -64,7 +75,7 @@ export function parseCurrencyToPaise(input: string | number | null | undefined):
   }
 
   const total = whole * 100 + paiseFrac;
-  if (!Number.isSafeInteger(total)) return null;
+  if (!Number.isSafeInteger(total) || total > MAX_PAISE) return null;
   return isNeg ? -total : total;
 }
 
@@ -75,19 +86,26 @@ export function parseQuantityMilli(input: string | number | null | undefined): n
   if (input === null || input === undefined) return null;
   if (typeof input === "number") {
     if (!Number.isFinite(input)) return null;
-    return Math.round(input * 1000);
+    const scaled = Math.round(input * 1000);
+    if (!Number.isSafeInteger(scaled) || Math.abs(scaled) > MAX_QTY_MILLI) return null;
+    return scaled;
   }
   const cleaned = input.trim().replace(/,/g, "");
   const match = cleaned.match(/^(-?\d+)(?:\.(\d+))?$/);
   if (!match) return null;
 
   const isNeg = match[1].startsWith("-");
-  const whole = Number.parseInt(isNeg ? match[1].slice(1) : match[1], 10);
+  const wholePart = isNeg ? match[1].slice(1) : match[1];
+  if (wholePart.length > 9) return null;
+  const whole = Number.parseInt(wholePart, 10);
+  if (!Number.isSafeInteger(whole)) return null;
+
   const fracRaw = match[2] ?? "";
   const padded = (fracRaw + "0000").slice(0, 4);
   let milli = Number.parseInt(padded.slice(0, 3), 10);
   if (Number.parseInt(padded[3], 10) >= 5) milli += 1;
   const total = whole * 1000 + milli;
+  if (!Number.isSafeInteger(total) || total > MAX_QTY_MILLI) return null;
   return isNeg ? -total : total;
 }
 
@@ -96,10 +114,19 @@ export function computeExpectedLineTotalPaise(
   unitPricePaise: number
 ): number | null {
   const qtyMilli = parseQuantityMilli(quantity);
-  if (qtyMilli === null || qtyMilli <= 0 || unitPricePaise <= 0) return null;
+  if (
+    qtyMilli === null ||
+    qtyMilli <= 0 ||
+    !Number.isSafeInteger(unitPricePaise) ||
+    unitPricePaise <= 0 ||
+    unitPricePaise > MAX_PAISE
+  ) {
+    return null;
+  }
   // Exact integer arithmetic via BigInt: (qtyMilli * unitPricePaise + 500) / 1000
   const expected =
     (BigInt(qtyMilli) * BigInt(unitPricePaise) + BigInt(500)) / BigInt(1000);
+  if (expected > BigInt(MAX_PAISE)) return null;
   return Number(expected);
 }
 
@@ -158,8 +185,8 @@ export function parsePoDateToIso(input: string | null | undefined): string | nul
     return toIso(Number(dmyMatch[3]), Number(dmyMatch[2]), Number(dmyMatch[1]));
   }
 
-  // DD Mon YYYY or DD Month YYYY (optional comma)
-  const textMatch = s.match(/^(\d{1,2})\s+([A-Za-z]+),?\s+(\d{4})$/);
+  // DD Mon YYYY, DD-Mon-YYYY, or DD/Mon/YYYY (optional comma)
+  const textMatch = s.match(/^(\d{1,2})[\s\-\/\.]+([A-Za-z]+),?[\s\-\/\.]+(\d{4})$/);
   if (textMatch) {
     const mon = MONTHS[textMatch[2].toLowerCase()];
     if (!mon) return null;
@@ -219,10 +246,11 @@ export function validatePoChecks(params: {
   if (
     params.documentTotalPaise === null ||
     params.documentTotalPaise === undefined ||
-    !Number.isFinite(params.documentTotalPaise) ||
-    params.documentTotalPaise <= 0
+    !Number.isSafeInteger(params.documentTotalPaise) ||
+    params.documentTotalPaise <= 0 ||
+    params.documentTotalPaise > MAX_PAISE
   ) {
-    fieldErrors.documentTotal = "PO total must be a positive amount.";
+    fieldErrors.documentTotal = "PO total must be a valid positive amount.";
   }
 
   let calculatedTotalPaise = 0;
@@ -233,16 +261,28 @@ export function validatePoChecks(params: {
     if (!item.sku.trim()) msgs.push("SKU is required");
     if (!item.description.trim()) msgs.push("Description is required");
     if (qtyMilli === null || qtyMilli <= 0) msgs.push("Quantity must be positive");
-    if (!Number.isFinite(item.unitPricePaise) || item.unitPricePaise <= 0) {
-      msgs.push("Unit price must be positive");
+    if (
+      !Number.isSafeInteger(item.unitPricePaise) ||
+      item.unitPricePaise <= 0 ||
+      item.unitPricePaise > MAX_PAISE
+    ) {
+      msgs.push("Unit price must be a valid positive amount");
     }
-    if (!Number.isFinite(item.lineTotalPaise) || item.lineTotalPaise < 0) {
-      msgs.push("Line total must be non-negative");
+    if (
+      !Number.isSafeInteger(item.lineTotalPaise) ||
+      item.lineTotalPaise < 0 ||
+      item.lineTotalPaise > MAX_PAISE
+    ) {
+      msgs.push("Line total must be a valid non-negative amount");
     }
 
     if (qtyMilli !== null && qtyMilli > 0 && item.unitPricePaise > 0) {
       const expected = computeExpectedLineTotalPaise(item.quantity, item.unitPricePaise);
-      if (expected !== null && Math.abs(expected - item.lineTotalPaise) > RUPEE_TOLERANCE_PAISE) {
+      if (
+        expected !== null &&
+        ((expected > 0 && item.lineTotalPaise === 0) ||
+          Math.abs(expected - item.lineTotalPaise) > RUPEE_TOLERANCE_PAISE)
+      ) {
         msgs.push(
           `Line math mismatch: expected ${formatPaiseToInr(expected)}, got ${formatPaiseToInr(item.lineTotalPaise)}`
         );

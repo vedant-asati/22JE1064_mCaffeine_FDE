@@ -11,19 +11,15 @@ import {
 import {
   checkDuplicatePdfHash,
   checkDuplicatePoNumber,
+  resolveOwnedExcludePoId,
 } from "@/lib/po-service";
 import { getOcrGovernanceStatus } from "@/lib/settings";
-import {
-  computeSha256Hex,
-  downloadPdfBytes,
-  isOwnedStoragePath,
-  isValidPdfMagicHeader,
-  MAX_PDF_BYTES,
-} from "@/lib/storage";
+import { fetchValidatedCreatorPdf } from "@/lib/storage";
 
 const requestSchema = z.object({
   storagePath: z.string().trim().min(1),
   originalFilename: z.string().trim().min(1),
+  excludePoId: z.string().trim().optional(),
 });
 
 export async function POST(req: Request) {
@@ -56,22 +52,37 @@ export async function POST(req: Request) {
     }
 
     const { storagePath, originalFilename } = parsed.data;
-    if (!isOwnedStoragePath(storagePath, user.id)) {
-      return apiError(403, "Unauthorized storage object path.");
+    const pdfRes = await fetchValidatedCreatorPdf(storagePath, user.id);
+    if (!pdfRes.ok) {
+      return apiError(pdfRes.status, pdfRes.error);
     }
 
-    const bytes = await downloadPdfBytes(storagePath);
-    if (bytes.byteLength === 0 || bytes.byteLength > MAX_PDF_BYTES) {
-      return apiError(400, "Uploaded PDF is empty or exceeds the 5 MB limit.");
-    }
-    if (!isValidPdfMagicHeader(bytes)) {
-      return apiError(400, "Uploaded file is not a valid PDF document.");
+    const ownedExcludeId = await resolveOwnedExcludePoId(
+      user.id,
+      parsed.data.excludePoId
+    );
+    const pdfSha256 = pdfRes.sha256;
+    const duplicateFile = await checkDuplicatePdfHash(pdfSha256, ownedExcludeId);
+    if (duplicateFile) {
+      return NextResponse.json({
+        storagePath,
+        originalFilename,
+        pdfSha256,
+        readable: false,
+        extractionMethod: "manual",
+        poNumber: "",
+        poDateIso: "",
+        vendorName: "",
+        documentTotalPaise: null,
+        lineItems: [],
+        duplicateFile: true,
+        duplicatePo: false,
+        duplicateError:
+          "An identical PDF file (matching SHA-256 content hash) has already been uploaded.",
+      });
     }
 
-    const pdfSha256 = computeSha256Hex(bytes);
-    const duplicateFile = await checkDuplicatePdfHash(pdfSha256);
-
-    const aiResult = await extractPoWithGeminiOcr(bytes);
+    const aiResult = await extractPoWithGeminiOcr(pdfRes.bytes);
     if (!aiResult.ok) {
       logEvent("warn", "Gemini AI OCR failed", {
         route: "POST /api/pos/ocr-ai",
@@ -85,14 +96,11 @@ export async function POST(req: Request) {
 
     let duplicatePo = false;
     if (aiResult.poNumber.trim()) {
-      duplicatePo = await checkDuplicatePoNumber(aiResult.poNumber);
+      duplicatePo = await checkDuplicatePoNumber(aiResult.poNumber, ownedExcludeId);
     }
 
     let duplicateError: string | undefined;
-    if (duplicateFile) {
-      duplicateError =
-        "An identical PDF file (matching SHA-256 content hash) has already been uploaded.";
-    } else if (duplicatePo) {
+    if (duplicatePo) {
       duplicateError = `PO number ${aiResult.poNumber} already exists in the system.`;
     }
 

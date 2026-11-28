@@ -11,13 +11,7 @@ import {
   createPurchaseOrderForUser,
   listPurchaseOrdersForUser,
 } from "@/lib/po-service";
-import {
-  computeSha256Hex,
-  downloadPdfBytes,
-  isOwnedStoragePath,
-  isValidPdfMagicHeader,
-  MAX_PDF_BYTES,
-} from "@/lib/storage";
+import { fetchValidatedCreatorPdf } from "@/lib/storage";
 import type { ExtractionMethod } from "@/db/schema";
 
 const lineItemSchema = z.object({
@@ -71,22 +65,14 @@ export async function POST(req: Request) {
       });
     }
 
-    if (!isOwnedStoragePath(parsed.data.pdfStoragePath, user.id)) {
-      return apiError(403, "Unauthorized storage object path.");
+    const pdfRes = await fetchValidatedCreatorPdf(parsed.data.pdfStoragePath, user.id);
+    if (!pdfRes.ok) {
+      return apiError(pdfRes.status, pdfRes.error);
     }
-
-    const pdfBytes = await downloadPdfBytes(parsed.data.pdfStoragePath);
-    if (pdfBytes.byteLength === 0 || pdfBytes.byteLength > MAX_PDF_BYTES) {
-      return apiError(400, "Uploaded PDF is empty or exceeds the 5 MB limit.");
-    }
-    if (!isValidPdfMagicHeader(pdfBytes)) {
-      return apiError(400, "Uploaded file is not a valid PDF document.");
-    }
-    const pdfSha256 = computeSha256Hex(pdfBytes);
 
     const result = await createPurchaseOrderForUser(user, {
       ...parsed.data,
-      pdfSha256,
+      pdfSha256: pdfRes.sha256,
       extractionMethod: parsed.data.extractionMethod as ExtractionMethod | undefined,
     });
 

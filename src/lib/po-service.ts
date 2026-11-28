@@ -96,6 +96,20 @@ export function normalizeLineItems(lines: PoLineInput[]): ServiceResult<Normaliz
   return { ok: true, data: normalized };
 }
 
+export async function resolveOwnedExcludePoId(
+  userId: string,
+  excludePoId?: string
+): Promise<string | undefined> {
+  if (!excludePoId || !isValidUuid(excludePoId)) return undefined;
+  const db = getDb();
+  const [owned] = await db
+    .select({ id: purchaseOrders.id })
+    .from(purchaseOrders)
+    .where(and(eq(purchaseOrders.id, excludePoId), eq(purchaseOrders.creatorId, userId)))
+    .limit(1);
+  return owned?.id;
+}
+
 export async function checkDuplicatePoNumber(
   poNumber: string,
   excludePoId?: string
@@ -629,6 +643,27 @@ export async function updatePurchaseOrderForUser(
 
   try {
     const updatedOk = await db.transaction(async (tx) => {
+      const [locked] = await tx
+        .select({
+          id: purchaseOrders.id,
+          status: purchaseOrders.status,
+          creatorId: purchaseOrders.creatorId,
+          pdfStoragePath: purchaseOrders.pdfStoragePath,
+          pdfOriginalName: purchaseOrders.pdfOriginalName,
+          pdfSha256: purchaseOrders.pdfSha256,
+        })
+        .from(purchaseOrders)
+        .where(eq(purchaseOrders.id, poId))
+        .for("update");
+
+      if (
+        !locked ||
+        locked.creatorId !== user.id ||
+        (locked.status !== "DRAFT" && locked.status !== "REJECTED")
+      ) {
+        return false;
+      }
+
       const updateFields: Partial<typeof purchaseOrders.$inferInsert> = {
         poNumber,
         poDate: poDateIso,
@@ -639,7 +674,11 @@ export async function updatePurchaseOrderForUser(
         updatedAt: new Date(),
       };
 
-      if (replacingPdf) {
+      const actuallyReplacingPdf =
+        Boolean(input.pdfStoragePath) &&
+        input.pdfStoragePath !== locked.pdfStoragePath;
+
+      if (actuallyReplacingPdf) {
         updateFields.pdfStoragePath = input.pdfStoragePath!;
         updateFields.pdfOriginalName = input.pdfOriginalName!.trim();
         updateFields.pdfSha256 = input.pdfSha256!.trim().toLowerCase();
@@ -648,19 +687,10 @@ export async function updatePurchaseOrderForUser(
         }
       }
 
-      const [updated] = await tx
+      await tx
         .update(purchaseOrders)
         .set(updateFields)
-        .where(
-          and(
-            eq(purchaseOrders.id, poId),
-            eq(purchaseOrders.creatorId, user.id),
-            sql`${purchaseOrders.status} IN ('DRAFT', 'REJECTED')`
-          )
-        )
-        .returning({ id: purchaseOrders.id });
-
-      if (!updated) return false;
+        .where(eq(purchaseOrders.id, poId));
 
       await tx.delete(poLineItems).where(eq(poLineItems.poId, poId));
       if (normLines.data.length > 0) {
@@ -678,7 +708,7 @@ export async function updatePurchaseOrderForUser(
       }
 
       let historyRemark = "Updated PO details";
-      if (replacingPdf) {
+      if (actuallyReplacingPdf) {
         const existingVersions = await tx
           .select({ versionNumber: poDocumentVersions.versionNumber })
           .from(poDocumentVersions)
@@ -689,21 +719,21 @@ export async function updatePurchaseOrderForUser(
         const nextVersion = (existingVersions[0]?.versionNumber ?? 0) + 1;
 
         // Backfill v1 if a legacy PO had no version row before this replacement
-        if (existingVersions.length === 0 && existing.pdfSha256) {
+        if (existingVersions.length === 0 && locked.pdfSha256) {
           await tx.insert(poDocumentVersions).values({
             poId,
             versionNumber: 1,
-            pdfStoragePath: existing.pdfStoragePath,
-            pdfOriginalName: existing.pdfOriginalName,
-            pdfSha256: existing.pdfSha256,
-            uploadedById: existing.creatorId,
+            pdfStoragePath: locked.pdfStoragePath,
+            pdfOriginalName: locked.pdfOriginalName,
+            pdfSha256: locked.pdfSha256,
+            uploadedById: locked.creatorId,
             uploadedByUsername: user.username,
             note: "Initial upload",
           });
         }
 
         const effectiveVersion =
-          existingVersions.length === 0 && existing.pdfSha256 ? 2 : nextVersion;
+          existingVersions.length === 0 && locked.pdfSha256 ? 2 : nextVersion;
 
         await tx.insert(poDocumentVersions).values({
           poId,
@@ -724,8 +754,8 @@ export async function updatePurchaseOrderForUser(
         actorId: user.id,
         actorUsername: user.username,
         action: "EDITED",
-        fromStatus: existing.status,
-        toStatus: existing.status,
+        fromStatus: locked.status,
+        toStatus: locked.status,
         remark: historyRemark,
       });
 
@@ -774,53 +804,44 @@ export async function submitPurchaseOrderForUser(
   }
 
   const db = getDb();
-  const [po] = await db
-    .select()
-    .from(purchaseOrders)
-    .where(eq(purchaseOrders.id, poId))
-    .limit(1);
+  const outcome = await db.transaction(async (tx) => {
+    const [po] = await tx
+      .select()
+      .from(purchaseOrders)
+      .where(eq(purchaseOrders.id, poId))
+      .for("update");
 
-  if (!po || po.creatorId !== user.id) {
-    return { ok: false, status: 404, error: "Purchase Order not found." };
-  }
-  if (po.status !== "DRAFT" && po.status !== "REJECTED") {
-    return {
-      ok: false,
-      status: 409,
-      error: `Purchase Order cannot be submitted from status ${po.status}.`,
-    };
-  }
+    if (!po || po.creatorId !== user.id) {
+      return { kind: "not_found" as const };
+    }
+    if (po.status !== "DRAFT" && po.status !== "REJECTED") {
+      return { kind: "bad_status" as const, currentStatus: po.status };
+    }
 
-  const lines = await db
-    .select()
-    .from(poLineItems)
-    .where(eq(poLineItems.poId, poId))
-    .orderBy(asc(poLineItems.lineOrder));
+    const lines = await tx
+      .select()
+      .from(poLineItems)
+      .where(eq(poLineItems.poId, poId))
+      .orderBy(asc(poLineItems.lineOrder));
 
-  const checks = validatePoChecks({
-    poNumber: po.poNumber,
-    poDateIso: po.poDate,
-    vendorName: po.vendorName,
-    documentTotalPaise: po.documentTotalPaise,
-    lineItems: lines.map((l) => ({
-      sku: l.sku,
-      description: l.description,
-      quantity: l.quantity,
-      unitPricePaise: l.unitPricePaise,
-      lineTotalPaise: l.lineTotalPaise,
-    })),
-  });
+    const checks = validatePoChecks({
+      poNumber: po.poNumber,
+      poDateIso: po.poDate,
+      vendorName: po.vendorName,
+      documentTotalPaise: po.documentTotalPaise,
+      lineItems: lines.map((l) => ({
+        sku: l.sku,
+        description: l.description,
+        quantity: l.quantity,
+        unitPricePaise: l.unitPricePaise,
+        lineTotalPaise: l.lineTotalPaise,
+      })),
+    });
 
-  if (!checks.validForSubmit) {
-    return {
-      ok: false,
-      status: 400,
-      error: "Purchase Order failed validation checks. Fix highlighted fields before submitting.",
-      details: checks,
-    };
-  }
+    if (!checks.validForSubmit) {
+      return { kind: "validation_failed" as const, checks };
+    }
 
-  const result = await db.transaction(async (tx) => {
     const [updated] = await tx
       .update(purchaseOrders)
       .set({
@@ -830,16 +851,8 @@ export async function submitPurchaseOrderForUser(
         rejectionReason: null,
         updatedAt: new Date(),
       })
-      .where(
-        and(
-          eq(purchaseOrders.id, poId),
-          eq(purchaseOrders.creatorId, user.id),
-          sql`${purchaseOrders.status} IN ('DRAFT', 'REJECTED')`
-        )
-      )
+      .where(eq(purchaseOrders.id, poId))
       .returning({ id: purchaseOrders.id, status: purchaseOrders.status });
-
-    if (!updated) return null;
 
     await tx.insert(poActionHistory).values({
       poId,
@@ -854,18 +867,30 @@ export async function submitPurchaseOrderForUser(
           : "Submitted for approval",
     });
 
-    return updated;
+    return { kind: "updated" as const, id: updated.id };
   });
 
-  if (!result) {
+  if (outcome.kind === "not_found") {
+    return { ok: false, status: 404, error: "Purchase Order not found." };
+  }
+  if (outcome.kind === "bad_status") {
     return {
       ok: false,
       status: 409,
-      error: "Purchase Order state changed concurrently; refresh and try again.",
+      error: `Purchase Order cannot be submitted from status ${outcome.currentStatus}.`,
+    };
+  }
+  if (outcome.kind === "validation_failed") {
+    return {
+      ok: false,
+      status: 400,
+      error:
+        "Purchase Order failed validation checks. Fix highlighted fields before submitting.",
+      details: outcome.checks,
     };
   }
 
-  return { ok: true, data: { id: result.id, status: "SUBMITTED" } };
+  return { ok: true, data: { id: outcome.id, status: "SUBMITTED" } };
 }
 
 export async function decidePurchaseOrderForUser(params: {

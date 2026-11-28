@@ -187,9 +187,15 @@ const HEADER_LABEL_GUARD =
 function extractHeaderValue(
   rows: TextRow[],
   labelRegex: RegExp,
-  options?: { maxX?: number }
+  options?: { maxX?: number; fromBottom?: boolean }
 ): string {
-  for (let rIdx = 0; rIdx < rows.length; rIdx++) {
+  const step = options?.fromBottom ? -1 : 1;
+  const start = options?.fromBottom ? rows.length - 1 : 0;
+  for (
+    let rIdx = start;
+    options?.fromBottom ? rIdx >= 0 : rIdx < rows.length;
+    rIdx += step
+  ) {
     const row = rows[rIdx];
     for (let sIdx = 0; sIdx < row.segments.length; sIdx++) {
       const seg = row.segments[sIdx];
@@ -234,46 +240,58 @@ interface TableColumnBounds {
 }
 
 function detectTableColumns(row: TextRow): TableColumnBounds | null {
-  let skuItem: OcrBoxItem | undefined;
-  let descItem: OcrBoxItem | undefined;
-  let qtyItem: OcrBoxItem | undefined;
-  let priceItem: OcrBoxItem | undefined;
-  let amountItem: OcrBoxItem | undefined;
-  let srItem: OcrBoxItem | undefined;
+  type HeaderBox = { x: number; rightX: number };
+  let skuBox: HeaderBox | undefined;
+  let descBox: HeaderBox | undefined;
+  let qtyBox: HeaderBox | undefined;
+  let priceBox: HeaderBox | undefined;
+  let amountBox: HeaderBox | undefined;
+  let srBox: HeaderBox | undefined;
 
-  for (const item of row.items) {
-    const t = item.str.trim().toLowerCase();
+  const candidates: Array<{ x: number; rightX: number; text: string }> = [
+    ...row.segments,
+    ...row.items.map((it) => ({
+      x: it.x,
+      rightX: it.x + Math.max(it.width, it.str.trim().length * 5),
+      text: it.str,
+    })),
+  ];
+
+  for (const box of candidates) {
+    const t = box.text.trim().toLowerCase();
     if (!t) continue;
-    if (t === "sr." || t === "sr" || t === "s.no." || t === "s.no") {
-      srItem = item;
-    } else if (t === "sku" || t === "item code" || t === "code") {
-      skuItem = item;
-    } else if (t.includes("description")) {
-      descItem = item;
-    } else if (t === "qty" || t === "quantity") {
-      qtyItem = item;
-    } else if (t.includes("unit price") || t.includes("rate") || t === "price") {
-      priceItem = item;
-    } else if (t.includes("amount") || t.includes("line total")) {
-      amountItem = item;
+    if (!srBox && (t === "sr." || t === "sr" || t === "s.no." || t === "s.no")) {
+      srBox = { x: box.x, rightX: box.rightX };
+    } else if (!skuBox && (t === "sku" || t === "item code" || t === "code")) {
+      skuBox = { x: box.x, rightX: box.rightX };
+    } else if (!descBox && t.includes("description")) {
+      descBox = { x: box.x, rightX: box.rightX };
+    } else if (!qtyBox && (t === "qty" || t === "quantity")) {
+      qtyBox = { x: box.x, rightX: box.rightX };
+    } else if (
+      !priceBox &&
+      (t.includes("unit price") || t.includes("rate") || t === "price")
+    ) {
+      priceBox = { x: box.x, rightX: box.rightX };
+    } else if (!amountBox && (t.includes("amount") || t.includes("line total"))) {
+      amountBox = { x: box.x, rightX: box.rightX };
     }
   }
 
-  if (!skuItem || !descItem || !qtyItem || !priceItem || !amountItem) {
+  if (!skuBox || !descBox || !qtyBox || !priceBox || !amountBox) {
     return null;
   }
 
-  const centerOf = (it: OcrBoxItem) =>
-    it.x + Math.max(it.width, it.str.trim().length * 5) / 2;
+  const centerOf = (b: HeaderBox) => (b.x + b.rightX) / 2;
 
   return {
-    srCenter: srItem ? centerOf(srItem) : undefined,
-    skuLeft: skuItem.x,
-    descLeft: descItem.x,
-    qtyLeft: qtyItem.x,
-    qtyCenter: centerOf(qtyItem),
-    priceCenter: centerOf(priceItem),
-    amountCenter: centerOf(amountItem),
+    srCenter: srBox ? centerOf(srBox) : undefined,
+    skuLeft: skuBox.x,
+    descLeft: descBox.x,
+    qtyLeft: qtyBox.x,
+    qtyCenter: centerOf(qtyBox),
+    priceCenter: centerOf(priceBox),
+    amountCenter: centerOf(amountBox),
   };
 }
 
@@ -442,8 +460,9 @@ export function parsePositionedTextItems(
   );
 
   const totalRaw = extractHeaderValue(
-    [...rows].reverse(),
-    /^(?:po\s*total|grand\s*total|total\s*amount|net\s*total|total)\s*:?\s*(.*)$/i
+    rows,
+    /^(?:po\s*total|grand\s*total|total\s*amount|net\s*total|total)\s*:?\s*(.*)$/i,
+    { fromBottom: true }
   );
   const documentTotalPaise = parseCurrencyToPaise(totalRaw);
 
@@ -479,16 +498,38 @@ export function parsePositionedTextItems(
 export async function parsePurchaseOrderPdf(
   pdfBytes: Uint8Array
 ): Promise<ParsedPoResult> {
-  // Pass a copy because pdf.js transfers/detaches the underlying ArrayBuffer
-  const { items: pageItems } = await extractTextItems(new Uint8Array(pdfBytes));
-  const normalizedPages: OcrBoxItem[][] = pageItems.map((items) =>
-    (items as StructuredTextItem[]).map((it) => ({
-      str: it.str,
-      x: it.x,
-      y: it.y,
-      width: it.width,
-      height: it.height,
-    }))
-  );
-  return parsePositionedTextItems(normalizedPages, "text_layer");
+  try {
+    // Pass a copy because pdf.js transfers/detaches the underlying ArrayBuffer
+    const { items: pageItems } = await extractTextItems(new Uint8Array(pdfBytes));
+    const normalizedPages: OcrBoxItem[][] = pageItems.map((items) =>
+      (items as StructuredTextItem[]).map((it) => ({
+        str: it.str,
+        x: it.x,
+        y: it.y,
+        width: it.width,
+        height: it.height,
+      }))
+    );
+    return parsePositionedTextItems(normalizedPages, "text_layer");
+  } catch {
+    const emptyChecks = validatePoChecks({
+      poNumber: "",
+      poDateIso: "",
+      vendorName: "",
+      documentTotalPaise: null,
+      lineItems: [],
+    });
+    return {
+      readable: false,
+      extractionMethod: "manual",
+      unreadableReason:
+        "This PDF could not be read automatically (malformed, corrupt, or password-protected). Please verify or enter details manually.",
+      poNumber: "",
+      poDateIso: "",
+      vendorName: "",
+      documentTotalPaise: null,
+      lineItems: [],
+      checks: emptyChecks,
+    };
+  }
 }

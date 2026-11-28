@@ -30,6 +30,7 @@ import { StatusBadge } from "./StatusBadge";
 
 interface PoDetailProps {
   user: AuthUser;
+  initialError?: string;
   detail: {
     po: {
       id: string;
@@ -82,15 +83,18 @@ interface PoDetailProps {
   };
 }
 
-export function PoDetailClient({ user, detail }: PoDetailProps) {
+export function PoDetailClient({ user, detail, initialError }: PoDetailProps) {
   const router = useRouter();
   const { po, lineItems, documentVersions, history, checks } = detail;
 
   const [busy, setBusy] = useState(false);
   const [replacingPdf, setReplacingPdf] = useState(false);
+  const [ocrRunning, setOcrRunning] = useState(false);
+  const [ocrStatus, setOcrStatus] = useState("");
   const [aiRunning, setAiRunning] = useState(false);
   const [aiOcrEnabled, setAiOcrEnabled] = useState(false);
-  const [errorMsg, setErrorMsg] = useState("");
+  const [errorMsg, setErrorMsg] = useState(initialError ?? "");
+  const [rejectFieldError, setRejectFieldError] = useState("");
   const [savedNotice, setSavedNotice] = useState("");
   const [rejectReason, setRejectReason] = useState("");
   const [approveRemark, setApproveRemark] = useState("");
@@ -99,6 +103,7 @@ export function PoDetailClient({ user, detail }: PoDetailProps) {
   );
 
   // Staged replacement PDF (before Save Changes / Save & Submit)
+  const [stagedFile, setStagedFile] = useState<File | null>(null);
   const [stagedReplacement, setStagedReplacement] =
     useState<ParseApiResponse | null>(null);
   const [editorInitial, setEditorInitial] = useState(() => ({
@@ -116,6 +121,24 @@ export function PoDetailClient({ user, detail }: PoDetailProps) {
     })),
   }));
   const [formRevision, setFormRevision] = useState(0);
+
+  useEffect(() => {
+    setEditorInitial({
+      poNumber: po.poNumber,
+      poDate: po.poDate,
+      vendorName: po.vendorName,
+      documentTotal: paiseToDecimalString(po.documentTotalPaise),
+      extractionMethod: po.extractionMethod,
+      lineItems: lineItems.map((l) => ({
+        sku: l.sku,
+        description: l.description,
+        quantity: l.quantity,
+        unitPrice: paiseToDecimalString(l.unitPricePaise),
+        lineTotal: paiseToDecimalString(l.lineTotalPaise),
+      })),
+    });
+    setFormRevision((r) => r + 1);
+  }, [po.updatedAt, po.poNumber, po.poDate, po.vendorName, po.documentTotalPaise, po.extractionMethod, lineItems]);
 
   const isOwner = po.creatorId === user.id;
   const isCreator = user.roles.includes("CREATOR");
@@ -142,6 +165,7 @@ export function PoDetailClient({ user, detail }: PoDetailProps) {
 
   async function handleReplacePdfSelect(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
+    e.target.value = "";
     if (!file) return;
 
     setErrorMsg("");
@@ -188,36 +212,16 @@ export function PoDetailClient({ user, detail }: PoDetailProps) {
         body: JSON.stringify({
           storagePath: signData.storagePath,
           originalFilename: file.name,
+          excludePoId: po.id,
         }),
       });
-      let parseData = (await parseRes.json()) as ParseApiResponse & { error?: string };
+      const parseData = (await parseRes.json()) as ParseApiResponse & { error?: string };
       if (!parseRes.ok) {
         setErrorMsg(parseData.error || "Failed to read replacement PDF.");
         return;
       }
 
-      if (!parseData.readable) {
-        try {
-          const ocrPages = await runBrowserTesseractOcr(file);
-          if (ocrPages.length > 0) {
-            const ocrRes = await fetch("/api/pos/parse-ocr-items", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                storagePath: signData.storagePath,
-                originalFilename: file.name,
-                pages: ocrPages,
-              }),
-            });
-            if (ocrRes.ok) {
-              parseData = (await ocrRes.json()) as ParseApiResponse;
-            }
-          }
-        } catch {
-          // Fallback to keeping existing form values
-        }
-      }
-
+      setStagedFile(file);
       setStagedReplacement(parseData);
       setSavedNotice(
         `Staged replacement PDF (${file.name}). Click "Save Changes" to record the new version.`
@@ -226,6 +230,47 @@ export function PoDetailClient({ user, detail }: PoDetailProps) {
       setErrorMsg("Network error while uploading replacement PDF.");
     } finally {
       setReplacingPdf(false);
+    }
+  }
+
+  async function handleRunReplacementLocalOcr() {
+    if (!stagedReplacement || !stagedFile) return;
+    setOcrRunning(true);
+    setErrorMsg("");
+    setOcrStatus("Starting local browser OCR...");
+    try {
+      const ocrPages = await runBrowserTesseractOcr(stagedFile, (msg) =>
+        setOcrStatus(msg)
+      );
+      if (ocrPages.length === 0) {
+        setErrorMsg("Local OCR found no readable text regions in replacement PDF.");
+        return;
+      }
+      setOcrStatus("Validating local OCR extraction...");
+      const ocrRes = await fetch("/api/pos/parse-ocr-items", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          storagePath: stagedReplacement.storagePath,
+          originalFilename: stagedReplacement.originalFilename,
+          excludePoId: po.id,
+          pages: ocrPages,
+        }),
+      });
+      const data = await ocrRes.json();
+      if (!ocrRes.ok) {
+        setErrorMsg(data.error || "Local OCR parsing failed.");
+        return;
+      }
+      setStagedReplacement(data as ParseApiResponse);
+      setSavedNotice(
+        'Local OCR complete. Click "Apply extracted fields to form" if you want to populate them.'
+      );
+    } catch {
+      setErrorMsg("Local browser OCR failed to run on replacement PDF.");
+    } finally {
+      setOcrRunning(false);
+      setOcrStatus("");
     }
   }
 
@@ -240,6 +285,7 @@ export function PoDetailClient({ user, detail }: PoDetailProps) {
         body: JSON.stringify({
           storagePath: stagedReplacement.storagePath,
           originalFilename: stagedReplacement.originalFilename,
+          excludePoId: po.id,
         }),
       });
       const data = await res.json();
@@ -248,6 +294,9 @@ export function PoDetailClient({ user, detail }: PoDetailProps) {
         return;
       }
       setStagedReplacement(data as ParseApiResponse);
+      setSavedNotice(
+        'AI OCR complete. Click "Apply extracted fields to form" if you want to populate them.'
+      );
     } catch {
       setErrorMsg("Network error while running AI OCR fallback.");
     } finally {
@@ -312,8 +361,11 @@ export function PoDetailClient({ user, detail }: PoDetailProps) {
         return;
       }
       setStagedReplacement(null);
+      setStagedFile(null);
       setSavedNotice("Changes saved.");
       router.refresh();
+    } catch {
+      setErrorMsg("Network or server error while saving changes.");
     } finally {
       setBusy(false);
     }
@@ -350,17 +402,23 @@ export function PoDetailClient({ user, detail }: PoDetailProps) {
         return;
       }
 
+      // Clear staged replacement immediately once PATCH persists the new PDF version
+      setStagedReplacement(null);
+      setStagedFile(null);
+
       const subRes = await fetch(`/api/pos/${po.id}/submit`, {
         method: "POST",
       });
       const subData = await subRes.json();
       if (!subRes.ok) {
         setErrorMsg(subData.error || "Submit blocked due to validation errors.");
+        router.refresh();
         return;
       }
 
-      setStagedReplacement(null);
       router.refresh();
+    } catch {
+      setErrorMsg("Network or server error while saving or submitting.");
     } finally {
       setBusy(false);
     }
@@ -381,6 +439,8 @@ export function PoDetailClient({ user, detail }: PoDetailProps) {
         return;
       }
       router.refresh();
+    } catch {
+      setErrorMsg("Network or server error while approving Purchase Order.");
     } finally {
       setBusy(false);
     }
@@ -388,11 +448,14 @@ export function PoDetailClient({ user, detail }: PoDetailProps) {
 
   async function handleReject() {
     if (!rejectReason.trim()) {
-      setErrorMsg("Please enter a rejection reason before rejecting.");
+      const msg = "Please enter a rejection reason before rejecting.";
+      setRejectFieldError(msg);
+      setErrorMsg(msg);
       return;
     }
     setBusy(true);
     setErrorMsg("");
+    setRejectFieldError("");
     try {
       const res = await fetch(`/api/pos/${po.id}/reject`, {
         method: "POST",
@@ -405,6 +468,8 @@ export function PoDetailClient({ user, detail }: PoDetailProps) {
         return;
       }
       router.refresh();
+    } catch {
+      setErrorMsg("Network or server error while rejecting Purchase Order.");
     } finally {
       setBusy(false);
     }
@@ -555,12 +620,28 @@ export function PoDetailClient({ user, detail }: PoDetailProps) {
                         </button>
                       )}
                       {stagedReplacement.extractionMethod !== "text_layer" &&
+                        !stagedReplacement.duplicateFile &&
+                        stagedFile && (
+                          <button
+                            type="button"
+                            disabled={ocrRunning || aiRunning}
+                            onClick={handleRunReplacementLocalOcr}
+                            className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-semibold text-slate-800 hover:bg-slate-100 disabled:opacity-50"
+                          >
+                            {ocrRunning && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                            {ocrRunning
+                              ? ocrStatus || "Running Local OCR..."
+                              : "Run Local OCR (In-browser)"}
+                          </button>
+                        )}
+                      {stagedReplacement.extractionMethod !== "text_layer" &&
+                        !stagedReplacement.duplicateFile &&
                         aiOcrEnabled && (
                           <button
                             type="button"
-                            disabled={aiRunning}
+                            disabled={aiRunning || ocrRunning}
                             onClick={handleRetryReplacementWithAi}
-                            className="inline-flex items-center gap-1 rounded-lg border border-indigo-300 bg-white px-2.5 py-1.5 font-semibold text-indigo-800 hover:bg-indigo-100"
+                            className="inline-flex items-center gap-1 rounded-lg border border-indigo-300 bg-white px-2.5 py-1.5 font-semibold text-indigo-800 hover:bg-indigo-100 disabled:opacity-50"
                           >
                             <Sparkles className="h-3.5 w-3.5" />
                             {aiRunning ? "Running AI..." : "Retry with AI OCR"}
@@ -568,7 +649,10 @@ export function PoDetailClient({ user, detail }: PoDetailProps) {
                         )}
                       <button
                         type="button"
-                        onClick={() => setStagedReplacement(null)}
+                        onClick={() => {
+                          setStagedReplacement(null);
+                          setStagedFile(null);
+                        }}
                         className="font-semibold text-slate-600 underline"
                       >
                         Cancel replacement
@@ -580,13 +664,23 @@ export function PoDetailClient({ user, detail }: PoDetailProps) {
                 <PoEditorForm
                   key={formRevision}
                   initial={editorInitial}
+                  duplicateFileError={
+                    stagedReplacement?.duplicateFile
+                      ? stagedReplacement.duplicateError
+                      : undefined
+                  }
+                  duplicatePoError={
+                    !stagedReplacement?.duplicateFile && stagedReplacement?.duplicatePo
+                      ? stagedReplacement.duplicateError
+                      : undefined
+                  }
                   submitLabel="Save Changes"
                   submitAndSendLabel={
                     po.status === "REJECTED"
                       ? "Save & Resubmit for Approval"
                       : "Save & Submit for Approval"
                   }
-                  busy={busy || replacingPdf || aiRunning}
+                  busy={busy || replacingPdf || aiRunning || ocrRunning}
                   serverError={errorMsg}
                   onSaveDraft={handleSaveEdits}
                   onSaveAndSubmit={handleSaveAndSubmit}
@@ -649,9 +743,15 @@ export function PoDetailClient({ user, detail }: PoDetailProps) {
                       )}
                       {lineItems.length > 0 && (
                         <div className="mt-0.5 text-[11px] font-normal text-slate-600">
-                          {checks.lineErrors.length === 0
-                            ? `All ${lineItems.length} line item(s) verified (qty × price = amount)`
-                            : `${checks.lineErrors.length} line item check issue(s)`}
+                          {checks.lineErrors.length === 0 ? (
+                            `All ${lineItems.length} line item(s) verified (qty × price = amount)`
+                          ) : (
+                            <span className="text-rose-700">
+                              {checks.lineErrors
+                                .map((le) => `Line ${le.index + 1}: ${le.message}`)
+                                .join(" · ")}
+                            </span>
+                          )}
                         </div>
                       )}
                     </div>
@@ -766,13 +866,21 @@ export function PoDetailClient({ user, detail }: PoDetailProps) {
                         <label className="block text-xs font-semibold text-rose-900">
                           Rejection Reason (required) *
                         </label>
-                        <input
-                          type="text"
+                        <textarea
+                          rows={2}
                           value={rejectReason}
-                          onChange={(e) => setRejectReason(e.target.value)}
+                          onChange={(e) => {
+                            setRejectReason(e.target.value);
+                            if (rejectFieldError) setRejectFieldError("");
+                          }}
                           placeholder="e.g. Unit price does not match vendor quote"
                           className="mt-1.5 w-full rounded-lg border border-rose-300 bg-white px-3 py-2 text-sm"
                         />
+                        {rejectFieldError && (
+                          <p className="mt-1 text-xs font-medium text-rose-700">
+                            {rejectFieldError}
+                          </p>
+                        )}
                         {confirmDecision === "REJECT" ? (
                           <div className="mt-3 space-y-2 rounded-lg border border-rose-300 bg-white p-2.5">
                             <p className="text-xs font-semibold text-rose-900">
@@ -806,11 +914,12 @@ export function PoDetailClient({ user, detail }: PoDetailProps) {
                             disabled={busy}
                             onClick={() => {
                               if (!rejectReason.trim()) {
-                                setErrorMsg(
-                                  "Please enter a rejection reason before rejecting."
-                                );
+                                const msg = "Please enter a rejection reason before rejecting.";
+                                setRejectFieldError(msg);
+                                setErrorMsg(msg);
                                 return;
                               }
+                              setRejectFieldError("");
                               setErrorMsg("");
                               setConfirmDecision("REJECT");
                             }}

@@ -85,7 +85,8 @@ export function normalizeGeminiOcrPayload(
   const documentTotalPaise = parseCurrencyToPaise(raw.document_total);
 
   const lineItems: ParsedLineItem[] = [];
-  for (const item of raw.line_items ?? []) {
+  for (const item of Array.isArray(raw.line_items) ? raw.line_items : []) {
+    if (!item || typeof item !== "object") continue;
     const sku = (item.sku ?? "").trim();
     const description = (item.description ?? "").trim();
     const qtyMilli = parseQuantityMilli(item.quantity);
@@ -153,7 +154,7 @@ export async function extractPoWithGeminiOcr(
   const model = getOptionalEnv("GEMINI_OCR_MODEL", "gemini-3.5-flash-lite");
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
     model
-  )}:generateContent?key=${encodeURIComponent(apiKey)}`;
+  )}:generateContent`;
 
   const base64Pdf = Buffer.from(pdfBytes).toString("base64");
 
@@ -163,7 +164,10 @@ export async function extractPoWithGeminiOcr(
   try {
     const res = await fetch(endpoint, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        "x-goog-api-key": apiKey,
+      },
       signal: controller.signal,
       body: JSON.stringify({
         contents: [
@@ -198,11 +202,11 @@ export async function extractPoWithGeminiOcr(
     }
 
     if (!res.ok) {
-      const errText = await res.text().catch(() => "");
+      await res.text().catch(() => "");
       return {
         ok: false,
         status: 502,
-        error: `AI OCR provider error (${res.status}). ${errText.slice(0, 120)}`.trim(),
+        error: `AI OCR provider returned an error (HTTP ${res.status}). Please enter details manually.`,
       };
     }
 
@@ -221,7 +225,14 @@ export async function extractPoWithGeminiOcr(
       };
     }
 
-    const parsedJson = JSON.parse(rawText) as RawGeminiPoJson;
+    const parsedJson = JSON.parse(rawText) as RawGeminiPoJson | null;
+    if (!parsedJson || typeof parsedJson !== "object" || Array.isArray(parsedJson)) {
+      return {
+        ok: false,
+        status: 422,
+        error: "AI OCR returned an unreadable structure. Please enter details manually.",
+      };
+    }
     return normalizeGeminiOcrPayload(parsedJson, model);
   } catch (err) {
     if (err instanceof Error && err.name === "AbortError") {

@@ -47,10 +47,12 @@ export function NewPoClient() {
   const [dragging, setDragging] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [statusMessage, setStatusMessage] = useState("");
+  const [ocrRunning, setOcrRunning] = useState(false);
   const [aiRunning, setAiRunning] = useState(false);
   const [saving, setSaving] = useState(false);
   const [uploadError, setUploadError] = useState("");
   const [saveError, setSaveError] = useState("");
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [parsed, setParsed] = useState<ParseApiResponse | null>(null);
   const [formRevision, setFormRevision] = useState(0);
   const [aiOcrEnabled, setAiOcrEnabled] = useState(false);
@@ -114,38 +116,13 @@ export function NewPoClient() {
           originalFilename: file.name,
         }),
       });
-      let parseData = (await parseRes.json()) as ParseApiResponse & { error?: string };
+      const parseData = (await parseRes.json()) as ParseApiResponse & { error?: string };
       if (!parseRes.ok) {
         setUploadError(parseData.error || "Failed to parse uploaded PDF.");
         return;
       }
 
-      // Tier 2: Private local browser OCR when deterministic text layer is unreadable
-      if (!parseData.readable && !parseData.duplicateFile) {
-        try {
-          const ocrPages = await runBrowserTesseractOcr(file, (msg) =>
-            setStatusMessage(msg)
-          );
-          if (ocrPages.length > 0) {
-            setStatusMessage("Checking local OCR output on server...");
-            const ocrRes = await fetch("/api/pos/parse-ocr-items", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                storagePath: signData.storagePath,
-                originalFilename: file.name,
-                pages: ocrPages,
-              }),
-            });
-            if (ocrRes.ok) {
-              parseData = (await ocrRes.json()) as ParseApiResponse;
-            }
-          }
-        } catch {
-          // Graceful fallback to manual entry if local OCR fails
-        }
-      }
-
+      setSelectedFile(file);
       setParsed(parseData);
       setFormRevision((r) => r + 1);
       setStage("review");
@@ -159,6 +136,7 @@ export function NewPoClient() {
 
   function handleFileSelect(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
+    e.target.value = "";
     if (file) void processFile(file);
   }
 
@@ -168,6 +146,48 @@ export function NewPoClient() {
     if (uploading) return;
     const file = e.dataTransfer.files?.[0];
     if (file) void processFile(file);
+  }
+
+  async function handleRunLocalOcr() {
+    if (!parsed || !selectedFile) return;
+    setOcrRunning(true);
+    setSaveError("");
+    setStatusMessage("Starting local browser OCR...");
+    try {
+      const ocrPages = await runBrowserTesseractOcr(selectedFile, (msg) =>
+        setStatusMessage(msg)
+      );
+      if (ocrPages.length === 0) {
+        setSaveError(
+          "Local OCR found no readable text regions. Try AI OCR (if enabled) or enter fields manually."
+        );
+        return;
+      }
+      setStatusMessage("Validating local OCR extraction...");
+      const ocrRes = await fetch("/api/pos/parse-ocr-items", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          storagePath: parsed.storagePath,
+          originalFilename: parsed.originalFilename,
+          pages: ocrPages,
+        }),
+      });
+      const ocrData = await ocrRes.json();
+      if (!ocrRes.ok) {
+        setSaveError(ocrData.error || "Local OCR parsing failed.");
+        return;
+      }
+      setParsed(ocrData as ParseApiResponse);
+      setFormRevision((r) => r + 1);
+    } catch {
+      setSaveError(
+        "Local browser OCR failed to run (offline/worker error). Try AI OCR or enter details manually."
+      );
+    } finally {
+      setOcrRunning(false);
+      setStatusMessage("");
+    }
   }
 
   async function handleRetryWithAi() {
@@ -199,9 +219,11 @@ export function NewPoClient() {
 
   function resetToUpload() {
     setStage("upload");
+    setSelectedFile(null);
     setParsed(null);
     setSaveError("");
     setUploadError("");
+    setStatusMessage("");
   }
 
   async function saveDraft(payload: {
@@ -231,6 +253,9 @@ export function NewPoClient() {
         return null;
       }
       return data.id as string;
+    } catch {
+      setSaveError("Network or server error while saving Purchase Order.");
+      return null;
     } finally {
       setSaving(false);
     }
@@ -265,12 +290,18 @@ export function NewPoClient() {
       const subRes = await fetch(`/api/pos/${id}/submit`, { method: "POST" });
       const subData = await subRes.json();
       if (!subRes.ok) {
-        setSaveError(subData.error || "Saved as Draft, but submit failed.");
-        router.push(`/pos/${id}`);
+        const msg = subData.error || "Saved as Draft, but submit failed.";
+        router.push(`/pos/${id}?submitError=${encodeURIComponent(msg)}`);
         return;
       }
       router.push(`/pos/${id}`);
       router.refresh();
+    } catch {
+      router.push(
+        `/pos/${id}?submitError=${encodeURIComponent(
+          "Saved as Draft, but a network error occurred while submitting."
+        )}`
+      );
     } finally {
       setSaving(false);
     }
@@ -331,7 +362,11 @@ export function NewPoClient() {
               e.preventDefault();
               setDragging(true);
             }}
-            onDragLeave={() => setDragging(false)}
+            onDragLeave={(e) => {
+              if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+                setDragging(false);
+              }
+            }}
             onDrop={handleDrop}
             className={`mx-auto max-w-3xl rounded-xl border-2 border-dashed p-10 text-center shadow-sm transition ${
               dragging
@@ -350,7 +385,7 @@ export function NewPoClient() {
               Drag &amp; drop a Purchase Order PDF here, or choose a file (max 5 MB)
             </h2>
             <p className="mt-1 text-xs text-slate-500">
-              Digital PDFs extract instantly. Scans run local browser OCR with side-by-side preview.
+              Digital PDFs extract instantly. Scans default safely to manual entry with optional browser OCR or AI fallback.
             </p>
 
             {statusMessage && (
@@ -393,10 +428,26 @@ export function NewPoClient() {
               <div className="flex flex-wrap items-center gap-3">
                 {parsed.extractionMethod !== "text_layer" &&
                   !parsed.duplicateFile &&
+                  selectedFile && (
+                    <button
+                      type="button"
+                      disabled={ocrRunning || aiRunning || saving}
+                      onClick={handleRunLocalOcr}
+                      title="Runs Tesseract OCR locally in your browser (no external upload)"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-100 disabled:opacity-50"
+                    >
+                      {ocrRunning && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                      {ocrRunning
+                        ? statusMessage || "Running Local OCR..."
+                        : "Run Local OCR (In-browser)"}
+                    </button>
+                  )}
+                {parsed.extractionMethod !== "text_layer" &&
+                  !parsed.duplicateFile &&
                   aiOcrEnabled && (
                     <button
                       type="button"
-                      disabled={aiRunning || saving}
+                      disabled={ocrRunning || aiRunning || saving}
                       onClick={handleRetryWithAi}
                       title="Sends this PDF to Google Gemini API for structured OCR extraction"
                       className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-300 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-800 hover:bg-indigo-100 disabled:opacity-50"
@@ -408,6 +459,13 @@ export function NewPoClient() {
                       )}
                       {aiRunning ? "Running AI OCR..." : "Retry with AI OCR (Gemini)"}
                     </button>
+                  )}
+                {parsed.extractionMethod !== "text_layer" &&
+                  !parsed.duplicateFile &&
+                  !aiOcrEnabled && (
+                    <span className="text-[11px] text-slate-500">
+                      AI OCR disabled by admin
+                    </span>
                   )}
                 <button
                   type="button"
@@ -434,7 +492,7 @@ export function NewPoClient() {
                   }
                   unreadableNotice={ocrBanner}
                   submitLabel="Save as Draft"
-                  busy={saving || aiRunning}
+                  busy={saving || aiRunning || ocrRunning}
                   serverError={saveError}
                   onDiscardUpload={resetToUpload}
                   onSaveDraft={handleSaveDraftOnly}

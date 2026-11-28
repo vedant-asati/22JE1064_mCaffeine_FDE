@@ -72,7 +72,7 @@ export function PoEditorForm({
   onSaveAndSubmit,
 }: PoEditorFormProps) {
   const [poNumber, setPoNumber] = useState(initial.poNumber);
-  const [poDate, setPoDate] = useState(initial.poDate);
+  const [poDate, setPoDate] = useState(parsePoDateToIso(initial.poDate) ?? "");
   const [vendorName, setVendorName] = useState(initial.vendorName);
   const [documentTotal, setDocumentTotal] = useState(initial.documentTotal);
   const [lineItems, setLineItems] = useState<EditableLineItem[]>(initial.lineItems);
@@ -239,7 +239,7 @@ export function PoEditorForm({
           </label>
           <input
             type="date"
-            value={parsePoDateToIso(poDate) ?? ""}
+            value={poDate}
             onChange={(e) => setPoDate(e.target.value)}
             className={`mt-1 w-full rounded-lg border px-3 py-2 text-sm focus:outline-none focus:ring-2 ${
               liveChecks.fieldErrors.poDate

@@ -165,4 +165,12 @@ describe("parsePurchaseOrderPdf on grouped synthetic fixtures", () => {
       expect(res.unreadableReason).toMatch(/scanned/i);
     }
   });
+
+  it("handles corrupt %PDF- bytes gracefully without throwing", async () => {
+    const corrupt = new TextEncoder().encode("%PDF-1.4\nnot-valid-objects-at-all");
+    const res = await parsePurchaseOrderPdf(corrupt);
+    expect(res.readable).toBe(false);
+    expect(res.extractionMethod).toBe("manual");
+    expect(res.unreadableReason).toMatch(/corrupt|malformed|manually/i);
+  });
 });

@@ -33,7 +33,11 @@ export default function LoginPage() {
         setError(data.error || "Login failed.");
         return;
       }
-      router.push("/");
+      const params = new URLSearchParams(window.location.search);
+      const next = params.get("next");
+      const safeNext =
+        next && next.startsWith("/") && !next.startsWith("//") ? next : "/";
+      router.push(safeNext);
       router.refresh();
     } catch {
       setError("Network error while signing in.");

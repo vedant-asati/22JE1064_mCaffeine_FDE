@@ -105,6 +105,39 @@ describe("Tier-2 OCR box parser & Tier-3 Gemini normalization", () => {
     expect(res.checks.totalsMatch).toBe(true);
   });
 
+  it("parses split word-level OCR headers ('Unit'+'Price', 'Line'+'Total') and below-row PO Total", () => {
+    const wordBoxPage = [
+      { str: "PO Number:", x: 40, y: 720, width: 65, height: 12 },
+      { str: "PO-2026-088", x: 112, y: 720, width: 70, height: 12 },
+      { str: "Date:", x: 40, y: 700, width: 30, height: 12 },
+      { str: "15-Nov-2026", x: 80, y: 700, width: 65, height: 12 },
+      { str: "Vendor:", x: 40, y: 680, width: 45, height: 12 },
+      { str: "mCaffeine Partner", x: 92, y: 680, width: 100, height: 12 },
+      { str: "SKU", x: 40, y: 630, width: 24, height: 10 },
+      { str: "Description", x: 110, y: 630, width: 60, height: 10 },
+      { str: "Qty", x: 320, y: 630, width: 20, height: 10 },
+      { str: "Unit", x: 380, y: 630, width: 20, height: 10 },
+      { str: "Price", x: 406, y: 630, width: 26, height: 10 },
+      { str: "Line", x: 490, y: 630, width: 20, height: 10 },
+      { str: "Total", x: 516, y: 630, width: 26, height: 10 },
+      { str: "MC-55", x: 40, y: 600, width: 35, height: 10 },
+      { str: "Caffeine Scrub", x: 110, y: 600, width: 85, height: 10 },
+      { str: "10", x: 322, y: 600, width: 14, height: 10 },
+      { str: "100.00", x: 386, y: 600, width: 36, height: 10 },
+      { str: "1,000.00", x: 492, y: 600, width: 45, height: 10 },
+      { str: "PO Total", x: 380, y: 560, width: 45, height: 12 },
+      { str: "₹1,000.00", x: 382, y: 542, width: 55, height: 12 },
+    ];
+
+    const res = parsePositionedTextItems([wordBoxPage], "ocr_tesseract");
+    expect(res.readable).toBe(true);
+    expect(res.poDateIso).toBe("2026-11-15");
+    expect(res.lineItems).toHaveLength(1);
+    expect(res.documentTotalPaise).toBe(100000);
+    expect(res.checks.totalsMatch).toBe(true);
+    expect(res.checks.validForSubmit).toBe(true);
+  });
+
   it("normalizes Gemini JSON output and preserves mismatched printed totals", () => {
     const res = normalizeGeminiOcrPayload({
       po_number: "PO-2026-005",

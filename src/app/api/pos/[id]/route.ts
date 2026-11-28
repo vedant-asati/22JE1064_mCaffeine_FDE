@@ -12,13 +12,7 @@ import {
   getPurchaseOrderDetailForUser,
   updatePurchaseOrderForUser,
 } from "@/lib/po-service";
-import {
-  computeSha256Hex,
-  downloadPdfBytes,
-  isOwnedStoragePath,
-  isValidPdfMagicHeader,
-  MAX_PDF_BYTES,
-} from "@/lib/storage";
+import { fetchValidatedCreatorPdf } from "@/lib/storage";
 
 const lineItemSchema = z.object({
   sku: z.string(),
@@ -83,17 +77,11 @@ export async function PATCH(
 
     let pdfSha256: string | undefined;
     if (parsed.data.pdfStoragePath) {
-      if (!isOwnedStoragePath(parsed.data.pdfStoragePath, user.id)) {
-        return apiError(403, "Unauthorized storage object path.");
+      const pdfRes = await fetchValidatedCreatorPdf(parsed.data.pdfStoragePath, user.id);
+      if (!pdfRes.ok) {
+        return apiError(pdfRes.status, pdfRes.error);
       }
-      const bytes = await downloadPdfBytes(parsed.data.pdfStoragePath);
-      if (bytes.byteLength === 0 || bytes.byteLength > MAX_PDF_BYTES) {
-        return apiError(400, "Uploaded PDF is empty or exceeds the 5 MB limit.");
-      }
-      if (!isValidPdfMagicHeader(bytes)) {
-        return apiError(400, "Uploaded file is not a valid PDF document.");
-      }
-      pdfSha256 = computeSha256Hex(bytes);
+      pdfSha256 = pdfRes.sha256;
     }
 
     const { id } = await context.params;

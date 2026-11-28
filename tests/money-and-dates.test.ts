@@ -4,6 +4,7 @@ import {
   formatPaiseToInr,
   parseCurrencyToPaise,
   parsePoDateToIso,
+  parseQuantityMilli,
   validatePoChecks,
 } from "@/lib/money-and-dates";
 
@@ -11,7 +12,10 @@ describe("parseCurrencyToPaise", () => {
   it("parses Indian and standard formats identically", () => {
     expect(parseCurrencyToPaise("₹1,24,500.00")).toBe(12450000);
     expect(parseCurrencyToPaise("Rs. 124500")).toBe(12450000);
+    expect(parseCurrencyToPaise("Rs. 1,24,500/-")).toBe(12450000);
     expect(parseCurrencyToPaise("INR 1,24,500")).toBe(12450000);
+    expect(parseCurrencyToPaise("-₹1,200.50")).toBe(-120050);
+    expect(parseCurrencyToPaise(".50")).toBe(50);
     expect(parseCurrencyToPaise("124,500")).toBe(12450000);
     expect(parseCurrencyToPaise(124500)).toBe(12450000);
     expect(parseCurrencyToPaise("₹245.50")).toBe(24550);
@@ -21,9 +25,13 @@ describe("parseCurrencyToPaise", () => {
     expect(formatPaiseToInr(12450000)).toBe("₹1,24,500.00");
   });
 
-  it("rejects invalid currency strings", () => {
+  it("rejects invalid or overflowing currency/quantity values", () => {
     expect(parseCurrencyToPaise("")).toBeNull();
     expect(parseCurrencyToPaise("abc")).toBeNull();
+    expect(parseCurrencyToPaise(1e18)).toBeNull();
+    expect(parseCurrencyToPaise("99999999999999")).toBeNull();
+    expect(parseQuantityMilli(1e15)).toBeNull();
+    expect(parseQuantityMilli("1000000000")).toBeNull();
   });
 });
 
@@ -33,6 +41,7 @@ describe("parsePoDateToIso", () => {
     expect(parsePoDateToIso("15/11/2026")).toBe("2026-11-15");
     expect(parsePoDateToIso("15.11.2026")).toBe("2026-11-15");
     expect(parsePoDateToIso("15 Nov 2026")).toBe("2026-11-15");
+    expect(parsePoDateToIso("15-Nov-2026")).toBe("2026-11-15");
     expect(parsePoDateToIso("2026-11-15")).toBe("2026-11-15");
   });
 
@@ -145,5 +154,23 @@ describe("validatePoChecks", () => {
     });
     expect(badLine.lineErrors).toHaveLength(1);
     expect(badLine.validForSubmit).toBe(false);
+
+    const zeroLineTotal = validatePoChecks({
+      poNumber: "PO-2026-011",
+      poDateIso: "2026-11-15",
+      vendorName: "ABC",
+      documentTotalPaise: 100,
+      lineItems: [
+        {
+          sku: "MC-001",
+          description: "Sample Pack",
+          quantity: 1,
+          unitPricePaise: 100,
+          lineTotalPaise: 0,
+        },
+      ],
+    });
+    expect(zeroLineTotal.lineErrors).toHaveLength(1);
+    expect(zeroLineTotal.validForSubmit).toBe(false);
   });
 });
