@@ -54,8 +54,12 @@ async function api(
   return { status: res.status, json };
 }
 
-async function uploadAndParseSample(token: string, filename: string) {
-  const filePath = path.resolve(process.cwd(), "tmp/FDE_Assignment", filename);
+async function uploadAndParseSample(
+  token: string,
+  filename: string,
+  dir = "tmp/FDE_Assignment"
+) {
+  const filePath = path.resolve(process.cwd(), dir, filename);
   const bytes = fs.readFileSync(filePath);
 
   const sign = await api("POST", "/api/uploads/sign", token, {
@@ -263,20 +267,24 @@ async function main() {
   assert.deepEqual(statuses, [200, 409], `Expected [200, 409], got ${statuses}`);
   console.log("✓ Concurrent double-approve race -> strictly [200, 409]");
 
-  // 17. Lead1 creates & submits a PO, then tries to approve own PO -> 403
+  // 17. Lead1 creates & submits a PO (using distinct sample_6), then tries to approve own PO -> 403
   const leadPoNum = `PO-LEAD-${uniqueSuffix}`;
-  const sLead = await uploadAndParseSample(l1, "sample_1_digital.pdf");
+  const sLead = await uploadAndParseSample(l1, "sample_6_messy_formats.pdf", "samples");
   const createLead = await api("POST", "/api/pos", l1, {
     poNumber: leadPoNum,
-    poDate: "2026-11-16",
-    vendorName: "Lead Vendor",
-    documentTotal: 1000,
-    extractionMethod: "manual",
+    poDate: sLead.poDateIso,
+    vendorName: sLead.vendorName,
+    documentTotal: Number(sLead.documentTotalPaise) / 100,
+    extractionMethod: sLead.extractionMethod,
     pdfStoragePath: sLead.storagePath,
-    pdfOriginalName: "sample_1_digital.pdf",
-    lineItems: [
-      { sku: "TEST-1", description: "Item", quantity: 10, unitPrice: 100, lineTotal: 1000 },
-    ],
+    pdfOriginalName: sLead.originalFilename,
+    lineItems: (sLead.lineItems as Array<Record<string, unknown>>).map((l) => ({
+      sku: l.sku,
+      description: l.description,
+      quantity: l.quantity,
+      unitPrice: Number(l.unitPricePaise) / 100,
+      lineTotal: Number(l.lineTotalPaise) / 100,
+    })),
   });
   assert.equal(createLead.status, 201);
   const leadPoId = createLead.json.id as string;
