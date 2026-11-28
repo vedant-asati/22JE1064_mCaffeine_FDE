@@ -10,9 +10,7 @@
 
 ## Test Logins
 
-All four test accounts are seeded in PostgreSQL with `bcryptjs` password hashes. Use the shared demo password below for all four accounts:
-
-- **Password:** `5db32a7455c53ee97946bcf7b938e0722d09aa092ca913bfa1026944e4335dd9!`
+All four test accounts are seeded in PostgreSQL with `bcryptjs` password hashes. On the `/login` page, clicking any of the four quick-fill cards auto-fills **both the username and password** (loaded from `SEED_USER_PASSWORD` at runtime) for fast evaluation:
 
 | Username | Email | Role(s) | Purpose |
 |---|---|---|---|

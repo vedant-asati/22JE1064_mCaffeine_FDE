@@ -3,7 +3,7 @@
 - **Student:** Vedant Asati (`22JE1064`)
 - **AI Tool:** Google Antigravity (Agentic Coding Workspace)
 - **Inline Autocomplete (Copilot / Tab-complete):** None used
-- **Note:** Exported directly from the session event log (`USER_INPUT` and `PLANNER_RESPONSE` turns, unedited conversation prose; `.env` infrastructure credentials redacted if referenced).
+- **Note:** Exported directly from the session event log (`USER_INPUT` and `PLANNER_RESPONSE` turns, unedited conversation prose; `.env` secret values redacted).
 
 ---
 
@@ -4540,6 +4540,73 @@ You can embed this image in an artifact if you need the USER to review it.
 ---
 
 ## [311] Assistant (2026-11-28T15:40:28Z · `gemini-4-hydrogen-high`)
+
+<details>
+<summary>Tool calls (1)</summary>
+
+- `run_command`
+
+</details>
+
+---
+
+## [312] Assistant (2026-11-28T15:41:04Z · `gemini-4-hydrogen-high`)
+
+Updated `PoEditorForm.tsx`, `NewPoClient.tsx`, and `PoDetailClient.tsx` so the amber scan callout clearly explains the Local OCR / Gemini AI / manual options and embeds the action buttons directly inside the highlighted notice (`31/31` Vitest tests passed). Waiting a moment for `next build` and `git push` (`task-984`) to complete.
+
+---
+
+## [313] Assistant (2026-11-28T15:41:19Z · `gemini-4-hydrogen-high`)
+
+Build, tests, and push (`739aa2e` on `main`) are complete:
+
+- **Clearer Scan Callout UX ([PoEditorForm.tsx](file:///home/intruder-jsr/exps/mcaffeine-assignment/src/components/PoEditorForm.tsx#L171-L189), [NewPoClient.tsx](file:///home/intruder-jsr/exps/mcaffeine-assignment/src/components/NewPoClient.tsx#L330-L387)):**
+  - Replaced the static `"Automatic PDF reading unavailable"` header with dynamic state titles (`"Text layer unavailable — fill manually or run OCR / Gemini AI"`, `"Extracted via Local Browser OCR — Verify Before Submitting"`, `"Extracted via Gemini AI OCR — Verify Before Submitting"`).
+  - Placed **Run Local OCR (In-browser)** and **Retry with AI OCR (Gemini)** buttons (plus explicit status text if AI OCR is disabled by admin) directly inside the prominent amber callout box so operators don't miss them.
+  - Updated the PDF replacement notice in [PoDetailClient.tsx](file:///home/intruder-jsr/exps/mcaffeine-assignment/src/components/PoDetailClient.tsx#L605-L614) to use `"Local OCR"` / `"Gemini AI OCR"` labels and clearly explain OCR/AI fallback choices.
+- **Verification & Transcript (`task-984`):**
+  - `npx tsc --noEmit`, **`31/31` Vitest unit tests**, and `npm run build` exited `0`.
+  - Refreshed [ai-session/session_transcript.md](file:///home/intruder-jsr/exps/mcaffeine-assignment/ai-session/session_transcript.md) (`311` entries, `0` secret leaks) and pushed `739aa2e` to `main`.
+
+Give Vercel ~30–40 seconds to finish deploying `739aa2e`, then hard-refresh https://mcaffeine-assignment.vercel.app/pos/new and test `sample_13_tilted_faint_scan.pdf` again!
+
+---
+
+## [314] User (2026-11-28T15:36:29Z)
+
+<USER_REQUEST>
+quick fill can fill username as well as pwd for the 4 accounts, we may remove pwd from readme. it will be easier for the ai/human evaluator.
+</USER_REQUEST>
+<ADDITIONAL_METADATA>
+The current local time is: 2026-11-28T21:06:29+05:30.
+
+The user's current state is as follows:
+Active Document: /home/intruder-jsr/exps/mcaffeine-assignment/tmp/basic_working_guide.txt (LANGUAGE_UNSPECIFIED)
+Cursor is on line: 5
+Other open documents:
+- /home/intruder-jsr/exps/mcaffeine-assignment/ai-session/session_transcript.md (LANGUAGE_UNSPECIFIED)
+- /home/intruder-jsr/exps/mcaffeine-assignment/.env (LANGUAGE_UNSPECIFIED)
+- /home/intruder-jsr/exps/mcaffeine-assignment/src/components/PoDetailClient.tsx (LANGUAGE_UNSPECIFIED)
+- /home/intruder-jsr/exps/mcaffeine-assignment/src/components/PoEditorForm.tsx (LANGUAGE_UNSPECIFIED)
+- /home/intruder-jsr/exps/mcaffeine-assignment/README.md (LANGUAGE_UNSPECIFIED)
+</ADDITIONAL_METADATA>
+
+---
+
+## [315] Assistant (2026-11-28T15:41:27Z · `gemini-4-hydrogen-high`)
+
+<details>
+<summary>Tool calls (3)</summary>
+
+- `write_file`
+- `write_file`
+- `edit_file`
+
+</details>
+
+---
+
+## [316] Assistant (2026-11-28T15:41:54Z · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
