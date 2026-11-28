@@ -4,6 +4,7 @@
 - **Admission Number:** `22JE1064`
 - **Live URL:** https://mcaffeine-assignment.vercel.app
 - **Repository:** https://github.com/vedant-asati/22JE1064_mCaffeine_FDE
+- **AI Session Transcript:** [`ai-session/session_transcript.md`](./ai-session/session_transcript.md) *(built with Google Antigravity agentic coding; no inline Copilot autocomplete used)*
 
 ---
 

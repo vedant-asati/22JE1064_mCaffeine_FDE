@@ -57,7 +57,11 @@ export async function runBrowserTesseractOcr(
 
   try {
     for (let pageNum = 1; pageNum <= pageCount; pageNum++) {
-      onProgress?.(`Running private local OCR (page ${pageNum}/${pageCount})...`);
+      onProgress?.(
+        pdfDoc.numPages > MAX_OCR_PAGES
+          ? `Running private local OCR (page ${pageNum}/${pageCount} — capped at ${MAX_OCR_PAGES} pages)...`
+          : `Running private local OCR (page ${pageNum}/${pageCount})...`
+      );
       const page = await pdfDoc.getPage(pageNum);
       const viewport = page.getViewport({ scale: RENDER_SCALE });
 

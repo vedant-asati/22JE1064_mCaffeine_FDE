@@ -12,7 +12,11 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import type { AuthUser } from "@/lib/auth";
-import { formatIsoToDisplayDate, formatPaiseToInr } from "@/lib/money-and-dates";
+import {
+  formatExtractionMethod,
+  formatIsoToDisplayDate,
+  formatPaiseToInr,
+} from "@/lib/money-and-dates";
 import { StatusBadge } from "./StatusBadge";
 
 export interface PoListItem {
@@ -51,6 +55,10 @@ export function DashboardClient({
   const pendingApprovalCount = initialOrders.filter(
     (p) => p.status === "SUBMITTED" && p.creatorId !== user.id
   ).length;
+  const draftCount = initialOrders.filter((p) => p.status === "DRAFT").length;
+  const submittedCount = initialOrders.filter((p) => p.status === "SUBMITTED").length;
+  const approvedCount = initialOrders.filter((p) => p.status === "APPROVED").length;
+  const rejectedCount = initialOrders.filter((p) => p.status === "REJECTED").length;
 
   const q = query.trim().toLowerCase();
   const filtered = initialOrders.filter((po) => {
@@ -67,7 +75,9 @@ export function DashboardClient({
     return (
       po.poNumber.toLowerCase().includes(q) ||
       po.vendorName.toLowerCase().includes(q) ||
-      po.creatorUsername.toLowerCase().includes(q)
+      po.creatorUsername.toLowerCase().includes(q) ||
+      po.creatorDisplayName.toLowerCase().includes(q) ||
+      po.pdfOriginalName.toLowerCase().includes(q)
     );
   });
 
@@ -132,10 +142,10 @@ export function DashboardClient({
                     },
                   ]
                 : []),
-              ...(isCreator ? [{ id: "DRAFT", label: "Drafts" }] : []),
-              { id: "SUBMITTED", label: "Submitted" },
-              { id: "APPROVED", label: "Approved" },
-              { id: "REJECTED", label: "Rejected" },
+              ...(isCreator ? [{ id: "DRAFT", label: `Drafts (${draftCount})` }] : []),
+              { id: "SUBMITTED", label: `Submitted (${submittedCount})` },
+              { id: "APPROVED", label: `Approved (${approvedCount})` },
+              { id: "REJECTED", label: `Rejected (${rejectedCount})` },
             ].map((tab) => (
               <button
                 key={tab.id}
@@ -209,7 +219,10 @@ export function DashboardClient({
                       <td className="px-4 py-3 text-slate-800">
                         <div>{po.vendorName}</div>
                         {po.status === "REJECTED" && po.rejectionReason && (
-                          <div className="mt-0.5 max-w-xs truncate text-[11px] font-medium text-rose-700">
+                          <div
+                            title={po.rejectionReason}
+                            className="mt-0.5 max-w-xs truncate text-[11px] font-medium text-rose-700"
+                          >
                             Reason: {po.rejectionReason}
                           </div>
                         )}
@@ -234,8 +247,8 @@ export function DashboardClient({
                           </span>
                         )}
                       </td>
-                      <td className="px-4 py-3 font-mono text-xs text-slate-600">
-                        {po.extractionMethod}
+                      <td className="px-4 py-3 text-xs font-medium text-slate-600">
+                        {formatExtractionMethod(po.extractionMethod)}
                       </td>
                       <td className="px-4 py-3 text-xs text-slate-700">
                         @{po.creatorUsername}

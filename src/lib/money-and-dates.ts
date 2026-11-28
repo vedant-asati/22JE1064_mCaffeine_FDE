@@ -203,6 +203,18 @@ export function formatIsoToDisplayDate(iso: string | null | undefined): string {
   return `${m[3]}-${m[2]}-${m[1]}`;
 }
 
+const EXTRACTION_LABELS: Record<string, string> = {
+  text_layer: "Digital PDF",
+  ocr_tesseract: "Local OCR",
+  ocr_gemini: "Gemini AI OCR",
+  manual: "Manual Entry",
+};
+
+export function formatExtractionMethod(method: string | null | undefined): string {
+  if (!method) return "Unknown";
+  return EXTRACTION_LABELS[method] ?? method;
+}
+
 export interface LineItemCheckInput {
   sku: string;
   description: string;

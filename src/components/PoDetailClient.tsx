@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, type ChangeEvent } from "react";
+import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import {
   AlertTriangle,
   ArrowLeft,
@@ -18,6 +18,7 @@ import {
 import type { AuthUser } from "@/lib/auth";
 import { runBrowserTesseractOcr } from "@/lib/browser-ocr";
 import {
+  formatExtractionMethod,
   formatIsoToDisplayDate,
   formatPaiseToInr,
   paiseToDecimalString,
@@ -121,8 +122,11 @@ export function PoDetailClient({ user, detail, initialError }: PoDetailProps) {
     })),
   }));
   const [formRevision, setFormRevision] = useState(0);
+  const lastUpdatedAtRef = useRef(po.updatedAt);
 
   useEffect(() => {
+    if (lastUpdatedAtRef.current === po.updatedAt) return;
+    lastUpdatedAtRef.current = po.updatedAt;
     setEditorInitial({
       poNumber: po.poNumber,
       poDate: po.poDate,
@@ -500,8 +504,8 @@ export function PoDetailClient({ user, detail, initialError }: PoDetailProps) {
                   {po.poNumber}
                 </h1>
                 <StatusBadge status={po.status} />
-                <span className="rounded bg-slate-200 px-2 py-0.5 font-mono text-xs text-slate-700">
-                  {po.extractionMethod}
+                <span className="rounded bg-slate-200 px-2 py-0.5 text-xs font-medium text-slate-700">
+                  {formatExtractionMethod(po.extractionMethod)}
                 </span>
               </div>
               <p className="text-xs text-slate-500">

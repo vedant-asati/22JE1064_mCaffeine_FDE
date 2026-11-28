@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { AlertTriangle, CheckCircle2, Plus, Trash2 } from "lucide-react";
 import {
   computeExpectedLineTotalPaise,
+  formatExtractionMethod,
   formatIsoToDisplayDate,
   formatPaiseToInr,
   paiseToDecimalString,
@@ -139,13 +140,11 @@ export function PoEditorForm({
 
   function recalcLineTotal(index: number) {
     const item = lineItems[index];
-    const qtyMilli = parseQuantityMilli(item.quantity);
     const pricePaise = parseCurrencyToPaise(item.unitPrice);
-    if (qtyMilli !== null && qtyMilli > 0 && pricePaise !== null && pricePaise > 0) {
-      const total = Number(
-        (BigInt(qtyMilli) * BigInt(pricePaise) + BigInt(500)) / BigInt(1000)
-      );
-      updateLine(index, { lineTotal: paiseToDecimalString(total) });
+    if (pricePaise === null || pricePaise <= 0) return;
+    const expected = computeExpectedLineTotalPaise(item.quantity, pricePaise);
+    if (expected !== null) {
+      updateLine(index, { lineTotal: paiseToDecimalString(expected) });
     }
   }
 
@@ -297,8 +296,8 @@ export function PoEditorForm({
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 text-xs text-slate-600 sm:col-span-2">
           <div>
             Extraction method:{" "}
-            <span className="rounded bg-slate-100 px-2 py-0.5 font-mono font-semibold text-slate-800">
-              {initial.extractionMethod}
+            <span className="rounded bg-slate-100 px-2 py-0.5 font-semibold text-slate-800">
+              {formatExtractionMethod(initial.extractionMethod)}
             </span>
           </div>
           <div className="flex flex-wrap items-center gap-3">
