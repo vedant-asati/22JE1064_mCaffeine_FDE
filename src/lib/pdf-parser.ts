@@ -1,0 +1,465 @@
+import { extractTextItems, type StructuredTextItem } from "unpdf";
+import {
+  parseCurrencyToPaise,
+  parsePoDateToIso,
+  parseQuantityMilli,
+  validatePoChecks,
+  type PoCheckResult,
+} from "@/lib/money-and-dates";
+
+export interface ParsedLineItem {
+  sku: string;
+  description: string;
+  quantity: number;
+  unitPricePaise: number;
+  lineTotalPaise: number;
+}
+
+export interface ParsedPoResult {
+  readable: boolean;
+  extractionMethod: "text_layer" | "manual";
+  unreadableReason?: string;
+  poNumber: string;
+  poDateIso: string;
+  vendorName: string;
+  documentTotalPaise: number | null;
+  lineItems: ParsedLineItem[];
+  checks: PoCheckResult;
+  rawPreview?: string;
+}
+
+interface Segment {
+  x: number;
+  rightX: number;
+  y: number;
+  text: string;
+}
+
+interface TextRow {
+  y: number;
+  items: StructuredTextItem[];
+  segments: Segment[];
+}
+
+const PO_VOCAB = [
+  "po",
+  "p.o",
+  "purchase",
+  "order",
+  "date",
+  "vendor",
+  "supplier",
+  "sku",
+  "description",
+  "qty",
+  "quantity",
+  "price",
+  "rate",
+  "amount",
+  "total",
+];
+
+/**
+ * Group PDF text items into visual rows by Y coordinate (top-to-bottom),
+ * and split horizontally distant items on the same row into distinct segments.
+ */
+function groupItemsIntoRows(pages: StructuredTextItem[][]): TextRow[] {
+  const allRows: TextRow[] = [];
+
+  for (const pageItems of pages) {
+    const nonEmpty = pageItems
+      .filter((it) => it.str && it.str.trim().length > 0)
+      .sort((a, b) => {
+        if (Math.abs(b.y - a.y) > 4) return b.y - a.y;
+        return a.x - b.x;
+      });
+
+    const rows: TextRow[] = [];
+    for (const item of nonEmpty) {
+      const existing = rows.find((r) => Math.abs(r.y - item.y) <= 4);
+      if (existing) {
+        existing.items.push(item);
+      } else {
+        rows.push({ y: item.y, items: [item], segments: [] });
+      }
+    }
+
+    for (const row of rows) {
+      row.items.sort((a, b) => a.x - b.x);
+      const segments: Segment[] = [];
+      for (const item of row.items) {
+        const text = item.str.trim();
+        const itemRight = item.x + Math.max(item.width, text.length * 4);
+        const last = segments[segments.length - 1];
+        if (last && item.x - last.rightX <= 22) {
+          last.text = `${last.text} ${text}`.replace(/\s+/g, " ").trim();
+          last.rightX = Math.max(last.rightX, itemRight);
+        } else {
+          segments.push({
+            x: item.x,
+            rightX: itemRight,
+            y: row.y,
+            text,
+          });
+        }
+      }
+      row.segments = segments;
+      allRows.push(row);
+    }
+  }
+
+  return allRows;
+}
+
+/**
+ * Assess whether extracted PDF text is readable English/PO text vs garbled mojibake or empty scan.
+ */
+export function assessTextReadability(rawText: string): {
+  readable: boolean;
+  reason?: string;
+} {
+  const nonWs = rawText.replace(/\s+/g, "");
+  if (nonWs.length < 40) {
+    return {
+      readable: false,
+      reason:
+        "This PDF has no usable text layer (it appears to be a scanned image). Please enter the PO details manually.",
+    };
+  }
+
+  let cleanChars = 0;
+  let alphaNumChars = 0;
+  for (const ch of nonWs) {
+    const code = ch.charCodeAt(0);
+    const isAsciiPrintable = code >= 0x20 && code <= 0x7e;
+    const isAllowedSymbol =
+      ch === "₹" ||
+      ch === "–" ||
+      ch === "—" ||
+      ch === "‘" ||
+      ch === "’" ||
+      ch === "“" ||
+      ch === "”" ||
+      ch === "•";
+    if (isAsciiPrintable || isAllowedSymbol) {
+      cleanChars += 1;
+    }
+    if (/[A-Za-z0-9]/.test(ch)) {
+      alphaNumChars += 1;
+    }
+  }
+
+  const cleanRatio = cleanChars / nonWs.length;
+  const alphaRatio = alphaNumChars / nonWs.length;
+
+  if (cleanRatio < 0.85 || alphaRatio < 0.45) {
+    return {
+      readable: false,
+      reason:
+        "This PDF's text layer is garbled and cannot be read reliably. Please enter the PO details manually.",
+    };
+  }
+
+  const lower = rawText.toLowerCase();
+  const matchedKeywords = PO_VOCAB.filter((kw) => lower.includes(kw));
+  if (matchedKeywords.length < 2) {
+    return {
+      readable: false,
+      reason:
+        "Could not detect recognizable Purchase Order text in this PDF. Please enter the PO details manually.",
+    };
+  }
+
+  return { readable: true };
+}
+
+function extractHeaderValue(
+  rows: TextRow[],
+  labelRegex: RegExp,
+  options?: { maxX?: number }
+): string {
+  for (let rIdx = 0; rIdx < rows.length; rIdx++) {
+    const row = rows[rIdx];
+    for (let sIdx = 0; sIdx < row.segments.length; sIdx++) {
+      const seg = row.segments[sIdx];
+      if (options?.maxX !== undefined && seg.x > options.maxX) continue;
+
+      const match = seg.text.match(labelRegex);
+      if (match) {
+        const inlineValue = (match[1] ?? "").replace(/^[:#\-\s]+/, "").trim();
+        if (inlineValue) return inlineValue;
+
+        // Check next segment on the same row within left/header half
+        const nextSeg = row.segments[sIdx + 1];
+        if (
+          nextSeg &&
+          (options?.maxX === undefined || nextSeg.x <= options.maxX) &&
+          nextSeg.x - seg.rightX < 140
+        ) {
+          return nextSeg.text.replace(/^[:\-\s]+/, "").trim();
+        }
+
+        // Check row immediately below at roughly same X (boxed header layout)
+        const nextRow = rows[rIdx + 1];
+        if (nextRow) {
+          const belowSeg = nextRow.segments.find(
+            (ns) => Math.abs(ns.x - seg.x) < 60
+          );
+          if (belowSeg) return belowSeg.text.trim();
+        }
+      }
+    }
+  }
+  return "";
+}
+
+interface TableColumnBounds {
+  srCenter?: number;
+  skuLeft: number;
+  descLeft: number;
+  qtyLeft: number;
+  qtyCenter: number;
+  priceCenter: number;
+  amountCenter: number;
+}
+
+function detectTableColumns(row: TextRow): TableColumnBounds | null {
+  let skuItem: StructuredTextItem | undefined;
+  let descItem: StructuredTextItem | undefined;
+  let qtyItem: StructuredTextItem | undefined;
+  let priceItem: StructuredTextItem | undefined;
+  let amountItem: StructuredTextItem | undefined;
+  let srItem: StructuredTextItem | undefined;
+
+  for (const item of row.items) {
+    const t = item.str.trim().toLowerCase();
+    if (!t) continue;
+    if (t === "sr." || t === "sr" || t === "s.no." || t === "s.no") {
+      srItem = item;
+    } else if (t === "sku" || t === "item code" || t === "code") {
+      skuItem = item;
+    } else if (t.includes("description")) {
+      descItem = item;
+    } else if (t === "qty" || t === "quantity") {
+      qtyItem = item;
+    } else if (t.includes("unit price") || t.includes("rate") || t === "price") {
+      priceItem = item;
+    } else if (t.includes("amount") || t.includes("line total")) {
+      amountItem = item;
+    }
+  }
+
+  if (!skuItem || !descItem || !qtyItem || !priceItem || !amountItem) {
+    return null;
+  }
+
+  const centerOf = (it: StructuredTextItem) =>
+    it.x + Math.max(it.width, it.str.trim().length * 5) / 2;
+
+  return {
+    srCenter: srItem ? centerOf(srItem) : undefined,
+    skuLeft: skuItem.x,
+    descLeft: descItem.x,
+    qtyLeft: qtyItem.x,
+    qtyCenter: centerOf(qtyItem),
+    priceCenter: centerOf(priceItem),
+    amountCenter: centerOf(amountItem),
+  };
+}
+
+function isFooterOrStopRow(rowTextLower: string): boolean {
+  return (
+    /\bpo\s*total\b/.test(rowTextLower) ||
+    /\bgrand\s*total\b/.test(rowTextLower) ||
+    /\btotal\s*amount\b/.test(rowTextLower) ||
+    /\bsub\s*total\b/.test(rowTextLower) ||
+    rowTextLower.startsWith("terms:") ||
+    rowTextLower.startsWith("notes:") ||
+    rowTextLower.includes("authorised signatory") ||
+    rowTextLower.includes("authorized signatory")
+  );
+}
+
+function extractLineItems(rows: TextRow[]): ParsedLineItem[] {
+  const items: ParsedLineItem[] = [];
+  let cols: TableColumnBounds | null = null;
+
+  for (const row of rows) {
+    const detected = detectTableColumns(row);
+    if (detected) {
+      cols = detected;
+      continue;
+    }
+    if (!cols) continue;
+
+    const rowText = row.items.map((i) => i.str.trim()).join(" ").trim();
+    if (!rowText) continue;
+
+    if (isFooterOrStopRow(rowText.toLowerCase())) {
+      cols = null;
+      continue;
+    }
+
+    let skuParts: string[] = [];
+    let descParts: string[] = [];
+    let qtyParts: string[] = [];
+    let priceParts: string[] = [];
+    let amountParts: string[] = [];
+
+    const skuDescBoundary = (cols.skuLeft + cols.descLeft) / 2;
+    const numericZoneStart = cols.qtyLeft - 38;
+
+    for (const item of row.items) {
+      const txt = item.str.trim();
+      if (!txt) continue;
+      const itemCenter = item.x + Math.max(item.width, txt.length * 4) / 2;
+
+      if (cols.srCenter !== undefined && item.x < (cols.srCenter + cols.skuLeft) / 2) {
+        // Ignore serial number column
+        continue;
+      }
+
+      if (item.x < numericZoneStart) {
+        if (item.x < skuDescBoundary) {
+          skuParts.push(txt);
+        } else {
+          descParts.push(txt);
+        }
+      } else {
+        const distQty = Math.abs(itemCenter - cols.qtyCenter);
+        const distPrice = Math.abs(itemCenter - cols.priceCenter);
+        const distAmount = Math.abs(itemCenter - cols.amountCenter);
+        const minDist = Math.min(distQty, distPrice, distAmount);
+        if (minDist === distQty) {
+          qtyParts.push(txt);
+        } else if (minDist === distPrice) {
+          priceParts.push(txt);
+        } else {
+          amountParts.push(txt);
+        }
+      }
+    }
+
+    const sku = skuParts.join(" ").trim();
+    const desc = descParts.join(" ").trim();
+    const qtyStr = qtyParts.join(" ").trim();
+    const priceStr = priceParts.join(" ").trim();
+    const amountStr = amountParts.join(" ").trim();
+
+    // Wrapped continuation line: only description text, no SKU/numbers
+    if (!sku && desc && !qtyStr && !priceStr && !amountStr && items.length > 0) {
+      items[items.length - 1].description = `${items[items.length - 1].description} ${desc}`.trim();
+      continue;
+    }
+
+    const qtyMilli = parseQuantityMilli(qtyStr);
+    const unitPricePaise = parseCurrencyToPaise(priceStr);
+    const lineTotalPaise = parseCurrencyToPaise(amountStr);
+
+    if (
+      sku &&
+      desc &&
+      qtyMilli !== null &&
+      qtyMilli > 0 &&
+      unitPricePaise !== null &&
+      unitPricePaise > 0 &&
+      lineTotalPaise !== null &&
+      lineTotalPaise >= 0
+    ) {
+      items.push({
+        sku,
+        description: desc,
+        quantity: qtyMilli / 1000,
+        unitPricePaise,
+        lineTotalPaise,
+      });
+    }
+  }
+
+  return items;
+}
+
+export async function parsePurchaseOrderPdf(
+  pdfBytes: Uint8Array
+): Promise<ParsedPoResult> {
+  const { items: pageItems } = await extractTextItems(pdfBytes);
+  const rows = groupItemsIntoRows(pageItems);
+
+  const rawText = rows
+    .map((r) => r.segments.map((s) => s.text).join(" "))
+    .join("\n");
+
+  const readability = assessTextReadability(rawText);
+  if (!readability.readable) {
+    const emptyChecks = validatePoChecks({
+      poNumber: "",
+      poDateIso: "",
+      vendorName: "",
+      documentTotalPaise: null,
+      lineItems: [],
+    });
+    return {
+      readable: false,
+      extractionMethod: "manual",
+      unreadableReason: readability.reason,
+      poNumber: "",
+      poDateIso: "",
+      vendorName: "",
+      documentTotalPaise: null,
+      lineItems: [],
+      checks: emptyChecks,
+    };
+  }
+
+  const poNumberRaw = extractHeaderValue(
+    rows,
+    /^(?:purchase\s*order\s*no\.?|po\s*number|p\.?o\.?\s*(?:no\.?|#)|order\s*no\.?)\s*:?\s*(.*)$/i,
+    { maxX: 350 }
+  );
+
+  const poDateRaw = extractHeaderValue(
+    rows,
+    /^(?:po\s*date|order\s*date|date)\s*:?\s*(.*)$/i
+  );
+  const poDateIso = parsePoDateToIso(poDateRaw) ?? "";
+
+  const vendorName = extractHeaderValue(
+    rows,
+    /^(?:vendor|supplier)(?:\s*name)?\s*:?\s*(.*)$/i,
+    { maxX: 300 }
+  );
+
+  const totalRaw = extractHeaderValue(
+    [...rows].reverse(),
+    /^(?:po\s*total|grand\s*total|total\s*amount|net\s*total|total)\s*:?\s*(.*)$/i
+  );
+  const documentTotalPaise = parseCurrencyToPaise(totalRaw);
+
+  const lineItems = extractLineItems(rows);
+
+  const checks = validatePoChecks({
+    poNumber: poNumberRaw,
+    poDateIso,
+    vendorName,
+    documentTotalPaise,
+    lineItems: lineItems.map((l) => ({
+      sku: l.sku,
+      description: l.description,
+      quantity: l.quantity,
+      unitPricePaise: l.unitPricePaise,
+      lineTotalPaise: l.lineTotalPaise,
+    })),
+  });
+
+  return {
+    readable: true,
+    extractionMethod: "text_layer",
+    poNumber: poNumberRaw,
+    poDateIso,
+    vendorName,
+    documentTotalPaise,
+    lineItems,
+    checks,
+    rawPreview: rawText.slice(0, 800),
+  };
+}

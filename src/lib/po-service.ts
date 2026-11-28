@@ -1,0 +1,782 @@
+import { and, asc, desc, eq, ne, or, sql } from "drizzle-orm";
+import { getDb } from "@/db";
+import {
+  poActionHistory,
+  poLineItems,
+  purchaseOrders,
+  users,
+  type ExtractionMethod,
+  type PoStatus,
+} from "@/db/schema";
+import { hasRole, type AuthUser } from "@/lib/auth";
+import {
+  parseCurrencyToPaise,
+  parsePoDateToIso,
+  parseQuantityMilli,
+  validatePoChecks,
+  type PoCheckResult,
+} from "@/lib/money-and-dates";
+
+const UUID_REGEX =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export function isValidUuid(id: string): boolean {
+  return UUID_REGEX.test(id);
+}
+
+export interface PoLineInput {
+  sku: string;
+  description: string;
+  quantity: number | string;
+  unitPrice: number | string;
+  lineTotal: number | string;
+}
+
+export interface NormalizedPoLine {
+  sku: string;
+  description: string;
+  quantityStr: string;
+  unitPricePaise: number;
+  lineTotalPaise: number;
+}
+
+export interface PoWriteInput {
+  poNumber: string;
+  poDate: string;
+  vendorName: string;
+  documentTotal: number | string;
+  extractionMethod?: ExtractionMethod;
+  pdfStoragePath?: string;
+  pdfOriginalName?: string;
+  lineItems: PoLineInput[];
+}
+
+export type ServiceResult<T> =
+  | { ok: true; data: T }
+  | { ok: false; status: number; error: string; details?: unknown };
+
+export function normalizeLineItems(lines: PoLineInput[]): ServiceResult<NormalizedPoLine[]> {
+  const normalized: NormalizedPoLine[] = [];
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    const sku = line.sku.trim();
+    const description = line.description.trim();
+    const qtyMilli = parseQuantityMilli(line.quantity);
+    const unitPricePaise = parseCurrencyToPaise(line.unitPrice);
+    const lineTotalPaise = parseCurrencyToPaise(line.lineTotal);
+
+    if (!sku) {
+      return { ok: false, status: 400, error: `Line ${i + 1}: SKU is required.` };
+    }
+    if (!description) {
+      return { ok: false, status: 400, error: `Line ${i + 1}: Description is required.` };
+    }
+    if (qtyMilli === null || qtyMilli <= 0) {
+      return { ok: false, status: 400, error: `Line ${i + 1}: Quantity must be positive.` };
+    }
+    if (unitPricePaise === null || unitPricePaise <= 0) {
+      return { ok: false, status: 400, error: `Line ${i + 1}: Unit price must be positive.` };
+    }
+    if (lineTotalPaise === null || lineTotalPaise < 0) {
+      return { ok: false, status: 400, error: `Line ${i + 1}: Line total must be non-negative.` };
+    }
+
+    const quantityStr = (qtyMilli / 1000).toFixed(3).replace(/\.?0+$/, "");
+    normalized.push({
+      sku,
+      description,
+      quantityStr,
+      unitPricePaise,
+      lineTotalPaise,
+    });
+  }
+  return { ok: true, data: normalized };
+}
+
+export async function checkDuplicatePoNumber(
+  poNumber: string,
+  excludePoId?: string
+): Promise<boolean> {
+  const normalized = poNumber.trim();
+  if (!normalized) return false;
+
+  const db = getDb();
+  const baseCondition = sql`UPPER(TRIM(${purchaseOrders.poNumber})) = UPPER(TRIM(${normalized}))`;
+  const whereClause = excludePoId
+    ? and(baseCondition, ne(purchaseOrders.id, excludePoId))
+    : baseCondition;
+
+  const [existing] = await db
+    .select({ id: purchaseOrders.id })
+    .from(purchaseOrders)
+    .where(whereClause)
+    .limit(1);
+
+  return Boolean(existing);
+}
+
+function isPgUniqueViolation(err: unknown): boolean {
+  if (!err || typeof err !== "object") return false;
+  const record = err as { code?: string; cause?: { code?: string } };
+  return record.code === "23505" || record.cause?.code === "23505";
+}
+
+export async function listPurchaseOrdersForUser(user: AuthUser) {
+  const db = getDb();
+  const isCreator = hasRole(user, "CREATOR");
+  const isApprover = hasRole(user, "APPROVER");
+
+  let whereCondition;
+  if (isCreator && isApprover) {
+    whereCondition = or(
+      eq(purchaseOrders.creatorId, user.id),
+      ne(purchaseOrders.status, "DRAFT")
+    );
+  } else if (isApprover) {
+    whereCondition = ne(purchaseOrders.status, "DRAFT");
+  } else {
+    whereCondition = eq(purchaseOrders.creatorId, user.id);
+  }
+
+  const rows = await db
+    .select({
+      id: purchaseOrders.id,
+      poNumber: purchaseOrders.poNumber,
+      poDate: purchaseOrders.poDate,
+      vendorName: purchaseOrders.vendorName,
+      documentTotalPaise: purchaseOrders.documentTotalPaise,
+      calculatedTotalPaise: purchaseOrders.calculatedTotalPaise,
+      totalsMatch: purchaseOrders.totalsMatch,
+      extractionMethod: purchaseOrders.extractionMethod,
+      status: purchaseOrders.status,
+      creatorId: purchaseOrders.creatorId,
+      creatorUsername: users.username,
+      creatorDisplayName: users.displayName,
+      pdfOriginalName: purchaseOrders.pdfOriginalName,
+      rejectionReason: purchaseOrders.rejectionReason,
+      createdAt: purchaseOrders.createdAt,
+      updatedAt: purchaseOrders.updatedAt,
+    })
+    .from(purchaseOrders)
+    .innerJoin(users, eq(purchaseOrders.creatorId, users.id))
+    .where(whereCondition)
+    .orderBy(desc(purchaseOrders.updatedAt));
+
+  return rows;
+}
+
+export async function getPurchaseOrderDetailForUser(
+  poId: string,
+  user: AuthUser
+): Promise<
+  ServiceResult<{
+    po: {
+      id: string;
+      poNumber: string;
+      poDate: string;
+      vendorName: string;
+      documentTotalPaise: number;
+      calculatedTotalPaise: number;
+      totalsMatch: boolean | null;
+      extractionMethod: string;
+      status: PoStatus;
+      creatorId: string;
+      creatorUsername: string;
+      creatorDisplayName: string;
+      pdfStoragePath: string;
+      pdfOriginalName: string;
+      rejectionReason: string | null;
+      createdAt: Date;
+      updatedAt: Date;
+    };
+    lineItems: Array<{
+      id: string;
+      lineOrder: number;
+      sku: string;
+      description: string;
+      quantity: string;
+      unitPricePaise: number;
+      lineTotalPaise: number;
+    }>;
+    history: Array<{
+      id: string;
+      actorId: string;
+      actorUsername: string;
+      action: string;
+      fromStatus: string | null;
+      toStatus: string;
+      remark: string | null;
+      createdAt: Date;
+    }>;
+    checks: PoCheckResult;
+  }>
+> {
+  if (!isValidUuid(poId)) {
+    return { ok: false, status: 404, error: "Purchase Order not found." };
+  }
+
+  const db = getDb();
+  const [po] = await db
+    .select({
+      id: purchaseOrders.id,
+      poNumber: purchaseOrders.poNumber,
+      poDate: purchaseOrders.poDate,
+      vendorName: purchaseOrders.vendorName,
+      documentTotalPaise: purchaseOrders.documentTotalPaise,
+      calculatedTotalPaise: purchaseOrders.calculatedTotalPaise,
+      totalsMatch: purchaseOrders.totalsMatch,
+      extractionMethod: purchaseOrders.extractionMethod,
+      status: purchaseOrders.status,
+      creatorId: purchaseOrders.creatorId,
+      creatorUsername: users.username,
+      creatorDisplayName: users.displayName,
+      pdfStoragePath: purchaseOrders.pdfStoragePath,
+      pdfOriginalName: purchaseOrders.pdfOriginalName,
+      rejectionReason: purchaseOrders.rejectionReason,
+      createdAt: purchaseOrders.createdAt,
+      updatedAt: purchaseOrders.updatedAt,
+    })
+    .from(purchaseOrders)
+    .innerJoin(users, eq(purchaseOrders.creatorId, users.id))
+    .where(eq(purchaseOrders.id, poId))
+    .limit(1);
+
+  if (!po) {
+    return { ok: false, status: 404, error: "Purchase Order not found." };
+  }
+
+  const isOwner = po.creatorId === user.id;
+  const isApprover = hasRole(user, "APPROVER");
+
+  // Creators cannot see other creators' POs (404 to prevent ID enumeration).
+  // Approvers cannot see other creators' unsubmitted DRAFT POs (404).
+  if (!isOwner && (!isApprover || po.status === "DRAFT")) {
+    return { ok: false, status: 404, error: "Purchase Order not found." };
+  }
+
+  const lineItems = await db
+    .select({
+      id: poLineItems.id,
+      lineOrder: poLineItems.lineOrder,
+      sku: poLineItems.sku,
+      description: poLineItems.description,
+      quantity: poLineItems.quantity,
+      unitPricePaise: poLineItems.unitPricePaise,
+      lineTotalPaise: poLineItems.lineTotalPaise,
+    })
+    .from(poLineItems)
+    .where(eq(poLineItems.poId, po.id))
+    .orderBy(asc(poLineItems.lineOrder));
+
+  const history = await db
+    .select({
+      id: poActionHistory.id,
+      actorId: poActionHistory.actorId,
+      actorUsername: poActionHistory.actorUsername,
+      action: poActionHistory.action,
+      fromStatus: poActionHistory.fromStatus,
+      toStatus: poActionHistory.toStatus,
+      remark: poActionHistory.remark,
+      createdAt: poActionHistory.createdAt,
+    })
+    .from(poActionHistory)
+    .where(eq(poActionHistory.poId, po.id))
+    .orderBy(asc(poActionHistory.createdAt));
+
+  const checks = validatePoChecks({
+    poNumber: po.poNumber,
+    poDateIso: po.poDate,
+    vendorName: po.vendorName,
+    documentTotalPaise: po.documentTotalPaise,
+    lineItems: lineItems.map((l) => ({
+      sku: l.sku,
+      description: l.description,
+      quantity: l.quantity,
+      unitPricePaise: l.unitPricePaise,
+      lineTotalPaise: l.lineTotalPaise,
+    })),
+  });
+
+  return {
+    ok: true,
+    data: {
+      po: { ...po, status: po.status as PoStatus },
+      lineItems,
+      history,
+      checks,
+    },
+  };
+}
+
+export async function createPurchaseOrderForUser(
+  user: AuthUser,
+  input: PoWriteInput
+): Promise<ServiceResult<{ id: string }>> {
+  if (!hasRole(user, "CREATOR")) {
+    return { ok: false, status: 403, error: "Only Creators can create Purchase Orders." };
+  }
+
+  const poNumber = input.poNumber.trim();
+  const poDateIso = parsePoDateToIso(input.poDate);
+  const vendorName = input.vendorName.trim();
+  const documentTotalPaise = parseCurrencyToPaise(input.documentTotal);
+
+  if (!poNumber) {
+    return { ok: false, status: 400, error: "PO number is required." };
+  }
+  if (!poDateIso) {
+    return { ok: false, status: 400, error: "Valid PO date is required." };
+  }
+  if (!vendorName) {
+    return { ok: false, status: 400, error: "Vendor name is required." };
+  }
+  if (documentTotalPaise === null || documentTotalPaise <= 0) {
+    return { ok: false, status: 400, error: "PO total must be a positive amount." };
+  }
+  if (!input.pdfStoragePath || !input.pdfStoragePath.startsWith(`pos/${user.id}/`)) {
+    return { ok: false, status: 400, error: "Valid uploaded PDF reference is required." };
+  }
+  if (!input.pdfOriginalName?.trim()) {
+    return { ok: false, status: 400, error: "Original PDF filename is required." };
+  }
+
+  const normLines = normalizeLineItems(input.lineItems);
+  if (!normLines.ok) return normLines;
+
+  const isDup = await checkDuplicatePoNumber(poNumber);
+  if (isDup) {
+    return {
+      ok: false,
+      status: 409,
+      error: `PO number ${poNumber} already exists in the system.`,
+    };
+  }
+
+  const checks = validatePoChecks({
+    poNumber,
+    poDateIso,
+    vendorName,
+    documentTotalPaise,
+    lineItems: normLines.data.map((l) => ({
+      sku: l.sku,
+      description: l.description,
+      quantity: l.quantityStr,
+      unitPricePaise: l.unitPricePaise,
+      lineTotalPaise: l.lineTotalPaise,
+    })),
+  });
+
+  const db = getDb();
+  try {
+    const createdId = await db.transaction(async (tx) => {
+      const [inserted] = await tx
+        .insert(purchaseOrders)
+        .values({
+          poNumber,
+          poDate: poDateIso,
+          vendorName,
+          documentTotalPaise,
+          calculatedTotalPaise: checks.calculatedTotalPaise,
+          totalsMatch: checks.totalsMatch,
+          extractionMethod: input.extractionMethod ?? "manual",
+          status: "DRAFT",
+          creatorId: user.id,
+          pdfStoragePath: input.pdfStoragePath!,
+          pdfOriginalName: input.pdfOriginalName!.trim(),
+        })
+        .returning({ id: purchaseOrders.id });
+
+      if (normLines.data.length > 0) {
+        await tx.insert(poLineItems).values(
+          normLines.data.map((line, index) => ({
+            poId: inserted.id,
+            lineOrder: index + 1,
+            sku: line.sku,
+            description: line.description,
+            quantity: line.quantityStr,
+            unitPricePaise: line.unitPricePaise,
+            lineTotalPaise: line.lineTotalPaise,
+          }))
+        );
+      }
+
+      await tx.insert(poActionHistory).values({
+        poId: inserted.id,
+        actorId: user.id,
+        actorUsername: user.username,
+        action: "CREATED",
+        fromStatus: null,
+        toStatus: "DRAFT",
+        remark: `Created via ${input.extractionMethod ?? "manual"}`,
+      });
+
+      return inserted.id;
+    });
+
+    return { ok: true, data: { id: createdId } };
+  } catch (err) {
+    if (isPgUniqueViolation(err)) {
+      return {
+        ok: false,
+        status: 409,
+        error: `PO number ${poNumber} already exists in the system.`,
+      };
+    }
+    throw err;
+  }
+}
+
+export async function updatePurchaseOrderForUser(
+  poId: string,
+  user: AuthUser,
+  input: Omit<PoWriteInput, "pdfStoragePath" | "pdfOriginalName" | "extractionMethod">
+): Promise<ServiceResult<{ id: string; checks: PoCheckResult }>> {
+  if (!hasRole(user, "CREATOR")) {
+    return { ok: false, status: 403, error: "Only Creators can edit Purchase Orders." };
+  }
+  if (!isValidUuid(poId)) {
+    return { ok: false, status: 404, error: "Purchase Order not found." };
+  }
+
+  const db = getDb();
+  const [existing] = await db
+    .select()
+    .from(purchaseOrders)
+    .where(eq(purchaseOrders.id, poId))
+    .limit(1);
+
+  if (!existing || existing.creatorId !== user.id) {
+    return { ok: false, status: 404, error: "Purchase Order not found." };
+  }
+  if (existing.status !== "DRAFT" && existing.status !== "REJECTED") {
+    return {
+      ok: false,
+      status: 409,
+      error: `Cannot edit a Purchase Order while status is ${existing.status}.`,
+    };
+  }
+
+  const poNumber = input.poNumber.trim();
+  const poDateIso = parsePoDateToIso(input.poDate);
+  const vendorName = input.vendorName.trim();
+  const documentTotalPaise = parseCurrencyToPaise(input.documentTotal);
+
+  if (!poNumber) {
+    return { ok: false, status: 400, error: "PO number is required." };
+  }
+  if (!poDateIso) {
+    return { ok: false, status: 400, error: "Valid PO date is required." };
+  }
+  if (!vendorName) {
+    return { ok: false, status: 400, error: "Vendor name is required." };
+  }
+  if (documentTotalPaise === null || documentTotalPaise <= 0) {
+    return { ok: false, status: 400, error: "PO total must be a positive amount." };
+  }
+
+  const normLines = normalizeLineItems(input.lineItems);
+  if (!normLines.ok) return normLines;
+
+  const isDup = await checkDuplicatePoNumber(poNumber, poId);
+  if (isDup) {
+    return {
+      ok: false,
+      status: 409,
+      error: `PO number ${poNumber} already exists in the system.`,
+    };
+  }
+
+  const checks = validatePoChecks({
+    poNumber,
+    poDateIso,
+    vendorName,
+    documentTotalPaise,
+    lineItems: normLines.data.map((l) => ({
+      sku: l.sku,
+      description: l.description,
+      quantity: l.quantityStr,
+      unitPricePaise: l.unitPricePaise,
+      lineTotalPaise: l.lineTotalPaise,
+    })),
+  });
+
+  try {
+    const updatedOk = await db.transaction(async (tx) => {
+      const [updated] = await tx
+        .update(purchaseOrders)
+        .set({
+          poNumber,
+          poDate: poDateIso,
+          vendorName,
+          documentTotalPaise,
+          calculatedTotalPaise: checks.calculatedTotalPaise,
+          totalsMatch: checks.totalsMatch,
+          updatedAt: new Date(),
+        })
+        .where(
+          and(
+            eq(purchaseOrders.id, poId),
+            eq(purchaseOrders.creatorId, user.id),
+            sql`${purchaseOrders.status} IN ('DRAFT', 'REJECTED')`
+          )
+        )
+        .returning({ id: purchaseOrders.id });
+
+      if (!updated) return false;
+
+      await tx.delete(poLineItems).where(eq(poLineItems.poId, poId));
+      if (normLines.data.length > 0) {
+        await tx.insert(poLineItems).values(
+          normLines.data.map((line, index) => ({
+            poId,
+            lineOrder: index + 1,
+            sku: line.sku,
+            description: line.description,
+            quantity: line.quantityStr,
+            unitPricePaise: line.unitPricePaise,
+            lineTotalPaise: line.lineTotalPaise,
+          }))
+        );
+      }
+
+      await tx.insert(poActionHistory).values({
+        poId,
+        actorId: user.id,
+        actorUsername: user.username,
+        action: "EDITED",
+        fromStatus: existing.status,
+        toStatus: existing.status,
+        remark: "Updated PO details",
+      });
+
+      return true;
+    });
+
+    if (!updatedOk) {
+      return {
+        ok: false,
+        status: 409,
+        error: "Purchase Order state changed concurrently; refresh and try again.",
+      };
+    }
+
+    return { ok: true, data: { id: poId, checks } };
+  } catch (err) {
+    if (isPgUniqueViolation(err)) {
+      return {
+        ok: false,
+        status: 409,
+        error: `PO number ${poNumber} already exists in the system.`,
+      };
+    }
+    throw err;
+  }
+}
+
+export async function submitPurchaseOrderForUser(
+  poId: string,
+  user: AuthUser
+): Promise<ServiceResult<{ id: string; status: PoStatus }>> {
+  if (!hasRole(user, "CREATOR")) {
+    return { ok: false, status: 403, error: "Only Creators can submit Purchase Orders." };
+  }
+  if (!isValidUuid(poId)) {
+    return { ok: false, status: 404, error: "Purchase Order not found." };
+  }
+
+  const db = getDb();
+  const [po] = await db
+    .select()
+    .from(purchaseOrders)
+    .where(eq(purchaseOrders.id, poId))
+    .limit(1);
+
+  if (!po || po.creatorId !== user.id) {
+    return { ok: false, status: 404, error: "Purchase Order not found." };
+  }
+  if (po.status !== "DRAFT" && po.status !== "REJECTED") {
+    return {
+      ok: false,
+      status: 409,
+      error: `Purchase Order cannot be submitted from status ${po.status}.`,
+    };
+  }
+
+  const lines = await db
+    .select()
+    .from(poLineItems)
+    .where(eq(poLineItems.poId, poId))
+    .orderBy(asc(poLineItems.lineOrder));
+
+  const checks = validatePoChecks({
+    poNumber: po.poNumber,
+    poDateIso: po.poDate,
+    vendorName: po.vendorName,
+    documentTotalPaise: po.documentTotalPaise,
+    lineItems: lines.map((l) => ({
+      sku: l.sku,
+      description: l.description,
+      quantity: l.quantity,
+      unitPricePaise: l.unitPricePaise,
+      lineTotalPaise: l.lineTotalPaise,
+    })),
+  });
+
+  if (!checks.validForSubmit) {
+    return {
+      ok: false,
+      status: 400,
+      error: "Purchase Order failed validation checks. Fix highlighted fields before submitting.",
+      details: checks,
+    };
+  }
+
+  const result = await db.transaction(async (tx) => {
+    const [updated] = await tx
+      .update(purchaseOrders)
+      .set({
+        status: "SUBMITTED",
+        calculatedTotalPaise: checks.calculatedTotalPaise,
+        totalsMatch: checks.totalsMatch,
+        rejectionReason: null,
+        updatedAt: new Date(),
+      })
+      .where(
+        and(
+          eq(purchaseOrders.id, poId),
+          eq(purchaseOrders.creatorId, user.id),
+          sql`${purchaseOrders.status} IN ('DRAFT', 'REJECTED')`
+        )
+      )
+      .returning({ id: purchaseOrders.id, status: purchaseOrders.status });
+
+    if (!updated) return null;
+
+    await tx.insert(poActionHistory).values({
+      poId,
+      actorId: user.id,
+      actorUsername: user.username,
+      action: po.status === "REJECTED" ? "RESUBMITTED" : "SUBMITTED",
+      fromStatus: po.status,
+      toStatus: "SUBMITTED",
+      remark:
+        po.status === "REJECTED"
+          ? "Fixed and resubmitted for approval"
+          : "Submitted for approval",
+    });
+
+    return updated;
+  });
+
+  if (!result) {
+    return {
+      ok: false,
+      status: 409,
+      error: "Purchase Order state changed concurrently; refresh and try again.",
+    };
+  }
+
+  return { ok: true, data: { id: result.id, status: "SUBMITTED" } };
+}
+
+export async function decidePurchaseOrderForUser(params: {
+  poId: string;
+  user: AuthUser;
+  decision: "APPROVE" | "REJECT";
+  remark?: string;
+}): Promise<ServiceResult<{ id: string; status: PoStatus }>> {
+  const { poId, user, decision } = params;
+  const remark = params.remark?.trim() ?? "";
+
+  if (!hasRole(user, "APPROVER")) {
+    return {
+      ok: false,
+      status: 403,
+      error: "Only Approvers can approve or reject Purchase Orders.",
+    };
+  }
+  if (!isValidUuid(poId)) {
+    return { ok: false, status: 404, error: "Purchase Order not found." };
+  }
+  if (decision === "REJECT" && !remark) {
+    return {
+      ok: false,
+      status: 400,
+      error: "A non-empty rejection reason is required.",
+    };
+  }
+
+  const targetStatus: PoStatus = decision === "APPROVE" ? "APPROVED" : "REJECTED";
+  const db = getDb();
+
+  const outcome = await db.transaction(async (tx) => {
+    // Atomic conditional update prevents double-approve or approve/reject race
+    const [updated] = await tx
+      .update(purchaseOrders)
+      .set({
+        status: targetStatus,
+        rejectionReason: decision === "REJECT" ? remark : null,
+        updatedAt: new Date(),
+      })
+      .where(
+        and(
+          eq(purchaseOrders.id, poId),
+          eq(purchaseOrders.status, "SUBMITTED"),
+          ne(purchaseOrders.creatorId, user.id)
+        )
+      )
+      .returning({ id: purchaseOrders.id, status: purchaseOrders.status });
+
+    if (updated) {
+      await tx.insert(poActionHistory).values({
+        poId,
+        actorId: user.id,
+        actorUsername: user.username,
+        action: decision === "APPROVE" ? "APPROVED" : "REJECTED",
+        fromStatus: "SUBMITTED",
+        toStatus: targetStatus,
+        remark:
+          remark ||
+          (decision === "APPROVE" ? "Approved by Finance" : "Rejected by Finance"),
+      });
+      return { kind: "updated" as const, status: targetStatus };
+    }
+
+    // Determine exact reason why atomic update matched 0 rows
+    const [existing] = await tx
+      .select({
+        id: purchaseOrders.id,
+        creatorId: purchaseOrders.creatorId,
+        status: purchaseOrders.status,
+      })
+      .from(purchaseOrders)
+      .where(eq(purchaseOrders.id, poId))
+      .limit(1);
+
+    if (!existing) return { kind: "not_found" as const };
+    if (existing.creatorId === user.id) return { kind: "self_action" as const };
+    return { kind: "bad_status" as const, currentStatus: existing.status };
+  });
+
+  if (outcome.kind === "not_found") {
+    return { ok: false, status: 404, error: "Purchase Order not found." };
+  }
+  if (outcome.kind === "self_action") {
+    return {
+      ok: false,
+      status: 403,
+      error: "You cannot approve or reject a Purchase Order you created.",
+    };
+  }
+  if (outcome.kind === "bad_status") {
+    return {
+      ok: false,
+      status: 409,
+      error: `Only SUBMITTED Purchase Orders can be ${
+        decision === "APPROVE" ? "approved" : "rejected"
+      } (current status: ${outcome.currentStatus}).`,
+    };
+  }
+
+  return { ok: true, data: { id: poId, status: outcome.status } };
+}
