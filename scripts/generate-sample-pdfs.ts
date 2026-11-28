@@ -426,6 +426,60 @@ async function main() {
     totalValue: "Rs. 23,000.00", // Lines sum to 20,500.00 (+2,500 mismatch)
   });
 
+  await createStandardPoPdf({
+    subdir: "01_valid_digital",
+    filename: "sample_14_sandbox_digital.pdf",
+    poLabel: "PO Number",
+    poNumber: "PO-2026-014",
+    dateLabel: "PO Date",
+    poDate: "25-11-2026",
+    vendorLabel: "Vendor",
+    vendorName: "Konkan Natural Oils",
+    vendorAddr: ["Ratnagiri MIDC, Maharashtra"],
+    rows: [
+      { sku: "KN-01", descLines: ["Cold-Pressed Virgin Coconut Oil 20L"], qty: "25", price: "Rs. 1,600.00", amount: "Rs. 40,000.00" },
+      { sku: "KN-02", descLines: ["Kokum Butter Cosmetic Grade 10kg"], qty: "15", price: "Rs. 1,200.00", amount: "Rs. 18,000.00" },
+    ],
+    totalLabel: "PO TOTAL :",
+    totalValue: "Rs. 58,000.00",
+  });
+
+  await createStandardPoPdf({
+    subdir: "01_valid_digital",
+    filename: "sample_15_sandbox_digital.pdf",
+    poLabel: "PO Number",
+    poNumber: "PO-2026-015",
+    dateLabel: "PO Date",
+    poDate: "28-11-2026",
+    vendorLabel: "Vendor",
+    vendorName: "Vindhya Botanical Extracts",
+    vendorAddr: ["Pithampur Industrial Area, Indore"],
+    rows: [
+      { sku: "VB-11", descLines: ["Aloe Vera Inner Leaf Gel 200x Powder"], qty: "12", price: "INR 2,500.00", amount: "INR 30,000.00" },
+      { sku: "VB-12", descLines: ["Green Tea Polyphenol Extract 5kg"], qty: "8", price: "INR 3,125.00", amount: "INR 25,000.00" },
+    ],
+    totalLabel: "PO TOTAL :",
+    totalValue: "INR 55,000.00",
+  });
+
+  await createStandardPoPdf({
+    subdir: "02_math_errors",
+    filename: "sample_16_sandbox_mismatch.pdf",
+    poLabel: "PO Number",
+    poNumber: "PO-2026-016",
+    dateLabel: "PO Date",
+    poDate: "27-11-2026",
+    vendorLabel: "Vendor",
+    vendorName: "Aravalli Cartons & Labels",
+    vendorAddr: ["Bhiwadi Phase III, Rajasthan"],
+    rows: [
+      { sku: "AC-01", descLines: ["Rigid Gift Box mCaffeine Matte"], qty: "400", price: "Rs. 75.00", amount: "Rs. 30,000.00" },
+      { sku: "AC-02", descLines: ["Tamper-Evident Security Seal Roll"], qty: "200", price: "Rs. 25.00", amount: "Rs. 5,000.00" },
+    ],
+    totalLabel: "PO TOTAL :",
+    totalValue: "Rs. 39,500.00", // Intentionally mismatched (+4,500)
+  });
+
   // 04_demo_seed
   await createStandardPoPdf({
     subdir: "04_demo_seed",

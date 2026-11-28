@@ -17,6 +17,12 @@ import {
 } from "@/components/PoEditorForm";
 import { runBrowserTesseractOcr } from "@/lib/browser-ocr";
 import { paiseToDecimalString } from "@/lib/money-and-dates";
+import {
+  BADGE_TONE_CLASSES,
+  fetchSampleAsFile,
+  NEW_PO_SAMPLES,
+  type PreloadedSamplePdf,
+} from "@/lib/sample-catalog";
 
 export interface ParseApiResponse {
   storagePath: string;
@@ -146,6 +152,19 @@ export function NewPoClient() {
     if (uploading) return;
     const file = e.dataTransfer.files?.[0];
     if (file) void processFile(file);
+  }
+
+  async function handleSamplePick(sample: PreloadedSamplePdf) {
+    if (uploading) return;
+    setUploadError("");
+    setStatusMessage(`Loading sample PDF (${sample.filename})...`);
+    try {
+      const file = await fetchSampleAsFile(sample);
+      await processFile(file);
+    } catch {
+      setUploadError(`Failed to load pre-loaded sample (${sample.filename}).`);
+      setStatusMessage("");
+    }
   }
 
   async function handleRunLocalOcr() {
@@ -414,59 +433,101 @@ export function NewPoClient() {
         </div>
 
         {stage === "upload" && (
-          <div
-            onDragOver={(e) => {
-              e.preventDefault();
-              setDragging(true);
-            }}
-            onDragLeave={(e) => {
-              if (!e.currentTarget.contains(e.relatedTarget as Node)) {
-                setDragging(false);
-              }
-            }}
-            onDrop={handleDrop}
-            className={`mx-auto max-w-3xl rounded-xl border-2 border-dashed p-10 text-center shadow-sm transition ${
-              dragging
-                ? "border-slate-900 bg-slate-100"
-                : "border-slate-300 bg-white"
-            }`}
-          >
-            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-700">
-              {uploading ? (
-                <Loader2 className="h-6 w-6 animate-spin" />
-              ) : (
-                <FileUp className="h-6 w-6" />
-              )}
-            </div>
-            <h2 className="text-base font-semibold text-slate-900">
-              Drag &amp; drop a Purchase Order PDF here, or choose a file (max 5 MB)
-            </h2>
-            <p className="mt-1 text-xs text-slate-500">
-              Digital PDFs extract instantly. Scans default safely to manual entry with optional browser OCR or AI fallback.
-            </p>
-
-            {statusMessage && (
-              <p className="mt-3 text-xs font-semibold text-slate-700">
-                {statusMessage}
-              </p>
-            )}
-
-            {uploadError && (
-              <div className="mx-auto mt-4 max-w-md rounded-lg border border-rose-300 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-800">
-                {uploadError}
+          <div className="mx-auto max-w-4xl space-y-6">
+            <div
+              onDragOver={(e) => {
+                e.preventDefault();
+                setDragging(true);
+              }}
+              onDragLeave={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+                  setDragging(false);
+                }
+              }}
+              onDrop={handleDrop}
+              className={`rounded-xl border-2 border-dashed p-10 text-center shadow-sm transition ${
+                dragging
+                  ? "border-slate-900 bg-slate-100"
+                  : "border-slate-300 bg-white"
+              }`}
+            >
+              <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-700">
+                {uploading ? (
+                  <Loader2 className="h-6 w-6 animate-spin" />
+                ) : (
+                  <FileUp className="h-6 w-6" />
+                )}
               </div>
-            )}
+              <h2 className="text-base font-semibold text-slate-900">
+                Drag &amp; drop a Purchase Order PDF here, or choose a file (max 5 MB)
+              </h2>
+              <p className="mt-1 text-xs text-slate-500">
+                Digital PDFs extract instantly. Scans default safely to manual entry with optional browser OCR or AI fallback.
+              </p>
 
-            <label className="mt-5 inline-flex cursor-pointer items-center gap-2 rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-800">
-              <span>{uploading ? "Processing PDF..." : "Choose PDF File"}</span>
-              <input
-                type="file"
-                accept="application/pdf,.pdf"
-                disabled={uploading}
-                onChange={handleFileSelect}
-                className="hidden"
-              />
-            </label>
+              {statusMessage && (
+                <p className="mt-3 text-xs font-semibold text-slate-700">
+                  {statusMessage}
+                </p>
+              )}
+
+              {uploadError && (
+                <div className="mx-auto mt-4 max-w-md rounded-lg border border-rose-300 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-800">
+                  {uploadError}
+                </div>
+              )}
+
+              <label className="mt-5 inline-flex cursor-pointer items-center gap-2 rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-800">
+                <span>{uploading ? "Processing PDF..." : "Choose PDF File"}</span>
+                <input
+                  type="file"
+                  accept="application/pdf,.pdf"
+                  disabled={uploading}
+                  onChange={handleFileSelect}
+                  className="hidden"
+                />
+              </label>
+            </div>
+
+            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 className="text-sm font-bold text-slate-900">
+                    Quick-Test Pre-Loaded PO PDFs (No Download Required)
+                  </h3>
+                  <p className="text-xs text-slate-500">
+                    Click any sample below to run the real signed upload, extraction, and validation flow immediately.
+                  </p>
+                </div>
+              </div>
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                {NEW_PO_SAMPLES.map((sample) => (
+                  <button
+                    key={sample.id}
+                    type="button"
+                    disabled={uploading}
+                    onClick={() => void handleSamplePick(sample)}
+                    className="flex flex-col items-start rounded-lg border border-slate-200 bg-slate-50/60 p-3 text-left transition hover:border-slate-400 hover:bg-white disabled:opacity-50"
+                  >
+                    <div className="flex w-full items-center justify-between gap-2">
+                      <span className="text-xs font-bold text-slate-900">
+                        {sample.label}
+                      </span>
+                      <span
+                        className={`shrink-0 rounded border px-1.5 py-0.5 text-[10px] font-semibold ${
+                          BADGE_TONE_CLASSES[sample.badgeTone]
+                        }`}
+                      >
+                        {sample.badge}
+                      </span>
+                    </div>
+                    <span className="mt-1 text-[11px] text-slate-600">
+                      {sample.hint}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
         )}
 

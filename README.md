@@ -29,11 +29,12 @@ All four test accounts are seeded in PostgreSQL with `bcryptjs` password hashes.
   - **L1 & L2 (Digital PDFs):** Upload PDF (max 5 MB, drag-and-drop), extract header (`po_number`, `po_date` stored ISO `YYYY-MM-DD`, shown `DD-MM-YYYY`, `vendor_name`, `document_total`) and line items (`sku`, `description`, `quantity`, `unit_price`, `line_total`) into an editable table with side-by-side responsive PDF preview. Handles wrapped descriptions (`MC-027`), multi-page tables, boxed headers, and Indian/standard currency (`₹`, `Rs.`, `INR`) stored as `BIGINT` paise.
   - **Tier-2 & Tier-3 OCR (Scans & `sample_4_garbled.pdf`):** Unreadable/scanned PDFs default safely to clean manual entry (never silently filling forms with noisy text), with one-click opt-in **Run Local OCR (In-browser)** via `tesseract.js` (`ocr_tesseract`) and Superadmin-controlled `gemini-3.5-flash-lite` fallback (`ocr_gemini`)—all outputs still run through every server check.
   - **PDF Replacement & Version History:** Creators editing a `DRAFT` or `REJECTED` PO can replace the attached PDF (staging extracted fields for 1-click apply without silently overwriting manual edits), preserving append-only `v1`, `v2`, ... history.
-- **Demo & Sample Data:**
-  - `npm run db:demo` seeds 3 non-conflicting demo POs (`PO-2026-101` Approved, `PO-2026-102` Submitted, `PO-2026-103` Rejected) with matching PDFs, leaving `PO-2026-001`, `PO-2026-003`, and `PO-2026-005` free so all four official sample PDFs can be tested directly.
-  - Extended synthetic test fixtures live in grouped folders under `samples/`:
-    - `samples/01_valid_digital/` (`sample_6_messy_formats.pdf`, `sample_7_boxed_digital.pdf`, `sample_8_multipage.pdf`, `sample_10_decimal_qty.pdf`, `sample_11_large_po.pdf`)
-    - `samples/02_math_errors/` (`sample_5_line_mismatch.pdf`, `sample_12_po_total_mismatch.pdf`)
+- **Demo & Pre-Loaded Evaluator Samples:**
+  - `npm run db:demo` resets and seeds 3 non-conflicting demo POs (`PO-2026-101` Approved, `PO-2026-102` Submitted, `PO-2026-103` Rejected) with matching PDFs, leaving `PO-2026-001`, `PO-2026-003`, `PO-2026-005`, and `PO-2026-014..016` free for testing.
+  - Both `/pos/new` and the **Replace PDF** card on `DRAFT`/`REJECTED` POs include 1-click **Pre-Loaded Test PDFs** (clearly labeled by scenario—Valid, Mismatch, Duplicate, Garbled/Scan OCR, Extra Sandbox, and Corrected Replacement—with zero manual downloading required).
+  - Raw fixtures also live in grouped folders under `samples/`:
+    - `samples/01_valid_digital/` (`sample_6_messy_formats.pdf`, `sample_7_boxed_digital.pdf`, `sample_8_multipage.pdf`, `sample_10_decimal_qty.pdf`, `sample_11_large_po.pdf`, `sample_14_sandbox_digital.pdf`, `sample_15_sandbox_digital.pdf`)
+    - `samples/02_math_errors/` (`sample_5_line_mismatch.pdf`, `sample_12_po_total_mismatch.pdf`, `sample_16_sandbox_mismatch.pdf`)
     - `samples/03_unreadable_scans/` (`sample_9_scanned_image.pdf`, `sample_13_tilted_faint_scan.pdf`)
     - `samples/04_demo_seed/` (`demo_101_approved.pdf`, `demo_102_submitted.pdf`, `demo_103_rejected.pdf`)
     - `samples/05_corrected_replacements/` (`demo_103_corrected.pdf`, `sample_2_corrected.pdf`, `sample_5_corrected.pdf`, `sample_12_corrected.pdf` — corrected replacement PDFs matching rejected/mismatched POs)

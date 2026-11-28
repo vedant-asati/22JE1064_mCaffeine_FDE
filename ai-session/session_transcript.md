@@ -4827,3 +4827,130 @@ Other open documents:
 </details>
 
 ---
+
+## [335] Assistant (2026-11-28T15:47:30Z · `gemini-4-hydrogen-high`)
+
+Generated the 4 corrected replacement PDFs under `samples/05_corrected_replacements/` and verified **`32/32` Vitest unit tests pass**. Waiting a moment for `next build`, transcript refresh, and `git push` (`task-1035`) to finish.
+
+---
+
+## [336] Assistant (2026-11-28T15:47:36Z · `gemini-4-hydrogen-high`)
+
+<details>
+<summary>Tool calls (1)</summary>
+
+- `run_command`
+
+</details>
+
+---
+
+## [337] Assistant (2026-11-28T15:47:47Z · `gemini-4-hydrogen-high`)
+
+Added 4 corrected replacement PDFs under `samples/05_corrected_replacements/` (generated in [scripts/generate-sample-pdfs.ts](file:///home/intruder-jsr/exps/mcaffeine-assignment/scripts/generate-sample-pdfs.ts#L482-L558), verified by [tests/pdf-parser.test.ts](file:///home/intruder-jsr/exps/mcaffeine-assignment/tests/pdf-parser.test.ts#L172-L190), documented in [README.md](file:///home/intruder-jsr/exps/mcaffeine-assignment/README.md#L39), and pushed in commit `c90a392`):
+
+| Corrected PDF | Matches Rejected / Mismatched PO | What Was Fixed |
+|---|---|---|
+| [demo_103_corrected.pdf](file:///home/intruder-jsr/exps/mcaffeine-assignment/samples/05_corrected_replacements/demo_103_corrected.pdf) | `PO-2026-103` (`REJECTED`, `demo_103_rejected.pdf`) | Lowers `MC-305` unit rate from `₹22.00` to `₹19.50` (`1,500 × ₹19.50 = ₹29,250.00`), matching the seeded rejection reason (`approved Q4 rate card (₹19.50)`). |
+| [sample_2_corrected.pdf](file:///home/intruder-jsr/exps/mcaffeine-assignment/samples/05_corrected_replacements/sample_2_corrected.pdf) | `PO-2026-003` (`sample_2_mismatch.pdf`) | Fixes `PO TOTAL` from `₹1,42,500.00` to `₹1,24,500.00` to match the 3 line items. |
+| [sample_5_corrected.pdf](file:///home/intruder-jsr/exps/mcaffeine-assignment/samples/05_corrected_replacements/sample_5_corrected.pdf) | `PO-2026-005L` (`sample_5_line_mismatch.pdf`) | Fixes `PK-101` line total & PO total from `₹4,500.00` to `₹5,000.00` (`100 × ₹50.00`). |
+| [sample_12_corrected.pdf](file:///home/intruder-jsr/exps/mcaffeine-assignment/samples/05_corrected_replacements/sample_12_corrected.pdf) | `PO-2026-012` (`sample_12_po_total_mismatch.pdf`) | Fixes `PO TOTAL` from `₹23,000.00` to `₹20,500.00` (`16,000 + 4,500`). |
+
+### How to Test
+1. Sign in as `creator1` -> open `PO-2026-103` (`REJECTED`).
+2. Click **Replace PDF** and upload `samples/05_corrected_replacements/demo_103_corrected.pdf`.
+3. Click **Apply extracted fields to form**, then **Save & Resubmit for Approval** (records `v2` in `po_document_versions`, clears rejection reason, transitions to `SUBMITTED`).
+4. Sign in as `approver1` -> open `PO-2026-103` -> toggle `v1`/`v2` in the PDF preview dropdown -> approve cleanly.
+
+*(Verified `32/32` Vitest unit tests, `npx tsc --noEmit`, `npm run build`, refreshed `ai-session/session_transcript.md` with `334` entries and `0` leaks, and clean `git status`.)*
+
+---
+
+## [338] User (2026-11-28T15:45:05Z)
+
+<USER_REQUEST>
+also think about whether we can allow the evaluators to use pre-configured pdfs otherwise they would need to manually download and use pdfs. so basically along with new pdf upload, we use some suitable ux for pre-uploaded pdfs that we've.
+and yeah we might need to clear/reset db so that duplicates dont occur.
+and maybe generate few more pdfs to also allow me sufficient testing without duplicate error. and while selecting pdfs they (evaluators) might be able to understand what type pdf they are selecting. maybe by the name itself or so. keep it simple.
+</USER_REQUEST>
+<ADDITIONAL_METADATA>
+The current local time is: 2026-11-28T21:15:05+05:30.
+
+The user's current state is as follows:
+Active Document: /home/intruder-jsr/exps/mcaffeine-assignment/tmp/basic_working_guide.txt (LANGUAGE_UNSPECIFIED)
+Cursor is on line: 5
+Other open documents:
+- /home/intruder-jsr/exps/mcaffeine-assignment/ai-session/session_transcript.md (LANGUAGE_UNSPECIFIED)
+- /home/intruder-jsr/exps/mcaffeine-assignment/.env (LANGUAGE_UNSPECIFIED)
+- /home/intruder-jsr/exps/mcaffeine-assignment/src/app/login/page.tsx (LANGUAGE_UNSPECIFIED)
+- /home/intruder-jsr/exps/mcaffeine-assignment/src/components/NewPoClient.tsx (LANGUAGE_UNSPECIFIED)
+- /home/intruder-jsr/exps/mcaffeine-assignment/src/components/PoDetailClient.tsx (LANGUAGE_UNSPECIFIED)
+</ADDITIONAL_METADATA>
+
+---
+
+## [339] Assistant (2026-11-28T15:47:56Z · `gemini-4-hydrogen-high`)
+
+<details>
+<summary>Tool calls (2)</summary>
+
+- `edit_file`
+- `write_file`
+
+</details>
+
+---
+
+## [340] Assistant (2026-11-28T15:48:27Z · `gemini-4-hydrogen-high`)
+
+<details>
+<summary>Tool calls (3)</summary>
+
+- `read_file`
+- `read_file`
+- `run_command`
+
+</details>
+
+---
+
+## [341] Assistant (2026-11-28T15:48:39Z · `gemini-4-hydrogen-high`)
+
+<details>
+<summary>Tool calls (2)</summary>
+
+- `read_file`
+- `read_file`
+
+</details>
+
+---
+
+## [342] Assistant (2026-11-28T15:48:46Z · `gemini-4-hydrogen-high`)
+
+<details>
+<summary>Tool calls (8)</summary>
+
+- `edit_file`
+- `edit_file`
+- `edit_file`
+- `edit_file`
+- `edit_file`
+- `edit_file`
+- `edit_file`
+- `edit_file`
+
+</details>
+
+---
+
+## [343] Assistant (2026-11-28T15:49:27Z · `gemini-4-hydrogen-high`)
+
+<details>
+<summary>Tool calls (1)</summary>
+
+- `run_command`
+
+</details>
+
+---

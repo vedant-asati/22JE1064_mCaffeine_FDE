@@ -24,6 +24,11 @@ import {
   paiseToDecimalString,
   type PoCheckResult,
 } from "@/lib/money-and-dates";
+import {
+  fetchSampleAsFile,
+  REPLACEMENT_SAMPLES,
+  type PreloadedSamplePdf,
+} from "@/lib/sample-catalog";
 import type { ParseApiResponse } from "./NewPoClient";
 import { PdfPreviewPanel } from "./PdfPreviewPanel";
 import { PoEditorForm, type EditableLineItem } from "./PoEditorForm";
@@ -167,11 +172,7 @@ export function PoDetailClient({ user, detail, initialError }: PoDetailProps) {
       .catch(() => {});
   }, [canCreatorEdit]);
 
-  async function handleReplacePdfSelect(e: ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    e.target.value = "";
-    if (!file) return;
-
+  async function processReplacementFile(file: File) {
     setErrorMsg("");
     setSavedNotice("");
     if (!file.name.toLowerCase().endsWith(".pdf")) {
@@ -234,6 +235,23 @@ export function PoDetailClient({ user, detail, initialError }: PoDetailProps) {
       setErrorMsg("Network error while uploading replacement PDF.");
     } finally {
       setReplacingPdf(false);
+    }
+  }
+
+  function handleReplacePdfSelect(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (file) void processReplacementFile(file);
+  }
+
+  async function handleSampleReplacementPick(sample: PreloadedSamplePdf) {
+    if (replacingPdf || busy) return;
+    setErrorMsg("");
+    try {
+      const file = await fetchSampleAsFile(sample);
+      await processReplacementFile(file);
+    } catch {
+      setErrorMsg(`Failed to load corrected sample PDF (${sample.filename}).`);
     }
   }
 
@@ -567,30 +585,49 @@ export function PoDetailClient({ user, detail, initialError }: PoDetailProps) {
           <div className="order-2 space-y-6 lg:order-1 lg:col-span-7">
             {canCreatorEdit ? (
               <div className="space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs shadow-sm">
-                  <div>
-                    <p className="font-semibold text-slate-800">
-                      Attached PDF: {stagedReplacement ? stagedReplacement.originalFilename : po.pdfOriginalName}
-                    </p>
-                    <p className="text-slate-500">
-                      Need to attach a corrected vendor PDF? Replacing keeps full version history.
-                    </p>
+                <div className="space-y-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs shadow-sm">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <p className="font-semibold text-slate-800">
+                        Attached PDF: {stagedReplacement ? stagedReplacement.originalFilename : po.pdfOriginalName}
+                      </p>
+                      <p className="text-slate-500">
+                        Need to attach a corrected vendor PDF? Replacing keeps full version history.
+                      </p>
+                    </div>
+                    <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-semibold text-slate-700 hover:bg-slate-50">
+                      {replacingPdf ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      ) : (
+                        <FileUp className="h-3.5 w-3.5" />
+                      )}
+                      <span>{replacingPdf ? "Uploading..." : "Replace PDF"}</span>
+                      <input
+                        type="file"
+                        accept="application/pdf,.pdf"
+                        disabled={replacingPdf || busy}
+                        onChange={handleReplacePdfSelect}
+                        className="hidden"
+                      />
+                    </label>
                   </div>
-                  <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-semibold text-slate-700 hover:bg-slate-50">
-                    {replacingPdf ? (
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    ) : (
-                      <FileUp className="h-3.5 w-3.5" />
-                    )}
-                    <span>{replacingPdf ? "Uploading..." : "Replace PDF"}</span>
-                    <input
-                      type="file"
-                      accept="application/pdf,.pdf"
-                      disabled={replacingPdf || busy}
-                      onChange={handleReplacePdfSelect}
-                      className="hidden"
-                    />
-                  </label>
+                  <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-2">
+                    <span className="text-[11px] font-semibold text-slate-500">
+                      Quick-load corrected PDF:
+                    </span>
+                    {REPLACEMENT_SAMPLES.map((sample) => (
+                      <button
+                        key={sample.id}
+                        type="button"
+                        disabled={replacingPdf || busy}
+                        onClick={() => void handleSampleReplacementPick(sample)}
+                        title={sample.hint}
+                        className="rounded-md border border-emerald-200 bg-emerald-50/70 px-2.5 py-1 text-[11px] font-semibold text-emerald-800 hover:bg-emerald-100 disabled:opacity-50"
+                      >
+                        {sample.label}
+                      </button>
+                    ))}
+                  </div>
                 </div>
 
                 {stagedReplacement && (
