@@ -4102,3 +4102,356 @@ You can embed this image in an artifact if you need the USER to review it.
 </details>
 
 ---
+
+## [275] Assistant (2026-11-28T15:28:57Z · `gemini-4-hydrogen-high`)
+
+<details>
+<summary>Tool calls (1)</summary>
+
+- `run_command`
+
+</details>
+
+---
+
+## [276] Assistant (2026-11-28T15:29:03Z · `gemini-4-hydrogen-high`)
+
+Replaced the crowded `flowchart LR` in [README.md](file:///home/intruder-jsr/exps/mcaffeine-assignment/README.md#L74-L93) with a numbered Mermaid `sequenceDiagram` (`autonumber` + `opt Unreadable scan`), so every request/response between `Browser UI`, `Next.js API (Vercel)`, `Neon Private S3`, and `Neon PostgreSQL` sits on its own clean horizontal row without overlapping arrows.
+
+- Refreshed [ai-session/session_transcript.md](file:///home/intruder-jsr/exps/mcaffeine-assignment/ai-session/session_transcript.md) (`274` entries, `173.0 KB`, `secret leaks: []`) and included [docs/2026-11-28_2100_consolidated_todo.md](file:///home/intruder-jsr/exps/mcaffeine-assignment/docs/2026-11-28_2100_consolidated_todo.md).
+- Committed and pushed `ba3154c` to `main` (`https://github.com/vedant-asati/22JE1064_mCaffeine_FDE`), and moved the temporary benchmark `eng.traineddata` file to `tmp/trash/` leaving a clean working tree (`git status -s` empty).
+
+---
+
+## [277] User (2026-11-28T15:31:59Z)
+
+<USER_REQUEST>
+local ocr isnt fetching line items?
+</USER_REQUEST>
+<ADDITIONAL_METADATA>
+The current local time is: 2026-11-28T21:01:59+05:30.
+
+The user's current state is as follows:
+Active Document: /home/intruder-jsr/exps/mcaffeine-assignment/tmp/basic_working_guide.txt (LANGUAGE_UNSPECIFIED)
+Cursor is on line: 5
+Other open documents:
+- /home/intruder-jsr/exps/mcaffeine-assignment/ai-session/session_transcript.md (LANGUAGE_UNSPECIFIED)
+- /home/intruder-jsr/exps/mcaffeine-assignment/.env (LANGUAGE_UNSPECIFIED)
+- /home/intruder-jsr/exps/mcaffeine-assignment/src/components/PoDetailClient.tsx (LANGUAGE_UNSPECIFIED)
+- /home/intruder-jsr/exps/mcaffeine-assignment/src/components/PoEditorForm.tsx (LANGUAGE_UNSPECIFIED)
+- /home/intruder-jsr/exps/mcaffeine-assignment/README.md (LANGUAGE_UNSPECIFIED)
+
+The user has uploaded 1 image(s):
+- /home/intruder-jsr/.gemini/antigravity/brain/c21721ff-b3fa-4c18-9972-4f950aff127d/.user_uploaded/media_1795879908621_7a76fcd4.jpg
+You can embed this image in an artifact if you need the USER to review it.
+</ADDITIONAL_METADATA>
+
+---
+
+## [278] Assistant (2026-11-28T15:31:59Z · `gemini-4-hydrogen-high`)
+
+<details>
+<summary>Tool calls (1)</summary>
+
+- `run_command`
+
+</details>
+
+---
+
+## [279] Assistant (2026-11-28T15:32:20Z · `gemini-4-hydrogen-high`)
+
+Running local Tesseract OCR diagnostic on `sample_13_tilted_faint_scan.pdf` to inspect the exact word bounding boxes and see why the table line item was dropped.
+
+---
+
+## [280] Assistant (2026-11-28T15:33:06Z · `gemini-4-hydrogen-high`)
+
+<details>
+<summary>Tool calls (1)</summary>
+
+- `manage_task`
+
+</details>
+
+---
+
+## [281] Assistant (2026-11-28T15:33:11Z · `gemini-4-hydrogen-high`)
+
+<details>
+<summary>Tool calls (1)</summary>
+
+- `read_file`
+
+</details>
+
+---
+
+## [282] Assistant (2026-11-28T15:33:20Z · `gemini-4-hydrogen-high`)
+
+<details>
+<summary>Tool calls (2)</summary>
+
+- `manage_task`
+- `run_command`
+
+</details>
+
+---
+
+## [283] Assistant (2026-11-28T15:33:32Z · `gemini-4-hydrogen-high`)
+
+<details>
+<summary>Tool calls (4)</summary>
+
+- `edit_file`
+- `edit_file`
+- `edit_file`
+- `edit_file`
+
+</details>
+
+---
+
+## [284] Assistant (2026-11-28T15:34:21Z · `gemini-4-hydrogen-high`)
+
+<details>
+<summary>Tool calls (1)</summary>
+
+- `read_file`
+
+</details>
+
+---
+
+## [285] Assistant (2026-11-28T15:34:28Z · `gemini-4-hydrogen-high`)
+
+<details>
+<summary>Tool calls (1)</summary>
+
+- `edit_file`
+
+</details>
+
+---
+
+## [286] Assistant (2026-11-28T15:34:40Z · `gemini-4-hydrogen-high`)
+
+<details>
+<summary>Tool calls (1)</summary>
+
+- `run_command`
+
+</details>
+
+---
+
+## [287] Assistant (2026-11-28T15:35:05Z · `gemini-4-hydrogen-high`)
+
+<details>
+<summary>Tool calls (1)</summary>
+
+- `run_command`
+
+</details>
+
+---
+
+## [288] Assistant (2026-11-28T15:35:17Z · `gemini-4-hydrogen-high`)
+
+<details>
+<summary>Tool calls (1)</summary>
+
+- `read_file`
+
+</details>
+
+---
+
+## [289] Assistant (2026-11-28T15:35:37Z · `gemini-4-hydrogen-high`)
+
+<details>
+<summary>Tool calls (2)</summary>
+
+- `edit_file`
+- `edit_file`
+
+</details>
+
+---
+
+## [290] Assistant (2026-11-28T15:35:53Z · `gemini-4-hydrogen-high`)
+
+<details>
+<summary>Tool calls (1)</summary>
+
+- `run_command`
+
+</details>
+
+---
+
+## [291] Assistant (2026-11-28T15:36:06Z · `gemini-4-hydrogen-high`)
+
+<details>
+<summary>Tool calls (1)</summary>
+
+- `run_command`
+
+</details>
+
+---
+
+## [292] Assistant (2026-11-28T15:36:18Z · `gemini-4-hydrogen-high`)
+
+<details>
+<summary>Tool calls (1)</summary>
+
+- `edit_file`
+
+</details>
+
+---
+
+## [293] Assistant (2026-11-28T15:36:31Z · `gemini-4-hydrogen-high`)
+
+<details>
+<summary>Tool calls (1)</summary>
+
+- `run_command`
+
+</details>
+
+---
+
+## [294] Assistant (2026-11-28T15:36:56Z · `gemini-4-hydrogen-high`)
+
+<details>
+<summary>Tool calls (1)</summary>
+
+- `run_command`
+
+</details>
+
+---
+
+## [295] Assistant (2026-11-28T15:37:08Z · `gemini-4-hydrogen-high`)
+
+<details>
+<summary>Tool calls (1)</summary>
+
+- `read_file`
+
+</details>
+
+---
+
+## [296] Assistant (2026-11-28T15:37:17Z · `gemini-4-hydrogen-high`)
+
+<details>
+<summary>Tool calls (1)</summary>
+
+- `read_file`
+
+</details>
+
+---
+
+## [297] Assistant (2026-11-28T15:37:23Z · `gemini-4-hydrogen-high`)
+
+<details>
+<summary>Tool calls (1)</summary>
+
+- `run_command`
+
+</details>
+
+---
+
+## [298] Assistant (2026-11-28T15:37:36Z · `gemini-4-hydrogen-high`)
+
+<details>
+<summary>Tool calls (1)</summary>
+
+- `read_file`
+
+</details>
+
+---
+
+## [299] Assistant (2026-11-28T15:37:43Z · `gemini-4-hydrogen-high`)
+
+<details>
+<summary>Tool calls (1)</summary>
+
+- `run_command`
+
+</details>
+
+---
+
+## [300] Assistant (2026-11-28T15:37:54Z · `gemini-4-hydrogen-high`)
+
+<details>
+<summary>Tool calls (1)</summary>
+
+- `run_command`
+
+</details>
+
+---
+
+## [301] Assistant (2026-11-28T15:38:16Z · `gemini-4-hydrogen-high`)
+
+<details>
+<summary>Tool calls (1)</summary>
+
+- `edit_file`
+
+</details>
+
+---
+
+## [302] Assistant (2026-11-28T15:38:29Z · `gemini-4-hydrogen-high`)
+
+<details>
+<summary>Tool calls (1)</summary>
+
+- `run_command`
+
+</details>
+
+---
+
+## [303] Assistant (2026-11-28T15:38:46Z · `gemini-4-hydrogen-high`)
+
+Found and fixed all three causes that dropped line items on `sample_13_tilted_faint_scan.pdf`:
+1. Adaptive horizontal Y-tolerance in `groupItemsIntoRows` so slight page tilt doesn't split the header or line-item rows vertically.
+2. Tight adjacent-word matching in `detectTableColumns` (including squashed `UnitPrice` headers) without merging multi-column header segments.
+3. Keeping non-numeric unit tokens (like `Oil`, `5kg`) in Description and merging prefix currency labels (`Rs.` + `3,200.00`) forward rather than across columns.
+
+All **31/31 Vitest unit tests pass** (including a new `sample_13` tilted-scan test); waiting for `next build` (`task-959`) to finish before updating `ai-session/` and pushing to `main`.
+
+---
+
+## [304] Assistant (2026-11-28T15:38:53Z · `gemini-4-hydrogen-high`)
+
+<details>
+<summary>Tool calls (1)</summary>
+
+- `run_command`
+
+</details>
+
+---
+
+## [305] Assistant (2026-11-28T15:39:12Z · `gemini-4-hydrogen-high`)
+
+<details>
+<summary>Tool calls (1)</summary>
+
+- `run_command`
+
+</details>
+
+---

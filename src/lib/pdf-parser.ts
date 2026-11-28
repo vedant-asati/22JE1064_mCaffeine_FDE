@@ -405,9 +405,10 @@ function extractLineItems(rows: TextRow[]): ParsedLineItem[] {
       }
     }
 
-    // Merge currency prefix/suffix with its number (e.g. "Rs." + "3,200.00") without merging distinct number columns
+    // Merge currency prefix + number ("Rs." + "3,200.00") or number + suffix ("3,200" + "/-") without merging across columns
     const numericCells: Array<{ x: number; rightX: number; text: string }> = [];
-    const currencyWordRe = /^(?:₹|rs\.?|inr|\/-)$/i;
+    const prefixCurrencyRe = /^(?:₹|rs\.?|inr)$/i;
+    const suffixCurrencyRe = /^(?:\/-|inr)$/i;
     for (const tok of numericTokens) {
       const txt = tok.str.trim();
       const rightX = tok.x + Math.max(tok.width, txt.length * 4);
@@ -415,7 +416,7 @@ function extractLineItems(rows: TextRow[]): ParsedLineItem[] {
       if (
         last &&
         tok.x - last.rightX <= 20 &&
-        (currencyWordRe.test(last.text.trim()) || currencyWordRe.test(txt))
+        (prefixCurrencyRe.test(last.text.trim()) || suffixCurrencyRe.test(txt))
       ) {
         last.text = `${last.text} ${txt}`;
         last.rightX = Math.max(last.rightX, rightX);
