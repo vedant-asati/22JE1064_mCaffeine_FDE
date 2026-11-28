@@ -90,7 +90,7 @@ export function DashboardClient({
   return (
     <div className="min-h-screen bg-slate-50">
       <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-4">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6">
           <div>
             <h1 className="text-lg font-bold text-slate-900">
               PEP Brands · Purchase Order Portal
@@ -129,7 +129,7 @@ export function DashboardClient({
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl space-y-5 px-6 py-6">
+      <main className="mx-auto max-w-7xl space-y-5 px-4 py-6 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap gap-2">
             {[
@@ -193,44 +193,50 @@ export function DashboardClient({
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[820px] text-left text-sm">
+              <table className="w-full text-left text-sm">
                 <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
                   <tr>
-                    <th className="px-4 py-3">PO Number</th>
-                    <th className="px-4 py-3">Date</th>
-                    <th className="px-4 py-3">Vendor</th>
-                    <th className="px-4 py-3 text-right">PO Total</th>
-                    <th className="px-4 py-3">Math Check</th>
-                    <th className="px-4 py-3">Method</th>
-                    <th className="px-4 py-3">Creator</th>
-                    <th className="px-4 py-3">Status</th>
-                    <th className="px-4 py-3 text-right">Action</th>
+                    <th className="whitespace-nowrap px-3 py-3">PO Number</th>
+                    <th className="whitespace-nowrap px-3 py-3">Date</th>
+                    <th className="px-3 py-3">Vendor</th>
+                    <th className="whitespace-nowrap px-3 py-3 text-right">PO Total</th>
+                    <th className="whitespace-nowrap px-3 py-3">Math Check</th>
+                    <th className="whitespace-nowrap px-3 py-3">Method</th>
+                    <th className="whitespace-nowrap px-3 py-3">Creator</th>
+                    <th className="whitespace-nowrap px-3 py-3">Status</th>
+                    <th className="sticky right-0 whitespace-nowrap bg-slate-50 px-3 py-3 text-right shadow-[-4px_0_6px_-4px_rgba(0,0,0,0.06)]">
+                      Action
+                    </th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {filtered.map((po) => (
-                    <tr key={po.id} className="hover:bg-slate-50/70">
-                      <td className="px-4 py-3 font-mono text-xs font-semibold text-slate-900">
-                        {po.poNumber}
+                    <tr key={po.id} className="group hover:bg-slate-50/70">
+                      <td className="whitespace-nowrap px-3 py-3 font-mono text-xs font-semibold text-slate-900">
+                        <Link href={`/pos/${po.id}`} className="hover:underline">
+                          {po.poNumber}
+                        </Link>
                       </td>
-                      <td className="px-4 py-3 text-xs text-slate-700">
+                      <td className="whitespace-nowrap px-3 py-3 text-xs text-slate-700">
                         {formatIsoToDisplayDate(po.poDate)}
                       </td>
-                      <td className="px-4 py-3 text-slate-800">
-                        <div>{po.vendorName}</div>
+                      <td className="max-w-[230px] px-3 py-3 text-slate-800">
+                        <div className="truncate" title={po.vendorName}>
+                          {po.vendorName}
+                        </div>
                         {po.status === "REJECTED" && po.rejectionReason && (
                           <div
                             title={po.rejectionReason}
-                            className="mt-0.5 max-w-xs truncate text-[11px] font-medium text-rose-700"
+                            className="mt-0.5 max-w-[215px] truncate text-[11px] font-medium text-rose-700"
                           >
                             Reason: {po.rejectionReason}
                           </div>
                         )}
                       </td>
-                      <td className="px-4 py-3 text-right font-semibold text-slate-900">
+                      <td className="whitespace-nowrap px-3 py-3 text-right font-semibold text-slate-900">
                         {formatPaiseToInr(po.documentTotalPaise)}
                       </td>
-                      <td className="px-4 py-3 text-xs">
+                      <td className="whitespace-nowrap px-3 py-3 text-xs">
                         {po.totalsMatch === true && (
                           <span className="inline-flex items-center gap-1 font-medium text-emerald-700">
                             <CheckCircle2 className="h-3.5 w-3.5" /> Match
@@ -247,10 +253,10 @@ export function DashboardClient({
                           </span>
                         )}
                       </td>
-                      <td className="px-4 py-3 text-xs font-medium text-slate-600">
+                      <td className="whitespace-nowrap px-3 py-3 text-xs font-medium text-slate-600">
                         {formatExtractionMethod(po.extractionMethod)}
                       </td>
-                      <td className="px-4 py-3 text-xs text-slate-700">
+                      <td className="whitespace-nowrap px-3 py-3 text-xs text-slate-700">
                         @{po.creatorUsername}
                         {po.creatorId === user.id && (
                           <span className="ml-1 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600">
@@ -258,13 +264,13 @@ export function DashboardClient({
                           </span>
                         )}
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="whitespace-nowrap px-3 py-3">
                         <StatusBadge status={po.status} />
                       </td>
-                      <td className="px-4 py-3 text-right">
+                      <td className="sticky right-0 whitespace-nowrap bg-white px-3 py-3 text-right shadow-[-4px_0_6px_-4px_rgba(0,0,0,0.06)] group-hover:bg-slate-50">
                         <Link
                           href={`/pos/${po.id}`}
-                          className="rounded-md border border-slate-300 px-3 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                          className="rounded-md border border-slate-300 bg-white px-3 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100"
                         >
                           Open
                         </Link>
