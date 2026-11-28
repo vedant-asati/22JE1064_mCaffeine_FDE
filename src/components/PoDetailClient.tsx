@@ -54,6 +54,7 @@ interface PoDetailProps {
     }>;
     history: Array<{
       id: string;
+      actorId: string;
       actorUsername: string;
       action: string;
       fromStatus: string | null;
@@ -74,6 +75,9 @@ export function PoDetailClient({ user, detail }: PoDetailProps) {
   const [savedNotice, setSavedNotice] = useState("");
   const [rejectReason, setRejectReason] = useState("");
   const [approveRemark, setApproveRemark] = useState("");
+  const [confirmDecision, setConfirmDecision] = useState<"APPROVE" | "REJECT" | null>(
+    null
+  );
 
   const isOwner = po.creatorId === user.id;
   const isCreator = user.roles.includes("CREATOR");
@@ -218,6 +222,11 @@ export function PoDetailClient({ user, detail }: PoDetailProps) {
               </div>
               <p className="text-xs text-slate-500">
                 Created by @{po.creatorUsername} ({po.creatorDisplayName})
+                {isOwner && (
+                  <span className="ml-1.5 rounded bg-slate-200 px-1.5 py-0.5 text-[10px] font-semibold text-slate-700">
+                    You
+                  </span>
+                )}
               </p>
             </div>
           </div>
@@ -398,14 +407,46 @@ export function PoDetailClient({ user, detail }: PoDetailProps) {
                           placeholder="e.g. Verified rates against contract"
                           className="mt-1.5 w-full rounded-lg border border-emerald-300 bg-white px-3 py-2 text-sm"
                         />
-                        <button
-                          type="button"
-                          disabled={busy}
-                          onClick={handleApprove}
-                          className="mt-3 w-full rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-50"
-                        >
-                          {busy ? "Processing..." : "Approve Purchase Order"}
-                        </button>
+                        {confirmDecision === "APPROVE" ? (
+                          <div className="mt-3 space-y-2 rounded-lg border border-emerald-300 bg-white p-2.5">
+                            <p className="text-xs font-semibold text-emerald-900">
+                              Confirm final approval? Approved POs are locked permanently.
+                            </p>
+                            <div className="flex gap-2">
+                              <button
+                                type="button"
+                                disabled={busy}
+                                onClick={async () => {
+                                  await handleApprove();
+                                  setConfirmDecision(null);
+                                }}
+                                className="flex-1 rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800 disabled:opacity-50"
+                              >
+                                {busy ? "Processing..." : "Confirm Approve"}
+                              </button>
+                              <button
+                                type="button"
+                                disabled={busy}
+                                onClick={() => setConfirmDecision(null)}
+                                className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                              >
+                                Cancel
+                              </button>
+                            </div>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            disabled={busy}
+                            onClick={() => {
+                              setErrorMsg("");
+                              setConfirmDecision("APPROVE");
+                            }}
+                            className="mt-3 w-full rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-50"
+                          >
+                            Approve Purchase Order
+                          </button>
+                        )}
                       </div>
 
                       <div className="rounded-lg border border-rose-200 bg-rose-50/40 p-4">
@@ -419,14 +460,52 @@ export function PoDetailClient({ user, detail }: PoDetailProps) {
                           placeholder="e.g. Unit price does not match vendor quote"
                           className="mt-1.5 w-full rounded-lg border border-rose-300 bg-white px-3 py-2 text-sm"
                         />
-                        <button
-                          type="button"
-                          disabled={busy}
-                          onClick={handleReject}
-                          className="mt-3 w-full rounded-lg bg-rose-700 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-800 disabled:opacity-50"
-                        >
-                          {busy ? "Processing..." : "Reject Purchase Order"}
-                        </button>
+                        {confirmDecision === "REJECT" ? (
+                          <div className="mt-3 space-y-2 rounded-lg border border-rose-300 bg-white p-2.5">
+                            <p className="text-xs font-semibold text-rose-900">
+                              Confirm rejecting this PO back to the creator?
+                            </p>
+                            <div className="flex gap-2">
+                              <button
+                                type="button"
+                                disabled={busy}
+                                onClick={async () => {
+                                  await handleReject();
+                                  setConfirmDecision(null);
+                                }}
+                                className="flex-1 rounded-lg bg-rose-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-800 disabled:opacity-50"
+                              >
+                                {busy ? "Processing..." : "Confirm Reject"}
+                              </button>
+                              <button
+                                type="button"
+                                disabled={busy}
+                                onClick={() => setConfirmDecision(null)}
+                                className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                              >
+                                Cancel
+                              </button>
+                            </div>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            disabled={busy}
+                            onClick={() => {
+                              if (!rejectReason.trim()) {
+                                setErrorMsg(
+                                  "Please enter a rejection reason before rejecting."
+                                );
+                                return;
+                              }
+                              setErrorMsg("");
+                              setConfirmDecision("REJECT");
+                            }}
+                            className="mt-3 w-full rounded-lg bg-rose-700 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-800 disabled:opacity-50"
+                          >
+                            Reject Purchase Order
+                          </button>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -450,7 +529,12 @@ export function PoDetailClient({ user, detail }: PoDetailProps) {
                       by{" "}
                       <span className="font-mono font-semibold text-slate-700">
                         @{entry.actorUsername}
-                      </span>{" "}
+                      </span>
+                      {entry.actorId === user.id && (
+                        <span className="ml-1 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600">
+                          You
+                        </span>
+                      )}{" "}
                       <span className="text-slate-500">
                         ({entry.fromStatus ? `${entry.fromStatus} → ` : ""}
                         {entry.toStatus})

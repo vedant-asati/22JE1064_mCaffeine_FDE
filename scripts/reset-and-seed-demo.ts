@@ -36,7 +36,7 @@ async function main() {
       status: "APPROVED" as const,
       rejectionReason: null,
       history: [
-        { actor: creator1, action: "CREATED", from: null, to: "DRAFT", remark: "Created via text_layer" },
+        { actor: creator1, action: "CREATED", from: null, to: "DRAFT", remark: "Draft created from PDF text extraction" },
         { actor: creator1, action: "SUBMITTED", from: "DRAFT", to: "SUBMITTED", remark: "Submitted for approval" },
         { actor: approver1, action: "APPROVED", from: "SUBMITTED", to: "APPROVED", remark: "Verified against aroma contract rates" },
       ],
@@ -47,7 +47,7 @@ async function main() {
       status: "SUBMITTED" as const,
       rejectionReason: null,
       history: [
-        { actor: creator2, action: "CREATED", from: null, to: "DRAFT", remark: "Created via text_layer" },
+        { actor: creator2, action: "CREATED", from: null, to: "DRAFT", remark: "Draft created from PDF text extraction" },
         { actor: creator2, action: "SUBMITTED", from: "DRAFT", to: "SUBMITTED", remark: "Submitted for approval" },
       ],
     },
@@ -57,7 +57,7 @@ async function main() {
       status: "REJECTED" as const,
       rejectionReason: "Unit rate ₹22.00 exceeds approved Q4 rate card (₹19.50).",
       history: [
-        { actor: creator1, action: "CREATED", from: null, to: "DRAFT", remark: "Created via text_layer" },
+        { actor: creator1, action: "CREATED", from: null, to: "DRAFT", remark: "Draft created from PDF text extraction" },
         { actor: creator1, action: "SUBMITTED", from: "DRAFT", to: "SUBMITTED", remark: "Submitted for approval" },
         {
           actor: approver1,

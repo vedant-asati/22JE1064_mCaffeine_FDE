@@ -120,13 +120,11 @@ export function DashboardClient({
                   ]
                 : []),
               ...(isCreator
-                ? [
-                    { id: "DRAFT", label: "Drafts" },
-                    { id: "REJECTED", label: "Rejected" },
-                  ]
+                ? [{ id: "DRAFT", label: "Drafts" }]
                 : []),
               { id: "SUBMITTED", label: "Submitted" },
               { id: "APPROVED", label: "Approved" },
+              { id: "REJECTED", label: "Rejected" },
             ].map((tab) => (
               <button
                 key={tab.id}

@@ -436,6 +436,13 @@ export async function createPurchaseOrderForUser(
         );
       }
 
+      const methodLabel =
+        input.extractionMethod === "text_layer"
+          ? "Draft created from PDF text extraction"
+          : input.extractionMethod === "ocr_gemini"
+          ? "Draft created via OCR extraction"
+          : "Draft created via manual entry";
+
       await tx.insert(poActionHistory).values({
         poId: inserted.id,
         actorId: user.id,
@@ -443,7 +450,7 @@ export async function createPurchaseOrderForUser(
         action: "CREATED",
         fromStatus: null,
         toStatus: "DRAFT",
-        remark: `Created via ${input.extractionMethod ?? "manual"}`,
+        remark: methodLabel,
       });
 
       return inserted.id;
