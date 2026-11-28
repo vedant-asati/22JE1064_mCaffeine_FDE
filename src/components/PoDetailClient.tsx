@@ -603,14 +603,14 @@ export function PoDetailClient({ user, detail, initialError }: PoDetailProps) {
                   >
                     <div>
                       <p className="font-semibold">
-                        Replacement PDF ready ({stagedReplacement.extractionMethod})
+                        Replacement PDF ready ({formatExtractionMethod(stagedReplacement.extractionMethod)})
                       </p>
                       <p className="mt-0.5">
                         {stagedReplacement.duplicateFile
                           ? `${stagedReplacement.duplicateError} (Saving will be blocked if this file belongs to another PO.)`
                           : stagedReplacement.readable
                           ? "Extracted values are ready. Apply them to overwrite the form, or keep your manual edits."
-                          : "Replacement PDF could not be read automatically. Preview it on the right and edit manually."}
+                          : "No usable text layer found. Run Local OCR, try AI OCR (if enabled), or preview on the right and edit manually."}
                       </p>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">

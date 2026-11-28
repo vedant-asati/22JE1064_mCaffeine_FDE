@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { AlertTriangle, CheckCircle2, Plus, Trash2 } from "lucide-react";
 import {
   computeExpectedLineTotalPaise,
@@ -35,7 +35,9 @@ interface PoEditorFormProps {
   initial: PoEditorInitialValues;
   duplicateFileError?: string;
   duplicatePoError?: string;
+  unreadableTitle?: string;
   unreadableNotice?: string;
+  unreadableActions?: ReactNode;
   submitLabel: string;
   submitAndSendLabel?: string;
   canSubmitDirectly?: boolean;
@@ -62,7 +64,9 @@ export function PoEditorForm({
   initial,
   duplicateFileError,
   duplicatePoError,
+  unreadableTitle,
   unreadableNotice,
+  unreadableActions,
   submitLabel,
   submitAndSendLabel = "Save & Submit for Approval",
   canSubmitDirectly = true,
@@ -167,9 +171,18 @@ export function PoEditorForm({
       {unreadableNotice && (
         <div className="flex items-start gap-3 rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
           <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
-          <div>
-            <p className="font-semibold">Automatic PDF reading unavailable</p>
-            <p className="mt-0.5">{unreadableNotice}</p>
+          <div className="flex-1 space-y-2.5">
+            <div>
+              <p className="font-semibold">
+                {unreadableTitle ?? "Automatic PDF reading unavailable"}
+              </p>
+              <p className="mt-0.5">{unreadableNotice}</p>
+            </div>
+            {unreadableActions && (
+              <div className="flex flex-wrap items-center gap-2.5 pt-0.5">
+                {unreadableActions}
+              </div>
+            )}
           </div>
         </div>
       )}

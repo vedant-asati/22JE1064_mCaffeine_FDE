@@ -4455,3 +4455,97 @@ All **31/31 Vitest unit tests pass** (including a new `sample_13` tilted-scan te
 </details>
 
 ---
+
+## [306] Assistant (2026-11-28T15:39:35Z · `gemini-4-hydrogen-high`)
+
+Found and fixed the bug behind `Line Items (0)` on `sample_13_tilted_faint_scan.pdf`! Inspecting the exact Tesseract word boxes revealed four subtle issues happening together:
+
+1. **Tilted row splitting (`groupItemsIntoRows` in [pdf-parser.ts](file:///home/intruder-jsr/exps/mcaffeine-assignment/src/lib/pdf-parser.ts#L85-L111)):** Because the scan tilts upward slightly right (`y = 608.4` on the left vs `617.2` on the right), the old flat `<= 6pt` tolerance split both the header row and the `MC-701` data row into two rows. Switched to an adaptive tolerance scaling gently with horizontal distance (`5.5 + min(8, dx * 0.035)`), keeping tilted rows together while still separating vertically stacked wrapped descriptions.
+2. **Squashed `"UnitPrice"` + wide segment header overlap (`detectTableColumns` in [pdf-parser.ts](file:///home/intruder-jsr/exps/mcaffeine-assignment/src/lib/pdf-parser.ts#L260-L324)):** Matched `compact` (`"unitprice"`) and replaced whole-row segment matching with individual tokens + tight adjacent two-word pairs (`gap <= 10px`), preventing `"SKU Description ..."` from shifting `descLeft` over `SKU`.
+3. **Near-Qty description tokens (`extractLineItems` in [pdf-parser.ts](file:///home/intruder-jsr/exps/mcaffeine-assignment/src/lib/pdf-parser.ts#L392-L406)):** Non-numeric words near the `Qty` edge (like `"Oil"` and `"5kg"`) now stay in `Description` instead of polluting `Qty`.
+4. **Forward currency-prefix grouping (`lines 408-425`):** Merged prefix currency tokens (`"Rs."` + `"3,200.00"`) forward into one cell for column assignment without letting `"Rs."` pull backward into `"10"`.
+
+### Verified & Deployed
+- **Tests & Build (`task-959`):** `npx tsc --noEmit && npm test && npm run build` exited `0` — all **31/31 Vitest tests pass** (including a new regression test in [auth-and-rules.test.ts](file:///home/intruder-jsr/exps/mcaffeine-assignment/tests/auth-and-rules.test.ts#L141-L195) using the exact `sample_13_tilted_faint_scan.pdf` Tesseract boxes -> `MC-701`, `"Cardamom Essential Oil 5kg"`, `qty: 10`, `₹3,200.00`, `₹32,000.00`).
+- **Transcript & Push:** Refreshed [ai-session/session_transcript.md](file:///home/intruder-jsr/exps/mcaffeine-assignment/ai-session/session_transcript.md) (`305` entries, `0` secret leaks) and pushed commit `0a3e536` to `main`.
+
+Give Vercel ~30–40 seconds to finish deploying `0a3e536`, then refresh https://mcaffeine-assignment.vercel.app/pos/new and test **"Run Local OCR (In-browser)"** on `sample_13_tilted_faint_scan.pdf` again!
+
+---
+
+## [307] User (2026-11-28T15:35:09Z)
+
+<USER_REQUEST>
+also. middle highlighted warning is in much focus but not specifying about ocr/gemini thing.
+</USER_REQUEST>
+<ADDITIONAL_METADATA>
+The current local time is: 2026-11-28T21:05:09+05:30.
+
+The user's current state is as follows:
+Active Document: /home/intruder-jsr/exps/mcaffeine-assignment/tmp/basic_working_guide.txt (LANGUAGE_UNSPECIFIED)
+Cursor is on line: 5
+Other open documents:
+- /home/intruder-jsr/exps/mcaffeine-assignment/ai-session/session_transcript.md (LANGUAGE_UNSPECIFIED)
+- /home/intruder-jsr/exps/mcaffeine-assignment/.env (LANGUAGE_UNSPECIFIED)
+- /home/intruder-jsr/exps/mcaffeine-assignment/src/components/PoDetailClient.tsx (LANGUAGE_UNSPECIFIED)
+- /home/intruder-jsr/exps/mcaffeine-assignment/src/components/PoEditorForm.tsx (LANGUAGE_UNSPECIFIED)
+- /home/intruder-jsr/exps/mcaffeine-assignment/README.md (LANGUAGE_UNSPECIFIED)
+
+The user has uploaded 1 image(s):
+- /home/intruder-jsr/.gemini/antigravity/brain/c21721ff-b3fa-4c18-9972-4f950aff127d/.user_uploaded/media_1795880037870_4f4ab1d9.jpg
+You can embed this image in an artifact if you need the USER to review it.
+</ADDITIONAL_METADATA>
+
+---
+
+## [308] Assistant (2026-11-28T15:39:44Z · `gemini-4-hydrogen-high`)
+
+<details>
+<summary>Tool calls (2)</summary>
+
+- `read_file`
+- `read_file`
+
+</details>
+
+---
+
+## [309] Assistant (2026-11-28T15:39:53Z · `gemini-4-hydrogen-high`)
+
+<details>
+<summary>Tool calls (2)</summary>
+
+- `read_file`
+- `read_file`
+
+</details>
+
+---
+
+## [310] Assistant (2026-11-28T15:40:01Z · `gemini-4-hydrogen-high`)
+
+<details>
+<summary>Tool calls (7)</summary>
+
+- `edit_file`
+- `edit_file`
+- `edit_file`
+- `edit_file`
+- `edit_file`
+- `edit_file`
+- `edit_file`
+
+</details>
+
+---
+
+## [311] Assistant (2026-11-28T15:40:28Z · `gemini-4-hydrogen-high`)
+
+<details>
+<summary>Tool calls (1)</summary>
+
+- `run_command`
+
+</details>
+
+---

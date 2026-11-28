@@ -327,14 +327,71 @@ export function NewPoClient() {
       }
     : null;
 
+  const ocrTitle =
+    parsed?.extractionMethod === "ocr_tesseract"
+      ? "Extracted via Local Browser OCR — Verify Before Submitting"
+      : parsed?.extractionMethod === "ocr_gemini"
+      ? "Extracted via Gemini AI OCR — Verify Before Submitting"
+      : parsed && !parsed.readable
+      ? "Text layer unavailable — fill manually or run OCR / Gemini AI"
+      : undefined;
+
   const ocrBanner =
     parsed?.extractionMethod === "ocr_tesseract"
-      ? "PDF text layer was unreadable — extracted locally in your browser via Tesseract OCR. Please verify every number against the PDF preview."
+      ? "Private local OCR finished in your browser. Verify all numbers and line items against the PDF preview — or try Gemini AI OCR if anything is missing."
       : parsed?.extractionMethod === "ocr_gemini"
-      ? "Extracted via Gemini AI OCR — please verify every number against the PDF preview before submitting."
+      ? "Extracted visually via Gemini AI OCR. Verify every line item and total against the PDF preview before submitting."
       : parsed && !parsed.readable
-      ? parsed.unreadableReason
+      ? `${parsed.unreadableReason} Enter details manually below, or use Local Browser OCR (private, in-browser) or Gemini AI OCR.`
       : undefined;
+
+  const showOcrActionControls =
+    parsed && parsed.extractionMethod !== "text_layer" && !parsed.duplicateFile;
+
+  const ocrActionButtons = showOcrActionControls ? (
+    <>
+      {selectedFile && (
+        <button
+          type="button"
+          disabled={ocrRunning || aiRunning || saving}
+          onClick={handleRunLocalOcr}
+          title="Runs Tesseract OCR locally in your browser (no external upload)"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-100 disabled:opacity-50"
+        >
+          {ocrRunning && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+          {ocrRunning
+            ? statusMessage || "Running Local OCR..."
+            : parsed?.extractionMethod === "ocr_tesseract"
+            ? "Re-run Local OCR (In-browser)"
+            : "Run Local OCR (In-browser)"}
+        </button>
+      )}
+      {aiOcrEnabled ? (
+        <button
+          type="button"
+          disabled={ocrRunning || aiRunning || saving}
+          onClick={handleRetryWithAi}
+          title="Sends this PDF to Google Gemini API for structured OCR extraction"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-300 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-800 hover:bg-indigo-100 disabled:opacity-50"
+        >
+          {aiRunning ? (
+            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+          ) : (
+            <Sparkles className="h-3.5 w-3.5" />
+          )}
+          {aiRunning
+            ? "Running AI OCR..."
+            : parsed?.extractionMethod === "ocr_gemini"
+            ? "Re-run AI OCR (Gemini)"
+            : "Retry with AI OCR (Gemini)"}
+        </button>
+      ) : (
+        <span className="text-[11px] font-medium text-amber-800/80">
+          AI OCR (Gemini) is disabled by admin — use Local OCR or manual entry.
+        </span>
+      )}
+    </>
+  ) : null;
 
   return (
     <div className="min-h-screen bg-slate-50 px-4 py-6 sm:px-6">
@@ -426,47 +483,7 @@ export function NewPoClient() {
               </div>
 
               <div className="flex flex-wrap items-center gap-3">
-                {parsed.extractionMethod !== "text_layer" &&
-                  !parsed.duplicateFile &&
-                  selectedFile && (
-                    <button
-                      type="button"
-                      disabled={ocrRunning || aiRunning || saving}
-                      onClick={handleRunLocalOcr}
-                      title="Runs Tesseract OCR locally in your browser (no external upload)"
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-100 disabled:opacity-50"
-                    >
-                      {ocrRunning && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                      {ocrRunning
-                        ? statusMessage || "Running Local OCR..."
-                        : "Run Local OCR (In-browser)"}
-                    </button>
-                  )}
-                {parsed.extractionMethod !== "text_layer" &&
-                  !parsed.duplicateFile &&
-                  aiOcrEnabled && (
-                    <button
-                      type="button"
-                      disabled={ocrRunning || aiRunning || saving}
-                      onClick={handleRetryWithAi}
-                      title="Sends this PDF to Google Gemini API for structured OCR extraction"
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-300 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-800 hover:bg-indigo-100 disabled:opacity-50"
-                    >
-                      {aiRunning ? (
-                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                      ) : (
-                        <Sparkles className="h-3.5 w-3.5" />
-                      )}
-                      {aiRunning ? "Running AI OCR..." : "Retry with AI OCR (Gemini)"}
-                    </button>
-                  )}
-                {parsed.extractionMethod !== "text_layer" &&
-                  !parsed.duplicateFile &&
-                  !aiOcrEnabled && (
-                    <span className="text-[11px] text-slate-500">
-                      AI OCR disabled by admin
-                    </span>
-                  )}
+                {ocrActionButtons}
                 <button
                   type="button"
                   onClick={resetToUpload}
@@ -490,7 +507,9 @@ export function NewPoClient() {
                       ? parsed.duplicateError
                       : undefined
                   }
+                  unreadableTitle={ocrTitle}
                   unreadableNotice={ocrBanner}
+                  unreadableActions={ocrActionButtons}
                   submitLabel="Save as Draft"
                   busy={saving || aiRunning || ocrRunning}
                   serverError={saveError}
