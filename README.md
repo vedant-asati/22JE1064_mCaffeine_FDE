@@ -4,6 +4,7 @@
 - **Admission Number:** `22JE1064`
 - **Live URL:** https://mcaffeine-assignment.vercel.app
 - **Repository:** https://github.com/vedant-asati/22JE1064_mCaffeine_FDE
+- **Video Demo (2m 22s E2E Walkthrough):** [`docs/demo_walkthrough.mp4`](./docs/demo_walkthrough.mp4) ([Watch on GitHub](https://github.com/vedant-asati/22JE1064_mCaffeine_FDE/blob/main/docs/demo_walkthrough.mp4))
 - **AI Session Transcript:** [`ai-session/session_transcript.md`](./ai-session/session_transcript.md) *(built with Google Antigravity agentic coding; no inline Copilot autocomplete used)*
 
 ---
@@ -56,7 +57,7 @@ npm run db:seed
 npm run storage:cors
 npm run db:demo
 
-# 4. Run unit & PDF fixture tests (28 tests) and start dev server
+# 4. Run unit & PDF fixture tests (32 tests) and start dev server
 npm test
 npm run dev
 ```
@@ -143,7 +144,9 @@ sequenceDiagram
 
 ---
 
-## Live Portal Screenshots
+## Live Portal Demo & Screenshots
+
+> **Full End-to-End Video Demo (`02:22`):** [`docs/demo_walkthrough.mp4`](./docs/demo_walkthrough.mp4) ([GitHub link](https://github.com/vedant-asati/22JE1064_mCaffeine_FDE/blob/main/docs/demo_walkthrough.mp4)) — demonstrates 1-click quick-fill login, Rejected PO PDF replacement (`v1` → `v2`) & approval lock, Local Browser OCR + Gemini AI OCR fallback on garbled/scanned POs, and SHA-256 duplicate prevention.
 
 <table>
   <tr>

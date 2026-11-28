@@ -7,7 +7,7 @@
 
 ---
 
-## [1] User (2026-11-28T09:59:24Z)
+## [1] User (2026-11-28T09:59:24ZZ)
 
 <USER_REQUEST>
 pls see @[/home/intruder-jsr/exps/mcaffeine-assignment/tmp/basic_working_guide.txt] 
@@ -30,7 +30,7 @@ The user changed setting `Model Selection` from None to Gemini 4 Hydrogen (High)
 
 ---
 
-## [2] Assistant (2026-11-28T09:59:24Z · `gemini-4-hydrogen-high`)
+## [2] Assistant (2026-11-28T09:59:24ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (2)</summary>
@@ -42,7 +42,7 @@ The user changed setting `Model Selection` from None to Gemini 4 Hydrogen (High)
 
 ---
 
-## [3] Assistant (2026-11-28T09:59:29Z · `gemini-4-hydrogen-high`)
+## [3] Assistant (2026-11-28T09:59:29ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -53,7 +53,7 @@ The user changed setting `Model Selection` from None to Gemini 4 Hydrogen (High)
 
 ---
 
-## [4] Assistant (2026-11-28T09:59:32Z · `gemini-4-hydrogen-high`)
+## [4] Assistant (2026-11-28T09:59:32ZZ · `gemini-4-hydrogen-high`)
 
 I've read [basic_working_guide.txt](file:///home/intruder-jsr/exps/mcaffeine-assignment/tmp/basic_working_guide.txt) and will follow these guidelines throughout the project:
 
@@ -66,7 +66,7 @@ I also noticed [PEP Brands FDE Technical Assignment.pdf](file:///home/intruder-j
 
 ---
 
-## [5] User (2026-11-28T09:59:38Z)
+## [5] User (2026-11-28T09:59:38ZZ)
 
 <USER_REQUEST>
 pls now see @[tmp/PEP Brands FDE Technical Assignment.pdf] 
@@ -86,7 +86,7 @@ The user has mentioned some items in the form @[ITEM]. Here is extra information
 
 ---
 
-## [6] Assistant (2026-11-28T09:59:39Z · `gemini-4-hydrogen-high`)
+## [6] Assistant (2026-11-28T09:59:39ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -97,7 +97,7 @@ The user has mentioned some items in the form @[ITEM]. Here is extra information
 
 ---
 
-## [7] Assistant (2026-11-28T09:59:43Z · `gemini-4-hydrogen-high`)
+## [7] Assistant (2026-11-28T09:59:43ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -108,7 +108,7 @@ The user has mentioned some items in the form @[ITEM]. Here is extra information
 
 ---
 
-## [8] Assistant (2026-11-28T09:59:51Z · `gemini-4-hydrogen-high`)
+## [8] Assistant (2026-11-28T09:59:51ZZ · `gemini-4-hydrogen-high`)
 
 I've reviewed [PEP Brands FDE Technical Assignment.pdf](file:///home/intruder-jsr/exps/mcaffeine-assignment/tmp/PEP%20Brands%20FDE%20Technical%20Assignment.pdf). Before finalizing the multidimensional plan (`docs/2026-11-28_1530_architecture_plan.md`) and initializing the repo, please clarify the following:
 
@@ -135,7 +135,7 @@ Once you confirm these, I'll write the full multidimensional plan (architecture,
 
 ---
 
-## [9] User (2026-11-28T10:17:03Z)
+## [9] User (2026-11-28T10:17:03ZZ)
 
 <USER_REQUEST>
 1. Admission No: 22JE1064
@@ -158,7 +158,7 @@ The user has mentioned some items in the form @[ITEM]. Here is extra information
 
 ---
 
-## [10] Assistant (2026-11-28T10:17:03Z · `gemini-4-hydrogen-high`)
+## [10] Assistant (2026-11-28T10:17:03ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (5)</summary>
@@ -173,7 +173,7 @@ The user has mentioned some items in the form @[ITEM]. Here is extra information
 
 ---
 
-## [11] Assistant (2026-11-28T10:17:24Z · `gemini-4-hydrogen-high`)
+## [11] Assistant (2026-11-28T10:17:24ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (6)</summary>
@@ -189,7 +189,7 @@ The user has mentioned some items in the form @[ITEM]. Here is extra information
 
 ---
 
-## [12] Assistant (2026-11-28T10:17:48Z · `gemini-4-hydrogen-high`)
+## [12] Assistant (2026-11-28T10:17:48ZZ · `gemini-4-hydrogen-high`)
 
 I located all four sample PDFs in [tmp/FDE_Assignment](file:///home/intruder-jsr/exps/mcaffeine-assignment/tmp/FDE_Assignment) and inspected them:
 - `sample_1_digital.pdf`: Clean digital PO (`PO-2026-001`, `15-11-2026`, Indian currency `₹2,54,200.00`, and a multi-line description on `MC-027`).
@@ -238,7 +238,7 @@ Once you pick Option A / B / C, I will write the full multidimensional plan unde
 
 ---
 
-## [13] User (2026-11-28T10:28:35Z)
+## [13] User (2026-11-28T10:28:35ZZ)
 
 <USER_REQUEST>
 pls see /home/intruder-jsr/exps/ai-text-extraction
@@ -253,7 +253,7 @@ The current local time is: 2026-11-28T15:58:35+05:30.
 
 ---
 
-## [14] Assistant (2026-11-28T10:28:35Z · `gemini-4-hydrogen-high`)
+## [14] Assistant (2026-11-28T10:28:35ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (2)</summary>
@@ -265,7 +265,7 @@ The current local time is: 2026-11-28T15:58:35+05:30.
 
 ---
 
-## [15] Assistant (2026-11-28T10:28:53Z · `gemini-4-hydrogen-high`)
+## [15] Assistant (2026-11-28T10:28:53ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (3)</summary>
@@ -278,7 +278,7 @@ The current local time is: 2026-11-28T15:58:35+05:30.
 
 ---
 
-## [16] Assistant (2026-11-28T10:28:59Z · `gemini-4-hydrogen-high`)
+## [16] Assistant (2026-11-28T10:28:59ZZ · `gemini-4-hydrogen-high`)
 
 Here is what the assignment doc says about using an AI model like Gemini:
 
@@ -298,7 +298,7 @@ Once you confirm, I'll lock the plan, initialize git + `.gitignore` + `.env.exam
 
 ---
 
-## [17] User (2026-11-28T10:37:06Z)
+## [17] User (2026-11-28T10:37:06ZZ)
 
 <USER_REQUEST>
 @[Quote] i want to understand what are the issues using ai here.
@@ -314,7 +314,7 @@ The user has mentioned some items in the form @[ITEM]. Here is extra information
 
 ---
 
-## [18] Assistant (2026-11-28T10:37:07Z · `gemini-4-hydrogen-high`)
+## [18] Assistant (2026-11-28T10:37:07ZZ · `gemini-4-hydrogen-high`)
 
 Here are the core engineering, financial, and compliance issues with using an AI model (like Gemini) to read Purchase Orders—all likely interview topics:
 
@@ -343,7 +343,7 @@ Whenever you're ready to start building:
 
 ---
 
-## [19] User (2026-11-28T10:41:39Z)
+## [19] User (2026-11-28T10:41:39ZZ)
 
 <USER_REQUEST>
 and what about if we use tesseract, search on web for its usefulness for english docs(there may be other langs also, see the doc).
@@ -355,7 +355,7 @@ The current local time is: 2026-11-28T16:11:39+05:30.
 
 ---
 
-## [20] User (2026-11-28T10:42:15Z)
+## [20] User (2026-11-28T10:42:15ZZ)
 
 <USER_REQUEST>
 and what about if we use tesseract, search on web for its usefulness for english docs(there may be other langs also, see the doc).
@@ -367,7 +367,7 @@ The current local time is: 2026-11-28T16:12:15+05:30.
 
 ---
 
-## [21] Assistant (2026-11-28T10:42:15Z · `gemini-4-hydrogen-high`)
+## [21] Assistant (2026-11-28T10:42:15ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (4)</summary>
@@ -381,7 +381,7 @@ The current local time is: 2026-11-28T16:12:15+05:30.
 
 ---
 
-## [22] Assistant (2026-11-28T10:42:33Z · `gemini-4-hydrogen-high`)
+## [22] Assistant (2026-11-28T10:42:33ZZ · `gemini-4-hydrogen-high`)
 
 I checked [extract.py](file:///home/intruder-jsr/exps/ai-text-extraction/scripts/extract.py) and researched Tesseract on English invoices/POs:
 
@@ -412,7 +412,7 @@ To lock in the multidimensional plan and start scaffolding right now, please con
 
 ---
 
-## [23] User (2026-11-28T10:49:46Z)
+## [23] User (2026-11-28T10:49:46ZZ)
 
 <USER_REQUEST>
 yeah. deadline is approaching :), but we'll still be careful while buiding.
@@ -428,7 +428,7 @@ The current local time is: 2026-11-28T16:19:46+05:30.
 
 ---
 
-## [24] Assistant (2026-11-28T10:49:46Z · `gemini-4-hydrogen-high`)
+## [24] Assistant (2026-11-28T10:49:46ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (5)</summary>
@@ -443,7 +443,7 @@ The current local time is: 2026-11-28T16:19:46+05:30.
 
 ---
 
-## [25] Assistant (2026-11-28T10:50:40Z · `gemini-4-hydrogen-high`)
+## [25] Assistant (2026-11-28T10:50:40ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (2)</summary>
@@ -455,7 +455,7 @@ The current local time is: 2026-11-28T16:19:46+05:30.
 
 ---
 
-## [26] Assistant (2026-11-28T10:51:04Z · `gemini-4-hydrogen-high`)
+## [26] Assistant (2026-11-28T10:51:04ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (7)</summary>
@@ -472,7 +472,7 @@ The current local time is: 2026-11-28T16:19:46+05:30.
 
 ---
 
-## [27] Assistant (2026-11-28T10:51:27Z · `gemini-4-hydrogen-high`)
+## [27] Assistant (2026-11-28T10:51:27ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (2)</summary>
@@ -484,7 +484,7 @@ The current local time is: 2026-11-28T16:19:46+05:30.
 
 ---
 
-## [28] Assistant (2026-11-28T10:51:48Z · `gemini-4-hydrogen-high`)
+## [28] Assistant (2026-11-28T10:51:48ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (6)</summary>
@@ -500,7 +500,7 @@ The current local time is: 2026-11-28T16:19:46+05:30.
 
 ---
 
-## [29] User (2026-11-28T10:52:12Z)
+## [29] User (2026-11-28T10:52:12ZZ)
 
 <USER_REQUEST>
 pls first create a detailed plan.
@@ -511,7 +511,7 @@ The current local time is: 2026-11-28T16:22:12+05:30.
 
 ---
 
-## [30] Assistant (2026-11-28T10:52:25Z · `gemini-4-hydrogen-high`)
+## [30] Assistant (2026-11-28T10:52:25ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (2)</summary>
@@ -523,7 +523,7 @@ The current local time is: 2026-11-28T16:22:12+05:30.
 
 ---
 
-## [31] Assistant (2026-11-28T10:52:46Z · `gemini-4-hydrogen-high`)
+## [31] Assistant (2026-11-28T10:52:46ZZ · `gemini-4-hydrogen-high`)
 
 I've written the detailed multidimensional plan to [2026-11-28_1620_architecture_plan.md](file:///home/intruder-jsr/exps/mcaffeine-assignment/docs/2026-11-28_1620_architecture_plan.md) alongside [.gitignore](file:///home/intruder-jsr/exps/mcaffeine-assignment/.gitignore) and [.env.example](file:///home/intruder-jsr/exps/mcaffeine-assignment/.env.example) (and completed `npm install` + base DB/logger/money-date helpers).
 
@@ -558,7 +558,7 @@ Please confirm if you'd like any adjustments to this plan, and I'll proceed dire
 
 ---
 
-## [32] User (2026-11-28T10:54:30Z)
+## [32] User (2026-11-28T10:54:30ZZ)
 
 <USER_REQUEST>
 cool. looks fine. we'll build the base project and then do review.
@@ -573,7 +573,7 @@ Cursor is on line: 1
 
 ---
 
-## [33] Assistant (2026-11-28T10:54:30Z · `gemini-4-hydrogen-high`)
+## [33] Assistant (2026-11-28T10:54:30ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (7)</summary>
@@ -590,7 +590,7 @@ Cursor is on line: 1
 
 ---
 
-## [34] Assistant (2026-11-28T10:54:51Z · `gemini-4-hydrogen-high`)
+## [34] Assistant (2026-11-28T10:54:51ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (5)</summary>
@@ -605,7 +605,7 @@ Cursor is on line: 1
 
 ---
 
-## [35] Assistant (2026-11-28T10:55:09Z · `gemini-4-hydrogen-high`)
+## [35] Assistant (2026-11-28T10:55:09ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (4)</summary>
@@ -619,7 +619,7 @@ Cursor is on line: 1
 
 ---
 
-## [36] Assistant (2026-11-28T10:55:52Z · `gemini-4-hydrogen-high`)
+## [36] Assistant (2026-11-28T10:55:52ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (8)</summary>
@@ -637,7 +637,7 @@ Cursor is on line: 1
 
 ---
 
-## [37] Assistant (2026-11-28T10:56:27Z · `gemini-4-hydrogen-high`)
+## [37] Assistant (2026-11-28T10:56:27ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (6)</summary>
@@ -653,7 +653,7 @@ Cursor is on line: 1
 
 ---
 
-## [38] Assistant (2026-11-28T10:57:16Z · `gemini-4-hydrogen-high`)
+## [38] Assistant (2026-11-28T10:57:16ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -664,7 +664,7 @@ Cursor is on line: 1
 
 ---
 
-## [39] Assistant (2026-11-28T10:57:28Z · `gemini-4-hydrogen-high`)
+## [39] Assistant (2026-11-28T10:57:28ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (10)</summary>
@@ -684,7 +684,7 @@ Cursor is on line: 1
 
 ---
 
-## [40] Assistant (2026-11-28T10:58:46Z · `gemini-4-hydrogen-high`)
+## [40] Assistant (2026-11-28T10:58:46ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (3)</summary>
@@ -697,7 +697,7 @@ Cursor is on line: 1
 
 ---
 
-## [41] Assistant (2026-11-28T10:59:13Z · `gemini-4-hydrogen-high`)
+## [41] Assistant (2026-11-28T10:59:13ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (2)</summary>
@@ -709,13 +709,13 @@ Cursor is on line: 1
 
 ---
 
-## [42] Assistant (2026-11-28T10:59:30Z · `gemini-4-hydrogen-high`)
+## [42] Assistant (2026-11-28T10:59:30ZZ · `gemini-4-hydrogen-high`)
 
 TypeScript check and all 17 unit/fixture tests passed (`money-and-dates`, `pdf-parser` on all 4 sample PDFs, and `auth-and-rules`). `npm run build` is currently finishing in the background; I'll report the build result and prepare the first verified git checkpoint + live deployment setup next.
 
 ---
 
-## [43] Assistant (2026-11-28T10:59:39Z · `gemini-4-hydrogen-high`)
+## [43] Assistant (2026-11-28T10:59:39ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (4)</summary>
@@ -729,7 +729,7 @@ TypeScript check and all 17 unit/fixture tests passed (`money-and-dates`, `pdf-p
 
 ---
 
-## [44] Assistant (2026-11-28T11:00:05Z · `gemini-4-hydrogen-high`)
+## [44] Assistant (2026-11-28T11:00:05ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (2)</summary>
@@ -741,7 +741,7 @@ TypeScript check and all 17 unit/fixture tests passed (`money-and-dates`, `pdf-p
 
 ---
 
-## [45] Assistant (2026-11-28T11:00:16Z · `gemini-4-hydrogen-high`)
+## [45] Assistant (2026-11-28T11:00:16ZZ · `gemini-4-hydrogen-high`)
 
 The base application (Core A + Core B + Part 1 L1 & L2) is built, verified locally (`npx tsc --noEmit`, `17/17` Vitest unit/fixture tests passing against all 4 sample PDFs, and `npm run build` succeeding), and committed in 4 milestone commits on `main`.
 
@@ -769,7 +769,7 @@ Once `.env` is ready, let me know (or run):
 
 ---
 
-## [46] User (2026-11-28T11:18:48Z)
+## [46] User (2026-11-28T11:18:48ZZ)
 
 <USER_REQUEST>
 neon offers multiple services:postgres db, object storage, fns, etc
@@ -791,7 +791,7 @@ You can embed this image in an artifact if you need the USER to review it.
 
 ---
 
-## [47] Assistant (2026-11-28T11:18:48Z · `gemini-4-hydrogen-high`)
+## [47] Assistant (2026-11-28T11:18:48ZZ · `gemini-4-hydrogen-high`)
 
 Leave only **Postgres database** toggled **ON**, and keep all the others **OFF**:
 
@@ -804,7 +804,7 @@ After creating the project, copy the pooled **Connection String (`DATABASE_URL`)
 
 ---
 
-## [48] User (2026-11-28T11:20:05Z)
+## [48] User (2026-11-28T11:20:05ZZ)
 
 <USER_REQUEST>
 @[Quote] cant we use neon? so simply we wont need supabase. what's the reasoning? compare both.
@@ -826,7 +826,7 @@ Object storage: OFF (we are using your Supabase Storage private bucket po-docume
 
 ---
 
-## [49] Assistant (2026-11-28T11:20:05Z · `gemini-4-hydrogen-high`)
+## [49] Assistant (2026-11-28T11:20:05ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (3)</summary>
@@ -839,7 +839,7 @@ Object storage: OFF (we are using your Supabase Storage private bucket po-docume
 
 ---
 
-## [50] Assistant (2026-11-28T11:20:20Z · `gemini-4-hydrogen-high`)
+## [50] Assistant (2026-11-28T11:20:20ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -850,7 +850,7 @@ Object storage: OFF (we are using your Supabase Storage private bucket po-docume
 
 ---
 
-## [51] Assistant (2026-11-28T11:20:34Z · `gemini-4-hydrogen-high`)
+## [51] Assistant (2026-11-28T11:20:34ZZ · `gemini-4-hydrogen-high`)
 
 Yes — **we can use Neon for both Postgres and Object Storage** and drop Supabase completely! Here is the comparison:
 
@@ -867,7 +867,7 @@ Let me know if you want to go **Neon-only** and I'll update [storage.ts](file://
 
 ---
 
-## [52] User (2026-11-28T11:20:50Z)
+## [52] User (2026-11-28T11:20:50ZZ)
 
 <USER_REQUEST>
 fyr
@@ -888,7 +888,7 @@ You can embed this image in an artifact if you need the USER to review it.
 
 ---
 
-## [53] Assistant (2026-11-28T11:20:50Z · `gemini-4-hydrogen-high`)
+## [53] Assistant (2026-11-28T11:20:50ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (3)</summary>
@@ -901,7 +901,7 @@ You can embed this image in an artifact if you need the USER to review it.
 
 ---
 
-## [54] Assistant (2026-11-28T11:21:11Z · `gemini-4-hydrogen-high`)
+## [54] Assistant (2026-11-28T11:21:11ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (5)</summary>
@@ -916,7 +916,7 @@ You can embed this image in an artifact if you need the USER to review it.
 
 ---
 
-## [55] Assistant (2026-11-28T11:21:41Z · `gemini-4-hydrogen-high`)
+## [55] Assistant (2026-11-28T11:21:41ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -927,7 +927,7 @@ You can embed this image in an artifact if you need the USER to review it.
 
 ---
 
-## [56] Assistant (2026-11-28T11:21:58Z · `gemini-4-hydrogen-high`)
+## [56] Assistant (2026-11-28T11:21:58ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -938,7 +938,7 @@ You can embed this image in an artifact if you need the USER to review it.
 
 ---
 
-## [57] Assistant (2026-11-28T11:22:07Z · `gemini-4-hydrogen-high`)
+## [57] Assistant (2026-11-28T11:22:07ZZ · `gemini-4-hydrogen-high`)
 
 Switched the storage layer to **Neon S3-compatible Object Storage** (`@aws-sdk/client-s3` + `@aws-sdk/s3-request-presigner` with `forcePathStyle: true`), updated [.env.example](file:///home/intruder-jsr/exps/mcaffeine-assignment/.env.example), verified `npx tsc --noEmit`, `17/17` tests, and `npm run build`, and committed (`773ddea`).
 
@@ -956,7 +956,7 @@ Switched the storage layer to **Neon S3-compatible Object Storage** (`@aws-sdk/c
 
 ---
 
-## [58] User (2026-11-28T11:28:31Z)
+## [58] User (2026-11-28T11:28:31ZZ)
 
 <USER_REQUEST>
 ive updated env with all required env vars, just lil naming adpatation. i suggest you use my pasted versions as they are same names as on neon.
@@ -976,7 +976,7 @@ Other open documents:
 
 ---
 
-## [59] Assistant (2026-11-28T11:28:31Z · `gemini-4-hydrogen-high`)
+## [59] Assistant (2026-11-28T11:28:31ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (2)</summary>
@@ -988,7 +988,7 @@ Other open documents:
 
 ---
 
-## [60] Assistant (2026-11-28T11:28:39Z · `gemini-4-hydrogen-high`)
+## [60] Assistant (2026-11-28T11:28:39ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (4)</summary>
@@ -1002,7 +1002,7 @@ Other open documents:
 
 ---
 
-## [61] Assistant (2026-11-28T11:29:02Z · `gemini-4-hydrogen-high`)
+## [61] Assistant (2026-11-28T11:29:02ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (2)</summary>
@@ -1014,7 +1014,7 @@ Other open documents:
 
 ---
 
-## [62] Assistant (2026-11-28T11:29:27Z · `gemini-4-hydrogen-high`)
+## [62] Assistant (2026-11-28T11:29:27ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -1025,7 +1025,7 @@ Other open documents:
 
 ---
 
-## [63] Assistant (2026-11-28T11:29:46Z · `gemini-4-hydrogen-high`)
+## [63] Assistant (2026-11-28T11:29:46ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (3)</summary>
@@ -1038,13 +1038,13 @@ Other open documents:
 
 ---
 
-## [64] Assistant (2026-11-28T11:30:08Z · `gemini-4-hydrogen-high`)
+## [64] Assistant (2026-11-28T11:30:08ZZ · `gemini-4-hydrogen-high`)
 
 Pushed the schema to Neon Postgres (`db:push`), seeded all 4 test users (`db:seed`), and configured CORS on the private Neon Object Storage bucket (`storage:cors`). Running the full build and end-to-end adversarial API verification suite against the local server now; I'll report the results shortly.
 
 ---
 
-## [65] Assistant (2026-11-28T11:30:23Z · `gemini-4-hydrogen-high`)
+## [65] Assistant (2026-11-28T11:30:23ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (2)</summary>
@@ -1056,7 +1056,7 @@ Pushed the schema to Neon Postgres (`db:push`), seeded all 4 test users (`db:see
 
 ---
 
-## [66] Assistant (2026-11-28T11:30:41Z · `gemini-4-hydrogen-high`)
+## [66] Assistant (2026-11-28T11:30:41ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -1067,7 +1067,7 @@ Pushed the schema to Neon Postgres (`db:push`), seeded all 4 test users (`db:see
 
 ---
 
-## [67] Assistant (2026-11-28T11:30:58Z · `gemini-4-hydrogen-high`)
+## [67] Assistant (2026-11-28T11:30:58ZZ · `gemini-4-hydrogen-high`)
 
 All **20 adversarial API checks** passed against the local production server connected to **Neon Postgres** and **Neon Object Storage**, and `main` is pushed to `https://github.com/vedant-asati/mcaffeine-assignment`.
 
@@ -1095,7 +1095,7 @@ All **20 adversarial API checks** passed against the local production server con
 
 ---
 
-## [68] User (2026-11-28T11:55:23Z)
+## [68] User (2026-11-28T11:55:23ZZ)
 
 <USER_REQUEST>
 just one clarification. we've already used neon db, so i had skipped this vercel suggested aws s3 bucket storage.
@@ -1120,7 +1120,7 @@ You can embed this image in an artifact if you need the USER to review it.
 
 ---
 
-## [69] Assistant (2026-11-28T11:55:23Z · `gemini-4-hydrogen-high`)
+## [69] Assistant (2026-11-28T11:55:23ZZ · `gemini-4-hydrogen-high`)
 
 Yes — skipping that integration is **100% right**. Vercel only suggested it because it detected `AWS_*` env var names and `@aws-sdk/client-s3`, which in our app point to your **Neon Object Storage** private bucket via `AWS_ENDPOINT_URL_S3` (no AWS account needed).
 
@@ -1132,7 +1132,7 @@ Once the Vercel deployment finishes:
 
 ---
 
-## [70] User (2026-11-28T11:56:07Z)
+## [70] User (2026-11-28T11:56:07ZZ)
 
 <USER_REQUEST>
 we've got a good url: https://mcaffeine-assignment.vercel.app
@@ -1154,7 +1154,7 @@ Other open documents:
 
 ---
 
-## [71] Assistant (2026-11-28T11:56:07Z · `gemini-4-hydrogen-high`)
+## [71] Assistant (2026-11-28T11:56:07ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (2)</summary>
@@ -1166,13 +1166,13 @@ Other open documents:
 
 ---
 
-## [72] Assistant (2026-11-28T11:56:36Z · `gemini-4-hydrogen-high`)
+## [72] Assistant (2026-11-28T11:56:36ZZ · `gemini-4-hydrogen-high`)
 
 `/api/health` on `https://mcaffeine-assignment.vercel.app` returned `HTTP 200` (`db: "connected"`), and the full adversarial verification suite ([verify-api.ts](file:///home/intruder-jsr/exps/mcaffeine-assignment/scripts/verify-api.ts)) is running against the live Vercel deployment now. I'll share the complete results once it finishes.
 
 ---
 
-## [73] Assistant (2026-11-28T11:57:15Z · `gemini-4-hydrogen-high`)
+## [73] Assistant (2026-11-28T11:57:15ZZ · `gemini-4-hydrogen-high`)
 
 All **20 adversarial checks** passed live against `https://mcaffeine-assignment.vercel.app`:
 
@@ -1188,7 +1188,7 @@ All **20 adversarial checks** passed live against `https://mcaffeine-assignment.
 
 ---
 
-## [74] User (2026-11-28T12:05:42Z)
+## [74] User (2026-11-28T12:05:42ZZ)
 
 <USER_REQUEST>
 pls create a detailed plan for what next. pls refer assignment docs for more info about what user needs.
@@ -1209,7 +1209,7 @@ Other open documents:
 
 ---
 
-## [75] Assistant (2026-11-28T12:05:42Z · `gemini-4-hydrogen-high`)
+## [75] Assistant (2026-11-28T12:05:42ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (2)</summary>
@@ -1221,7 +1221,7 @@ Other open documents:
 
 ---
 
-## [76] Assistant (2026-11-28T12:06:22Z · `gemini-4-hydrogen-high`)
+## [76] Assistant (2026-11-28T12:06:22ZZ · `gemini-4-hydrogen-high`)
 
 I've written the FDE review and execution plan to [2026-11-28_1740_fde_review_and_next_plan.md](file:///home/intruder-jsr/exps/mcaffeine-assignment/docs/2026-11-28_1740_fde_review_and_next_plan.md). Guided by the brief's constraint (*"a small tool that reliably solves the main pain beats a big app with bloat"*), here are the real gaps and unmentioned user pain points found, with the exact rationale for each fix:
 
@@ -1252,7 +1252,7 @@ Should I proceed with **Step 1 (UX & logging polish)** + **Step 2 (opt-in Gemini
 
 ---
 
-## [77] User (2026-11-28T12:16:54Z)
+## [77] User (2026-11-28T12:16:54ZZ)
 
 <USER_REQUEST>
 pls clarify some of my doubts before we proceed:
@@ -1281,7 +1281,7 @@ You can embed this image in an artifact if you need the USER to review it.
 
 ---
 
-## [78] Assistant (2026-11-28T12:16:54Z · `gemini-4-hydrogen-high`)
+## [78] Assistant (2026-11-28T12:16:54ZZ · `gemini-4-hydrogen-high`)
 
 Here are the answers to all three points—plus two subtle issues I caught while auditing our code against the assignment brief:
 
@@ -1314,7 +1314,7 @@ Please confirm if you'd like me to go ahead with:
 
 ---
 
-## [79] User (2026-11-28T12:24:27Z)
+## [79] User (2026-11-28T12:24:27ZZ)
 
 <USER_REQUEST>
 1. yes. download and then check and compare is little bad ux. embed is better, not sure how it looks on phone. do we need to think about adaptive/responsive phone ui?
@@ -1327,7 +1327,7 @@ The current local time is: 2026-11-28T17:54:27+05:30.
 
 ---
 
-## [80] Assistant (2026-11-28T12:24:28Z · `gemini-4-hydrogen-high`)
+## [80] Assistant (2026-11-28T12:24:28ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (7)</summary>
@@ -1344,7 +1344,7 @@ The current local time is: 2026-11-28T17:54:27+05:30.
 
 ---
 
-## [81] Assistant (2026-11-28T12:25:06Z · `gemini-4-hydrogen-high`)
+## [81] Assistant (2026-11-28T12:25:06ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (7)</summary>
@@ -1361,7 +1361,7 @@ The current local time is: 2026-11-28T17:54:27+05:30.
 
 ---
 
-## [82] Assistant (2026-11-28T12:25:43Z · `gemini-4-hydrogen-high`)
+## [82] Assistant (2026-11-28T12:25:43ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (8)</summary>
@@ -1379,7 +1379,7 @@ The current local time is: 2026-11-28T17:54:27+05:30.
 
 ---
 
-## [83] Assistant (2026-11-28T12:26:56Z · `gemini-4-hydrogen-high`)
+## [83] Assistant (2026-11-28T12:26:56ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (3)</summary>
@@ -1392,7 +1392,7 @@ The current local time is: 2026-11-28T17:54:27+05:30.
 
 ---
 
-## [84] Assistant (2026-11-28T12:27:10Z · `gemini-4-hydrogen-high`)
+## [84] Assistant (2026-11-28T12:27:10ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (2)</summary>
@@ -1404,7 +1404,7 @@ The current local time is: 2026-11-28T17:54:27+05:30.
 
 ---
 
-## [85] Assistant (2026-11-28T12:27:37Z · `gemini-4-hydrogen-high`)
+## [85] Assistant (2026-11-28T12:27:37ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -1415,7 +1415,7 @@ The current local time is: 2026-11-28T17:54:27+05:30.
 
 ---
 
-## [86] Assistant (2026-11-28T12:27:47Z · `gemini-4-hydrogen-high`)
+## [86] Assistant (2026-11-28T12:27:47ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (3)</summary>
@@ -1428,7 +1428,7 @@ The current local time is: 2026-11-28T17:54:27+05:30.
 
 ---
 
-## [87] Assistant (2026-11-28T12:28:17Z · `gemini-4-hydrogen-high`)
+## [87] Assistant (2026-11-28T12:28:17ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -1439,13 +1439,13 @@ The current local time is: 2026-11-28T17:54:27+05:30.
 
 ---
 
-## [88] Assistant (2026-11-28T12:28:43Z · `gemini-4-hydrogen-high`)
+## [88] Assistant (2026-11-28T12:28:43ZZ · `gemini-4-hydrogen-high`)
 
 Typecheck, `vitest` across all 9 sample PDFs, and `db:push` (adding `pdf_sha256` unique constraint) have completed; `db:demo` and `npm run build` are finishing now. I'll share the results next.
 
 ---
 
-## [89] Assistant (2026-11-28T12:28:50Z · `gemini-4-hydrogen-high`)
+## [89] Assistant (2026-11-28T12:28:50ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (3)</summary>
@@ -1458,13 +1458,13 @@ Typecheck, `vitest` across all 9 sample PDFs, and `db:push` (adding `pdf_sha256`
 
 ---
 
-## [90] Assistant (2026-11-28T12:29:15Z · `gemini-4-hydrogen-high`)
+## [90] Assistant (2026-11-28T12:29:15ZZ · `gemini-4-hydrogen-high`)
 
 Fixed the `ArrayBuffer` detachment bug in [pdf-parser.ts](file:///home/intruder-jsr/exps/mcaffeine-assignment/src/lib/pdf-parser.ts), seeded the 3 clean demo POs (`PO-2026-101`, `102`, `103` with matching PDFs), and passed all `22/22` tests; `npm run build` is finishing now.
 
 ---
 
-## [91] Assistant (2026-11-28T12:29:22Z · `gemini-4-hydrogen-high`)
+## [91] Assistant (2026-11-28T12:29:22ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (2)</summary>
@@ -1476,7 +1476,7 @@ Fixed the `ArrayBuffer` detachment bug in [pdf-parser.ts](file:///home/intruder-
 
 ---
 
-## [92] Assistant (2026-11-28T12:29:41Z · `gemini-4-hydrogen-high`)
+## [92] Assistant (2026-11-28T12:29:41ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -1487,7 +1487,7 @@ Fixed the `ArrayBuffer` detachment bug in [pdf-parser.ts](file:///home/intruder-
 
 ---
 
-## [93] Assistant (2026-11-28T12:30:10Z · `gemini-4-hydrogen-high`)
+## [93] Assistant (2026-11-28T12:30:10ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (2)</summary>
@@ -1499,13 +1499,13 @@ Fixed the `ArrayBuffer` detachment bug in [pdf-parser.ts](file:///home/intruder-
 
 ---
 
-## [94] Assistant (2026-11-28T12:30:36Z · `gemini-4-hydrogen-high`)
+## [94] Assistant (2026-11-28T12:30:36ZZ · `gemini-4-hydrogen-high`)
 
 `eb6d763` is live on `https://mcaffeine-assignment.vercel.app` (`/api/uploads/preview` returns `401` unauthenticated). Running the updated adversarial suite (including SHA-256 content-hash dedupe) against production and resetting the clean demo POs (`PO-2026-101`, `102`, `103`) now.
 
 ---
 
-## [95] Assistant (2026-11-28T12:31:10Z · `gemini-4-hydrogen-high`)
+## [95] Assistant (2026-11-28T12:31:10ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (3)</summary>
@@ -1518,13 +1518,13 @@ Fixed the `ArrayBuffer` detachment bug in [pdf-parser.ts](file:///home/intruder-
 
 ---
 
-## [96] Assistant (2026-11-28T12:31:42Z · `gemini-4-hydrogen-high`)
+## [96] Assistant (2026-11-28T12:31:42ZZ · `gemini-4-hydrogen-high`)
 
 Our new SHA-256 duplicate guard caught `verify-api.ts` step 17 reusing `sample_1_digital.pdf` (`409`!). Updated step 17 to use `samples/sample_6_messy_formats.pdf` instead, and re-running the full live verification suite + clean demo DB reset now.
 
 ---
 
-## [97] Assistant (2026-11-28T12:32:29Z · `gemini-4-hydrogen-high`)
+## [97] Assistant (2026-11-28T12:32:29ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (2)</summary>
@@ -1536,7 +1536,7 @@ Our new SHA-256 duplicate guard caught `verify-api.ts` step 17 reusing `sample_1
 
 ---
 
-## [98] Assistant (2026-11-28T12:32:45Z · `gemini-4-hydrogen-high`)
+## [98] Assistant (2026-11-28T12:32:45ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (2)</summary>
@@ -1548,7 +1548,7 @@ Our new SHA-256 duplicate guard caught `verify-api.ts` step 17 reusing `sample_1
 
 ---
 
-## [99] Assistant (2026-11-28T12:33:05Z · `gemini-4-hydrogen-high`)
+## [99] Assistant (2026-11-28T12:33:05ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -1559,7 +1559,7 @@ Our new SHA-256 duplicate guard caught `verify-api.ts` step 17 reusing `sample_1
 
 ---
 
-## [100] Assistant (2026-11-28T12:33:20Z · `gemini-4-hydrogen-high`)
+## [100] Assistant (2026-11-28T12:33:20ZZ · `gemini-4-hydrogen-high`)
 
 All FDE improvements, SHA-256 duplicate protection, responsive PDF preview, extended fixtures, live verification, and [README.md](file:///home/intruder-jsr/exps/mcaffeine-assignment/README.md) are live and pushed (`cd96e55` on `main`).
 
@@ -1590,7 +1590,7 @@ All FDE improvements, SHA-256 duplicate protection, responsive PDF preview, exte
 
 ---
 
-## [101] User (2026-11-28T13:01:54Z)
+## [101] User (2026-11-28T13:01:54ZZ)
 
 <USER_REQUEST>
 see these photos, just few clarifications on these:
@@ -1615,7 +1615,7 @@ You can embed these images in an artifact if you need the USER to review them.
 
 ---
 
-## [102] Assistant (2026-11-28T13:01:54Z · `gemini-4-hydrogen-high`)
+## [102] Assistant (2026-11-28T13:01:54ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (2)</summary>
@@ -1627,7 +1627,7 @@ You can embed these images in an artifact if you need the USER to review them.
 
 ---
 
-## [103] Assistant (2026-11-28T13:02:14Z · `gemini-4-hydrogen-high`)
+## [103] Assistant (2026-11-28T13:02:14ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (2)</summary>
@@ -1639,7 +1639,7 @@ You can embed these images in an artifact if you need the USER to review them.
 
 ---
 
-## [104] Assistant (2026-11-28T13:02:43Z · `gemini-4-hydrogen-high`)
+## [104] Assistant (2026-11-28T13:02:43ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (2)</summary>
@@ -1651,7 +1651,7 @@ You can embed these images in an artifact if you need the USER to review them.
 
 ---
 
-## [105] Assistant (2026-11-28T13:02:51Z · `gemini-4-hydrogen-high`)
+## [105] Assistant (2026-11-28T13:02:51ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (2)</summary>
@@ -1663,7 +1663,7 @@ You can embed these images in an artifact if you need the USER to review them.
 
 ---
 
-## [106] Assistant (2026-11-28T13:03:17Z · `gemini-4-hydrogen-high`)
+## [106] Assistant (2026-11-28T13:03:17ZZ · `gemini-4-hydrogen-high`)
 
 Both sample PDFs have been updated, visually verified, tested (`22/22` passing), and pushed (`dba452f`):
 
@@ -1678,7 +1678,7 @@ Next up whenever you're ready to wrap up:
 
 ---
 
-## [107] User (2026-11-28T13:02:36Z)
+## [107] User (2026-11-28T13:02:36ZZ)
 
 <USER_REQUEST>
 - pls also make few more samples and group samples into distinct dirs
@@ -1689,7 +1689,7 @@ The current local time is: 2026-11-28T18:32:36+05:30.
 
 ---
 
-## [108] Assistant (2026-11-28T13:03:27Z · `gemini-4-hydrogen-high`)
+## [108] Assistant (2026-11-28T13:03:27ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (6)</summary>
@@ -1705,7 +1705,7 @@ The current local time is: 2026-11-28T18:32:36+05:30.
 
 ---
 
-## [109] Assistant (2026-11-28T13:04:30Z · `gemini-4-hydrogen-high`)
+## [109] Assistant (2026-11-28T13:04:30ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -1716,7 +1716,7 @@ The current local time is: 2026-11-28T18:32:36+05:30.
 
 ---
 
-## [110] Assistant (2026-11-28T13:04:51Z · `gemini-4-hydrogen-high`)
+## [110] Assistant (2026-11-28T13:04:51ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (3)</summary>
@@ -1729,7 +1729,7 @@ The current local time is: 2026-11-28T18:32:36+05:30.
 
 ---
 
-## [111] Assistant (2026-11-28T13:05:14Z · `gemini-4-hydrogen-high`)
+## [111] Assistant (2026-11-28T13:05:14ZZ · `gemini-4-hydrogen-high`)
 
 Grouped `samples/` into distinct directories, added four new edge-case PDFs, passed all **25/25** tests (`npm test`) and `npx tsc --noEmit`, updated [README.md](file:///home/intruder-jsr/exps/mcaffeine-assignment/README.md), and pushed (`f9bb53f`):
 
@@ -1752,7 +1752,7 @@ Let me know when you're ready to run the final `/ai-session/` transcript export 
 
 ---
 
-## [112] User (2026-11-28T13:33:50Z)
+## [112] User (2026-11-28T13:33:50ZZ)
 
 <USER_REQUEST>
 minor possible enhancements:
@@ -1767,7 +1767,7 @@ The current local time is: 2026-11-28T19:03:50+05:30.
 
 ---
 
-## [113] Assistant (2026-11-28T13:33:50Z · `gemini-4-hydrogen-high`)
+## [113] Assistant (2026-11-28T13:33:50ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (8)</summary>
@@ -1785,7 +1785,7 @@ The current local time is: 2026-11-28T19:03:50+05:30.
 
 ---
 
-## [114] Assistant (2026-11-28T13:34:46Z · `gemini-4-hydrogen-high`)
+## [114] Assistant (2026-11-28T13:34:46ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (3)</summary>
@@ -1798,13 +1798,13 @@ The current local time is: 2026-11-28T19:03:50+05:30.
 
 ---
 
-## [115] Assistant (2026-11-28T13:35:18Z · `gemini-4-hydrogen-high`)
+## [115] Assistant (2026-11-28T13:35:18ZZ · `gemini-4-hydrogen-high`)
 
 Applied the UX refinements (`You` badges on PO detail & history, clearer user-facing audit remarks, `Rejected` tab for Approvers, and inline confirmation before final Approve/Reject), re-seeded clean demo data, and passed `tsc --noEmit` + all `25/25` tests; `npm run build` and `git push` are finishing now.
 
 ---
 
-## [116] Assistant (2026-11-28T13:35:26Z · `gemini-4-hydrogen-high`)
+## [116] Assistant (2026-11-28T13:35:26ZZ · `gemini-4-hydrogen-high`)
 
 Updated and pushed (`8ed7788`) with all four checks and enhancements:
 
@@ -1832,7 +1832,7 @@ Whenever you're ready for the final wrap-up (~50 mins to 10:00 PM IST), let me k
 
 ---
 
-## [117] User (2026-11-28T13:41:04Z)
+## [117] User (2026-11-28T13:41:04ZZ)
 
 <USER_REQUEST>
 @[Quote] there is sufficient time, its around 2hrs 40 mins :)
@@ -1856,7 +1856,7 @@ Whenever you're ready for the final wrap-up (~50 mins to 10:00 PM IST), let me k
 
 ---
 
-## [118] Assistant (2026-11-28T13:41:05Z · `gemini-4-hydrogen-high`)
+## [118] Assistant (2026-11-28T13:41:05ZZ · `gemini-4-hydrogen-high`)
 
 Good catch on my math — 2 hours 49 minutes to 10:00 PM IST!
 
@@ -1873,7 +1873,7 @@ Would you like to add the **opt-in Gemini OCR fallback** next?
 
 ---
 
-## [119] User (2026-11-28T13:43:37Z)
+## [119] User (2026-11-28T13:43:37ZZ)
 
 <USER_REQUEST>
 as we've sufficient time. we can move further with possible enhancements.
@@ -1957,7 +1957,7 @@ Embed screenshots and recordings to visually demonstrate UI changes and user flo
 
 ---
 
-## [120] Assistant (2026-11-28T13:43:37Z · `gemini-4-hydrogen-high`)
+## [120] Assistant (2026-11-28T13:43:37ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (6)</summary>
@@ -1973,7 +1973,7 @@ Embed screenshots and recordings to visually demonstrate UI changes and user flo
 
 ---
 
-## [121] Assistant (2026-11-28T13:43:55Z · `gemini-4-hydrogen-high`)
+## [121] Assistant (2026-11-28T13:43:55ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (2)</summary>
@@ -1985,7 +1985,7 @@ Embed screenshots and recordings to visually demonstrate UI changes and user flo
 
 ---
 
-## [122] Assistant (2026-11-28T13:44:25Z · `gemini-4-hydrogen-high`)
+## [122] Assistant (2026-11-28T13:44:25ZZ · `gemini-4-hydrogen-high`)
 
 I've created [implementation_plan.md](file:///home/intruder-jsr/.gemini/antigravity/brain/c21721ff-b3fa-4c18-9972-4f950aff127d/implementation_plan.md) for your review before making any code changes.
 
@@ -1998,7 +1998,7 @@ Once you approve the plan, I'll implement it, verify all automated and live brow
 
 ---
 
-## [123] User (2026-11-28T13:44:38Z)
+## [123] User (2026-11-28T13:44:38ZZ)
 
 <USER_REQUEST>
 think again on desired behaviour by the user, user-first :)
@@ -2009,7 +2009,7 @@ The current local time is: 2026-11-28T19:14:38+05:30.
 
 ---
 
-## [124] Assistant (2026-11-28T13:44:38Z · `gemini-4-hydrogen-high`)
+## [124] Assistant (2026-11-28T13:44:38ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (2)</summary>
@@ -2021,7 +2021,7 @@ The current local time is: 2026-11-28T19:14:38+05:30.
 
 ---
 
-## [125] Assistant (2026-11-28T13:45:16Z · `gemini-4-hydrogen-high`)
+## [125] Assistant (2026-11-28T13:45:16ZZ · `gemini-4-hydrogen-high`)
 
 I've updated [implementation_plan.md](file:///home/intruder-jsr/.gemini/antigravity/brain/c21721ff-b3fa-4c18-9972-4f950aff127d/implementation_plan.md) with a user-first design across the upload, review, dashboard, and approval flows.
 
@@ -2032,7 +2032,7 @@ Please confirm these three decisions so I can begin implementation:
 
 ---
 
-## [126] User (2026-11-28T14:01:55Z)
+## [126] User (2026-11-28T14:01:55ZZ)
 
 <USER_REQUEST>
 1. see /home/intruder-jsr/exps/swe-pipeline-analysis-agents for more info which gemini models are available.
@@ -2046,7 +2046,7 @@ The current local time is: 2026-11-28T19:31:55+05:30.
 
 ---
 
-## [127] Assistant (2026-11-28T14:01:55Z · `gemini-4-hydrogen-high`)
+## [127] Assistant (2026-11-28T14:01:55ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (2)</summary>
@@ -2058,7 +2058,7 @@ The current local time is: 2026-11-28T19:31:55+05:30.
 
 ---
 
-## [128] Assistant (2026-11-28T14:02:22Z · `gemini-4-hydrogen-high`)
+## [128] Assistant (2026-11-28T14:02:22ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -2069,7 +2069,7 @@ The current local time is: 2026-11-28T19:31:55+05:30.
 
 ---
 
-## [129] Assistant (2026-11-28T14:02:41Z · `gemini-4-hydrogen-high`)
+## [129] Assistant (2026-11-28T14:02:41ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -2080,7 +2080,7 @@ The current local time is: 2026-11-28T19:31:55+05:30.
 
 ---
 
-## [130] Assistant (2026-11-28T14:02:55Z · `gemini-4-hydrogen-high`)
+## [130] Assistant (2026-11-28T14:02:55ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (2)</summary>
@@ -2092,7 +2092,7 @@ The current local time is: 2026-11-28T19:31:55+05:30.
 
 ---
 
-## [131] Assistant (2026-11-28T14:03:31Z · `gemini-4-hydrogen-high`)
+## [131] Assistant (2026-11-28T14:03:31ZZ · `gemini-4-hydrogen-high`)
 
 I checked `swe-pipeline-analysis-agents` (`gemini-3.5-flash-lite`) and ran a local read-only test of `tesseract` on `sample_4_garbled.pdf`, which confirmed your exact point: headers read cleanly, while the shaded table grid caused `Qty 600 → 0` and dropped `450`—proving why **Text Layer → Private Local OCR → Admin-Gated Gemini AI Fallback** (with server math checks catching every error) is the ideal architecture and is fully allowed by Section 7 of the brief.
 
@@ -2100,7 +2100,7 @@ Please review [implementation_plan.md](file:///home/intruder-jsr/.gemini/antigra
 
 ---
 
-## [132] User (2026-11-28T14:15:36Z)
+## [132] User (2026-11-28T14:15:36ZZ)
 
 <USER_REQUEST>
 there might be better ocr strategies, pls search web and analyse each for our use case.
@@ -2111,7 +2111,7 @@ The current local time is: 2026-11-28T19:45:36+05:30.
 
 ---
 
-## [133] Assistant (2026-11-28T14:15:36Z · `gemini-4-hydrogen-high`)
+## [133] Assistant (2026-11-28T14:15:36ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (4)</summary>
@@ -2125,7 +2125,7 @@ The current local time is: 2026-11-28T19:45:36+05:30.
 
 ---
 
-## [134] Assistant (2026-11-28T14:16:18Z · `gemini-4-hydrogen-high`)
+## [134] Assistant (2026-11-28T14:16:18ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -2136,7 +2136,7 @@ The current local time is: 2026-11-28T19:45:36+05:30.
 
 ---
 
-## [135] Assistant (2026-11-28T14:16:40Z · `gemini-4-hydrogen-high`)
+## [135] Assistant (2026-11-28T14:16:40ZZ · `gemini-4-hydrogen-high`)
 
 I researched the current OCR options for PO tables on Next.js 16 (Vercel Hobby, no card) and compared them against our requirements:
 
@@ -2158,7 +2158,7 @@ Ready for me to start implementing [implementation_plan.md](file:///home/intrude
 
 ---
 
-## [136] User (2026-11-28T14:16:44Z)
+## [136] User (2026-11-28T14:16:44ZZ)
 
 <USER_REQUEST>
 envs ill upload afterwards. firstly pls compile everything that we need to fix in plan, so its easier to track every todo.
@@ -2169,7 +2169,7 @@ The current local time is: 2026-11-28T19:46:44+05:30.
 
 ---
 
-## [137] Assistant (2026-11-28T14:16:59Z · `gemini-4-hydrogen-high`)
+## [137] Assistant (2026-11-28T14:16:59ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (2)</summary>
@@ -2181,7 +2181,7 @@ The current local time is: 2026-11-28T19:46:44+05:30.
 
 ---
 
-## [138] Assistant (2026-11-28T14:17:33Z · `gemini-4-hydrogen-high`)
+## [138] Assistant (2026-11-28T14:17:33ZZ · `gemini-4-hydrogen-high`)
 
 I've compiled the full numbered checklist into [implementation_plan.md](file:///home/intruder-jsr/.gemini/antigravity/brain/c21721ff-b3fa-4c18-9972-4f950aff127d/implementation_plan.md) (Items 1–7: GitHub remote sync, `app_settings` admin AI governance, Tier-2 private browser `tesseract.js` OCR, Tier-3 admin-gated Gemini AI fallback, user-first UX fixes, automated/live browser verification, and final README/transcript deliverables).
 
@@ -2189,7 +2189,7 @@ Confirm if I can start executing this checklist now! *(I'll also copy it to a ti
 
 ---
 
-## [139] User (2026-11-28T14:17:29Z)
+## [139] User (2026-11-28T14:17:29ZZ)
 
 <USER_REQUEST>
 also, one small nuisance, also add regarding this: during editing, pdf might also need to be reloaded, and also its version history might needd tracking.
@@ -2200,7 +2200,7 @@ The current local time is: 2026-11-28T19:47:29+05:30.
 
 ---
 
-## [140] Assistant (2026-11-28T14:17:42Z · `gemini-4-hydrogen-high`)
+## [140] Assistant (2026-11-28T14:17:42ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (4)</summary>
@@ -2214,7 +2214,7 @@ The current local time is: 2026-11-28T19:47:29+05:30.
 
 ---
 
-## [141] Assistant (2026-11-28T14:18:04Z · `gemini-4-hydrogen-high`)
+## [141] Assistant (2026-11-28T14:18:04ZZ · `gemini-4-hydrogen-high`)
 
 Added **Todo 5b (PDF Replacement on Edit + Append-Only Document Version History)** to [implementation_plan.md](file:///home/intruder-jsr/.gemini/antigravity/brain/c21721ff-b3fa-4c18-9972-4f950aff127d/implementation_plan.md) (`po_document_versions` table tracking `v1`, `v2`, ..., replacing PDFs on `DRAFT`/`REJECTED` POs via `PATCH /api/pos/[id]` with SHA-256 + ownership checks, and inline version switching in the preview panel).
 
@@ -2222,7 +2222,7 @@ Approve [implementation_plan.md](file:///home/intruder-jsr/.gemini/antigravity/b
 
 ---
 
-## [142] User (2026-11-28T14:19:14Z)
+## [142] User (2026-11-28T14:19:14ZZ)
 
 <USER_REQUEST>
 pls ask any doubts/clarifications before you make a detailed plan for this todo.
@@ -2246,7 +2246,7 @@ Guidelines:
 
 ---
 
-## [143] Assistant (2026-11-28T14:19:14Z · `gemini-4-hydrogen-high`)
+## [143] Assistant (2026-11-28T14:19:14ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -2257,7 +2257,7 @@ Guidelines:
 
 ---
 
-## [144] Assistant (2026-11-28T14:19:56Z · `gemini-4-hydrogen-high`)
+## [144] Assistant (2026-11-28T14:19:56ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -2268,7 +2268,7 @@ Guidelines:
 
 ---
 
-## [145] Assistant (2026-11-28T14:21:03Z · `gemini-4-hydrogen-high`)
+## [145] Assistant (2026-11-28T14:21:03ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -2279,7 +2279,7 @@ Guidelines:
 
 ---
 
-## [146] Assistant (2026-11-28T14:21:29Z · `gemini-4-hydrogen-high`)
+## [146] Assistant (2026-11-28T14:21:29ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -2290,7 +2290,7 @@ Guidelines:
 
 ---
 
-## [147] Assistant (2026-11-28T14:22:29Z · `gemini-4-hydrogen-high`)
+## [147] Assistant (2026-11-28T14:22:29ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -2301,7 +2301,7 @@ Guidelines:
 
 ---
 
-## [148] Assistant (2026-11-28T14:23:05Z · `gemini-4-hydrogen-high`)
+## [148] Assistant (2026-11-28T14:23:05ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (2)</summary>
@@ -2313,7 +2313,7 @@ Guidelines:
 
 ---
 
-## [149] Assistant (2026-11-28T14:23:25Z · `gemini-4-hydrogen-high`)
+## [149] Assistant (2026-11-28T14:23:25ZZ · `gemini-4-hydrogen-high`)
 
 I've updated [implementation_plan.md](file:///home/intruder-jsr/.gemini/antigravity/brain/c21721ff-b3fa-4c18-9972-4f950aff127d/implementation_plan.md) with all five locked decisions from `/grill-me` (1-click apply on replacement PDFs, active-PO SHA-256 scope, full version history visibility, `APPROVER`-only UI + API toggle for AI OCR, and `ON` default when `GEMINI_API_KEY` is configured).
 
@@ -2321,7 +2321,7 @@ Click **Proceed** (or confirm) to start executing the checklist! *(Also let me k
 
 ---
 
-## [150] User (2026-11-28T14:26:43Z)
+## [150] User (2026-11-28T14:26:43ZZ)
 
 <USER_REQUEST>
 you may read the pwd.
@@ -2333,7 +2333,7 @@ The current local time is: 2026-11-28T19:56:43+05:30.
 
 ---
 
-## [151] Assistant (2026-11-28T14:27:41Z · `gemini-4-hydrogen-high`)
+## [151] Assistant (2026-11-28T14:27:41ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -2344,7 +2344,7 @@ The current local time is: 2026-11-28T19:56:43+05:30.
 
 ---
 
-## [152] Assistant (2026-11-28T14:30:15Z · `gemini-4-hydrogen-high`)
+## [152] Assistant (2026-11-28T14:30:15ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (4)</summary>
@@ -2358,7 +2358,7 @@ The current local time is: 2026-11-28T19:56:43+05:30.
 
 ---
 
-## [153] Assistant (2026-11-28T14:30:44Z · `gemini-4-hydrogen-high`)
+## [153] Assistant (2026-11-28T14:30:44ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (5)</summary>
@@ -2373,7 +2373,7 @@ The current local time is: 2026-11-28T19:56:43+05:30.
 
 ---
 
-## [154] Assistant (2026-11-28T14:31:37Z · `gemini-4-hydrogen-high`)
+## [154] Assistant (2026-11-28T14:31:37ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (7)</summary>
@@ -2390,7 +2390,7 @@ The current local time is: 2026-11-28T19:56:43+05:30.
 
 ---
 
-## [155] Assistant (2026-11-28T14:32:51Z · `gemini-4-hydrogen-high`)
+## [155] Assistant (2026-11-28T14:32:51ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (12)</summary>
@@ -2412,7 +2412,7 @@ The current local time is: 2026-11-28T19:56:43+05:30.
 
 ---
 
-## [156] Assistant (2026-11-28T14:33:51Z · `gemini-4-hydrogen-high`)
+## [156] Assistant (2026-11-28T14:33:51ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (3)</summary>
@@ -2425,7 +2425,7 @@ The current local time is: 2026-11-28T19:56:43+05:30.
 
 ---
 
-## [157] Assistant (2026-11-28T14:34:50Z · `gemini-4-hydrogen-high`)
+## [157] Assistant (2026-11-28T14:34:50ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (3)</summary>
@@ -2438,7 +2438,7 @@ The current local time is: 2026-11-28T19:56:43+05:30.
 
 ---
 
-## [158] Assistant (2026-11-28T14:35:13Z · `gemini-4-hydrogen-high`)
+## [158] Assistant (2026-11-28T14:35:13ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (2)</summary>
@@ -2450,13 +2450,13 @@ The current local time is: 2026-11-28T19:56:43+05:30.
 
 ---
 
-## [159] Assistant (2026-11-28T14:35:34Z · `gemini-4-hydrogen-high`)
+## [159] Assistant (2026-11-28T14:35:34ZZ · `gemini-4-hydrogen-high`)
 
 Finished writing the schema updates (`po_document_versions`, `app_settings`), Superadmin AI-OCR governance routes, Gemini OCR normalizer, PDF replacement + version history backend & UI, and new unit tests. Restarted `npm install tesseract.js pdfjs-dist` with verbose HTTP logging; I'll finish `browser-ocr.ts` and run tests as soon as the install completes.
 
 ---
 
-## [160] Assistant (2026-11-28T14:36:35Z · `gemini-4-hydrogen-high`)
+## [160] Assistant (2026-11-28T14:36:35ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -2467,7 +2467,7 @@ Finished writing the schema updates (`po_document_versions`, `app_settings`), Su
 
 ---
 
-## [161] Assistant (2026-11-28T14:36:44Z · `gemini-4-hydrogen-high`)
+## [161] Assistant (2026-11-28T14:36:44ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -2478,7 +2478,7 @@ Finished writing the schema updates (`po_document_versions`, `app_settings`), Su
 
 ---
 
-## [162] Assistant (2026-11-28T14:36:55Z · `gemini-4-hydrogen-high`)
+## [162] Assistant (2026-11-28T14:36:55ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (3)</summary>
@@ -2491,7 +2491,7 @@ Finished writing the schema updates (`po_document_versions`, `app_settings`), Su
 
 ---
 
-## [163] Assistant (2026-11-28T14:37:07Z · `gemini-4-hydrogen-high`)
+## [163] Assistant (2026-11-28T14:37:07ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (2)</summary>
@@ -2503,7 +2503,7 @@ Finished writing the schema updates (`po_document_versions`, `app_settings`), Su
 
 ---
 
-## [164] Assistant (2026-11-28T14:37:16Z · `gemini-4-hydrogen-high`)
+## [164] Assistant (2026-11-28T14:37:16ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (2)</summary>
@@ -2515,7 +2515,7 @@ Finished writing the schema updates (`po_document_versions`, `app_settings`), Su
 
 ---
 
-## [165] Assistant (2026-11-28T14:37:32Z · `gemini-4-hydrogen-high`)
+## [165] Assistant (2026-11-28T14:37:32ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -2526,7 +2526,7 @@ Finished writing the schema updates (`po_document_versions`, `app_settings`), Su
 
 ---
 
-## [166] Assistant (2026-11-28T14:37:44Z · `gemini-4-hydrogen-high`)
+## [166] Assistant (2026-11-28T14:37:44ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (2)</summary>
@@ -2538,13 +2538,13 @@ Finished writing the schema updates (`po_document_versions`, `app_settings`), Su
 
 ---
 
-## [167] Assistant (2026-11-28T14:38:07Z · `gemini-4-hydrogen-high`)
+## [167] Assistant (2026-11-28T14:38:07ZZ · `gemini-4-hydrogen-high`)
 
 Completed `browser-ocr.ts`, updated the PO editor/detail/dashboard UI components, and added unit tests for Tesseract OCR box parsing, Gemini response normalization, and `/api/health` 503 failure handling. Waiting for `npm install` of `tesseract.js` and `pdfjs-dist` to finish so I can run the full typecheck, test suite, and build.
 
 ---
 
-## [168] Assistant (2026-11-28T14:38:52Z · `gemini-4-hydrogen-high`)
+## [168] Assistant (2026-11-28T14:38:52ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -2555,7 +2555,7 @@ Completed `browser-ocr.ts`, updated the PO editor/detail/dashboard UI components
 
 ---
 
-## [169] Assistant (2026-11-28T14:39:00Z · `gemini-4-hydrogen-high`)
+## [169] Assistant (2026-11-28T14:39:00ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -2566,7 +2566,7 @@ Completed `browser-ocr.ts`, updated the PO editor/detail/dashboard UI components
 
 ---
 
-## [170] Assistant (2026-11-28T14:39:10Z · `gemini-4-hydrogen-high`)
+## [170] Assistant (2026-11-28T14:39:10ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -2577,7 +2577,7 @@ Completed `browser-ocr.ts`, updated the PO editor/detail/dashboard UI components
 
 ---
 
-## [171] Assistant (2026-11-28T14:39:18Z · `gemini-4-hydrogen-high`)
+## [171] Assistant (2026-11-28T14:39:18ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (2)</summary>
@@ -2589,13 +2589,13 @@ Completed `browser-ocr.ts`, updated the PO editor/detail/dashboard UI components
 
 ---
 
-## [172] Assistant (2026-11-28T14:39:42Z · `gemini-4-hydrogen-high`)
+## [172] Assistant (2026-11-28T14:39:42ZZ · `gemini-4-hydrogen-high`)
 
 Waiting for `npm install` of `tesseract.js` and `pdfjs-dist` to complete so I can push the schema update and run the full test and build verification.
 
 ---
 
-## [173] Assistant (2026-11-28T14:40:42Z · `gemini-4-hydrogen-high`)
+## [173] Assistant (2026-11-28T14:40:42ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (2)</summary>
@@ -2607,13 +2607,13 @@ Waiting for `npm install` of `tesseract.js` and `pdfjs-dist` to complete so I ca
 
 ---
 
-## [174] Assistant (2026-11-28T14:41:04Z · `gemini-4-hydrogen-high`)
+## [174] Assistant (2026-11-28T14:41:04ZZ · `gemini-4-hydrogen-high`)
 
 Re-running `npm install --omit=optional` for `tesseract.js` and `pdfjs-dist` (skipping optional native `@napi-rs/canvas` binaries) so we can proceed to typecheck, tests, and build.
 
 ---
 
-## [175] Assistant (2026-11-28T14:41:49Z · `gemini-4-hydrogen-high`)
+## [175] Assistant (2026-11-28T14:41:49ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (2)</summary>
@@ -2625,13 +2625,13 @@ Re-running `npm install --omit=optional` for `tesseract.js` and `pdfjs-dist` (sk
 
 ---
 
-## [176] Assistant (2026-11-28T14:42:11Z · `gemini-4-hydrogen-high`)
+## [176] Assistant (2026-11-28T14:42:11ZZ · `gemini-4-hydrogen-high`)
 
 Checking the unbuffered `npm` download log now to see why `tesseract.js`/`pdfjs-dist` installation stalled.
 
 ---
 
-## [177] Assistant (2026-11-28T14:42:20Z · `gemini-4-hydrogen-high`)
+## [177] Assistant (2026-11-28T14:42:20ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -2642,13 +2642,13 @@ Checking the unbuffered `npm` download log now to see why `tesseract.js`/`pdfjs-
 
 ---
 
-## [178] Assistant (2026-11-28T14:42:41Z · `gemini-4-hydrogen-high`)
+## [178] Assistant (2026-11-28T14:42:41ZZ · `gemini-4-hydrogen-high`)
 
 All package tarballs are cached locally; running the offline install followed by `db:push`, `tsc --noEmit`, `npm test`, and `npm run build` now. I'll share the full results once it finishes.
 
 ---
 
-## [179] Assistant (2026-11-28T14:43:48Z · `gemini-4-hydrogen-high`)
+## [179] Assistant (2026-11-28T14:43:48ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (4)</summary>
@@ -2662,7 +2662,7 @@ All package tarballs are cached locally; running the offline install followed by
 
 ---
 
-## [180] Assistant (2026-11-28T14:44:27Z · `gemini-4-hydrogen-high`)
+## [180] Assistant (2026-11-28T14:44:27ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -2673,7 +2673,7 @@ All package tarballs are cached locally; running the offline install followed by
 
 ---
 
-## [181] Assistant (2026-11-28T14:44:35Z · `gemini-4-hydrogen-high`)
+## [181] Assistant (2026-11-28T14:44:35ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (2)</summary>
@@ -2685,13 +2685,13 @@ All package tarballs are cached locally; running the offline install followed by
 
 ---
 
-## [182] Assistant (2026-11-28T14:45:04Z · `gemini-4-hydrogen-high`)
+## [182] Assistant (2026-11-28T14:45:04ZZ · `gemini-4-hydrogen-high`)
 
 Updated [README.md](file:///home/intruder-jsr/exps/mcaffeine-assignment/README.md) (with the `22JE1064_mCaffeine_FDE` link, demo password, and 3-tier OCR architecture) and [verify-api.ts](file:///home/intruder-jsr/exps/mcaffeine-assignment/scripts/verify-api.ts). Running the 23-point local E2E verification suite (including `gemini-3.5-flash-lite` OCR on `sample_4_garbled.pdf`, Superadmin settings guard, and PDF replacement versioning) now.
 
 ---
 
-## [183] Assistant (2026-11-28T14:45:25Z · `gemini-4-hydrogen-high`)
+## [183] Assistant (2026-11-28T14:45:25ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -2702,7 +2702,7 @@ Updated [README.md](file:///home/intruder-jsr/exps/mcaffeine-assignment/README.m
 
 ---
 
-## [184] Assistant (2026-11-28T14:45:46Z · `gemini-4-hydrogen-high`)
+## [184] Assistant (2026-11-28T14:45:46ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (2)</summary>
@@ -2714,7 +2714,7 @@ Updated [README.md](file:///home/intruder-jsr/exps/mcaffeine-assignment/README.m
 
 ---
 
-## [185] Assistant (2026-11-28T14:45:55Z · `gemini-4-hydrogen-high`)
+## [185] Assistant (2026-11-28T14:45:55ZZ · `gemini-4-hydrogen-high`)
 
 Everything in the checklist is implemented, tested locally, and pushed (`3ce4d6d` on `main` → `https://github.com/vedant-asati/22JE1064_mCaffeine_FDE.git`).
 
@@ -2740,7 +2740,7 @@ Everything in the checklist is implemented, tested locally, and pushed (`3ce4d6d
 
 ---
 
-## [186] User (2026-11-28T14:31:11Z)
+## [186] User (2026-11-28T14:31:11ZZ)
 
 <USER_REQUEST>
 pls do one round of review of the complete project.
@@ -2751,7 +2751,7 @@ The current local time is: 2026-11-28T20:01:11+05:30.
 
 ---
 
-## [187] Assistant (2026-11-28T14:46:06Z · `gemini-4-hydrogen-high`)
+## [187] Assistant (2026-11-28T14:46:06ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (6)</summary>
@@ -2767,7 +2767,7 @@ The current local time is: 2026-11-28T20:01:11+05:30.
 
 ---
 
-## [188] Assistant (2026-11-28T14:46:20Z · `gemini-4-hydrogen-high`)
+## [188] Assistant (2026-11-28T14:46:20ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (2)</summary>
@@ -2779,7 +2779,7 @@ The current local time is: 2026-11-28T20:01:11+05:30.
 
 ---
 
-## [189] Assistant (2026-11-28T14:46:43Z · `gemini-4-hydrogen-high`)
+## [189] Assistant (2026-11-28T14:46:43ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (12)</summary>
@@ -2801,7 +2801,7 @@ The current local time is: 2026-11-28T20:01:11+05:30.
 
 ---
 
-## [190] Assistant (2026-11-28T14:47:29Z · `gemini-4-hydrogen-high`)
+## [190] Assistant (2026-11-28T14:47:29ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (9)</summary>
@@ -2820,7 +2820,7 @@ The current local time is: 2026-11-28T20:01:11+05:30.
 
 ---
 
-## [191] Assistant (2026-11-28T14:47:56Z · `gemini-4-hydrogen-high`)
+## [191] Assistant (2026-11-28T14:47:56ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -2831,13 +2831,13 @@ The current local time is: 2026-11-28T20:01:11+05:30.
 
 ---
 
-## [192] Assistant (2026-11-28T14:48:21Z · `gemini-4-hydrogen-high`)
+## [192] Assistant (2026-11-28T14:48:21ZZ · `gemini-4-hydrogen-high`)
 
 Completed the full code review, fixed 4 subtle issues (strict UUID storage-path validation across all upload/parse/save endpoints, `PoDetailClient` state refresh key on save, PDF preview cache-busting after replacement, and immediate duplicate warning on staged replacements), and verified `tsc --noEmit`, `28/28` tests, and `npm run build`. `git push` (`17acc47`) is finishing now.
 
 ---
 
-## [193] Assistant (2026-11-28T14:48:30Z · `gemini-4-hydrogen-high`)
+## [193] Assistant (2026-11-28T14:48:30ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -2848,7 +2848,7 @@ Completed the full code review, fixed 4 subtle issues (strict UUID storage-path 
 
 ---
 
-## [194] Assistant (2026-11-28T14:48:51Z · `gemini-4-hydrogen-high`)
+## [194] Assistant (2026-11-28T14:48:51ZZ · `gemini-4-hydrogen-high`)
 
 Full project review completed and pushed (`17acc47` → `https://github.com/vedant-asati/22JE1064_mCaffeine_FDE.git`), and the updated build is already live on `https://mcaffeine-assignment.vercel.app` (`/api/settings/ocr` and `/api/pos/ocr-ai` both return `HTTP 401` unauthenticated).
 
@@ -2865,7 +2865,7 @@ Have you added `GEMINI_API_KEY` in Vercel Environment Variables yet? Once confir
 
 ---
 
-## [195] User (2026-11-28T14:31:22Z)
+## [195] User (2026-11-28T14:31:22ZZ)
 
 <USER_REQUEST>
 pls fix any bugs/etc.
@@ -2876,7 +2876,7 @@ The current local time is: 2026-11-28T20:01:22+05:30.
 
 ---
 
-## [196] Assistant (2026-11-28T14:49:03Z · `gemini-4-hydrogen-high`)
+## [196] Assistant (2026-11-28T14:49:03ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (2)</summary>
@@ -2888,13 +2888,13 @@ The current local time is: 2026-11-28T20:01:22+05:30.
 
 ---
 
-## [197] Assistant (2026-11-28T14:49:30Z · `gemini-4-hydrogen-high`)
+## [197] Assistant (2026-11-28T14:49:30ZZ · `gemini-4-hydrogen-high`)
 
 Running the 23-point live API verification suite against `https://mcaffeine-assignment.vercel.app` (and restoring the clean demo DB right after) to catch any production issues.
 
 ---
 
-## [198] Assistant (2026-11-28T14:50:38Z · `gemini-4-hydrogen-high`)
+## [198] Assistant (2026-11-28T14:50:38ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (2)</summary>
@@ -2906,7 +2906,7 @@ Running the 23-point live API verification suite against `https://mcaffeine-assi
 
 ---
 
-## [199] Assistant (2026-11-28T14:50:52Z · `gemini-4-hydrogen-high`)
+## [199] Assistant (2026-11-28T14:50:52ZZ · `gemini-4-hydrogen-high`)
 
 All **23/23** live API verification checks passed against `https://mcaffeine-assignment.vercel.app` (including `GEMINI_API_KEY` active on Vercel and `sample_4_garbled.pdf` extracting `PO-2026-005` cleanly).
 
@@ -2914,7 +2914,7 @@ I've now launched a live Chrome browser walkthrough on `https://mcaffeine-assign
 
 ---
 
-## [200] Assistant (2026-11-28T14:51:14Z · `gemini-4-hydrogen-high`)
+## [200] Assistant (2026-11-28T14:51:14ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (2)</summary>
@@ -2926,7 +2926,7 @@ I've now launched a live Chrome browser walkthrough on `https://mcaffeine-assign
 
 ---
 
-## [201] Assistant (2026-11-28T14:51:59Z · `gemini-4-hydrogen-high`)
+## [201] Assistant (2026-11-28T14:51:59ZZ · `gemini-4-hydrogen-high`)
 
 Live backend/API verification on `https://mcaffeine-assignment.vercel.app` (deployment from commit `17acc47` on `https://github.com/vedant-asati/22JE1064_mCaffeine_FDE.git`) is complete, and all **23/23** live verification checks (`scripts/verify-api.ts`) passed against production, including:
 
@@ -2947,7 +2947,7 @@ Once you're satisfied with the live UI check (or any final tweaks), let me know 
 
 ---
 
-## [202] User (2026-11-28T14:32:07Z)
+## [202] User (2026-11-28T14:32:07ZZ)
 
 <USER_REQUEST>
 if there are any design questions pls write them, ill answer them.
@@ -2958,7 +2958,7 @@ The current local time is: 2026-11-28T20:02:07+05:30.
 
 ---
 
-## [203] Assistant (2026-11-28T14:52:07Z · `gemini-4-hydrogen-high`)
+## [203] Assistant (2026-11-28T14:52:07ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (5)</summary>
@@ -2973,7 +2973,7 @@ The current local time is: 2026-11-28T20:02:07+05:30.
 
 ---
 
-## [204] Assistant (2026-11-28T14:52:13Z · `gemini-4-hydrogen-high`)
+## [204] Assistant (2026-11-28T14:52:13ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (2)</summary>
@@ -2985,7 +2985,7 @@ The current local time is: 2026-11-28T20:02:07+05:30.
 
 ---
 
-## [205] Assistant (2026-11-28T14:52:17Z · `gemini-4-hydrogen-high`)
+## [205] Assistant (2026-11-28T14:52:17ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (2)</summary>
@@ -2997,7 +2997,7 @@ The current local time is: 2026-11-28T20:02:07+05:30.
 
 ---
 
-## [206] Assistant (2026-11-28T14:52:21Z · `gemini-4-hydrogen-high`)
+## [206] Assistant (2026-11-28T14:52:21ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (2)</summary>
@@ -3009,7 +3009,7 @@ The current local time is: 2026-11-28T20:02:07+05:30.
 
 ---
 
-## [207] Assistant (2026-11-28T14:52:25Z · `gemini-4-hydrogen-high`)
+## [207] Assistant (2026-11-28T14:52:25ZZ · `gemini-4-hydrogen-high`)
 
 Before we finalize and export `/ai-session/`, here are **4 concrete UX/policy questions** based on what is currently wired in the app (with recommended defaults):
 
@@ -3033,7 +3033,7 @@ Reply with your preferences (e.g., `"All recommended, fix #3"` or `"All good, ex
 
 ---
 
-## [208] User (2026-11-28T14:36:46Z)
+## [208] User (2026-11-28T14:36:46ZZ)
 
 <USER_REQUEST>
 /swarm  Conduct a critical final review of this project against the PEP Brands FDE assignment using swarm.
@@ -3082,7 +3082,7 @@ The user has mentioned some items in the form @[ITEM]. Here is extra information
 
 ---
 
-## [209] Assistant (2026-11-28T14:52:39Z · `gemini-4-hydrogen-high`)
+## [209] Assistant (2026-11-28T14:52:39ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (2)</summary>
@@ -3094,7 +3094,7 @@ The user has mentioned some items in the form @[ITEM]. Here is extra information
 
 ---
 
-## [210] Assistant (2026-11-28T14:52:45Z · `gemini-4-hydrogen-high`)
+## [210] Assistant (2026-11-28T14:52:45ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (6)</summary>
@@ -3110,7 +3110,7 @@ The user has mentioned some items in the form @[ITEM]. Here is extra information
 
 ---
 
-## [211] Assistant (2026-11-28T14:53:21Z · `gemini-4-hydrogen-high`)
+## [211] Assistant (2026-11-28T14:53:21ZZ · `gemini-4-hydrogen-high`)
 
 Started the read-only review swarm with all four reviewers (`fde-pm`, `sec-arch`, `qa-adversarial`, `biz-user`) plus `monitor`:
 
@@ -3121,7 +3121,7 @@ Started the read-only review swarm with all four reviewers (`fde-pm`, `sec-arch`
 
 ---
 
-## [212] Assistant (2026-11-28T14:55:18Z · `gemini-4-hydrogen-high`)
+## [212] Assistant (2026-11-28T14:55:18ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (3)</summary>
@@ -3134,7 +3134,7 @@ Started the read-only review swarm with all four reviewers (`fde-pm`, `sec-arch`
 
 ---
 
-## [213] Assistant (2026-11-28T14:55:29Z · `gemini-4-hydrogen-high`)
+## [213] Assistant (2026-11-28T14:55:29ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -3145,7 +3145,7 @@ Started the read-only review swarm with all four reviewers (`fde-pm`, `sec-arch`
 
 ---
 
-## [214] Assistant (2026-11-28T14:55:32Z · `gemini-4-hydrogen-high`)
+## [214] Assistant (2026-11-28T14:55:32ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -3156,7 +3156,7 @@ Started the read-only review swarm with all four reviewers (`fde-pm`, `sec-arch`
 
 ---
 
-## [215] Assistant (2026-11-28T14:55:37Z · `gemini-4-hydrogen-high`)
+## [215] Assistant (2026-11-28T14:55:37ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (2)</summary>
@@ -3168,7 +3168,7 @@ Started the read-only review swarm with all four reviewers (`fde-pm`, `sec-arch`
 
 ---
 
-## [216] Assistant (2026-11-28T14:55:42Z · `gemini-4-hydrogen-high`)
+## [216] Assistant (2026-11-28T14:55:42ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -3179,7 +3179,7 @@ Started the read-only review swarm with all four reviewers (`fde-pm`, `sec-arch`
 
 ---
 
-## [217] Assistant (2026-11-28T14:56:05Z · `gemini-4-hydrogen-high`)
+## [217] Assistant (2026-11-28T14:56:05ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -3190,7 +3190,7 @@ Started the read-only review swarm with all four reviewers (`fde-pm`, `sec-arch`
 
 ---
 
-## [218] Assistant (2026-11-28T14:56:07Z · `gemini-4-hydrogen-high`)
+## [218] Assistant (2026-11-28T14:56:07ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -3201,7 +3201,7 @@ Started the read-only review swarm with all four reviewers (`fde-pm`, `sec-arch`
 
 ---
 
-## [219] Assistant (2026-11-28T14:56:29Z · `gemini-4-hydrogen-high`)
+## [219] Assistant (2026-11-28T14:56:29ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -3212,7 +3212,7 @@ Started the read-only review swarm with all four reviewers (`fde-pm`, `sec-arch`
 
 ---
 
-## [220] Assistant (2026-11-28T14:57:11Z · `gemini-4-hydrogen-high`)
+## [220] Assistant (2026-11-28T14:57:11ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (2)</summary>
@@ -3224,7 +3224,7 @@ Started the read-only review swarm with all four reviewers (`fde-pm`, `sec-arch`
 
 ---
 
-## [221] Assistant (2026-11-28T14:57:16Z · `gemini-4-hydrogen-high`)
+## [221] Assistant (2026-11-28T14:57:16ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (2)</summary>
@@ -3236,7 +3236,7 @@ Started the read-only review swarm with all four reviewers (`fde-pm`, `sec-arch`
 
 ---
 
-## [222] Assistant (2026-11-28T14:57:20Z · `gemini-4-hydrogen-high`)
+## [222] Assistant (2026-11-28T14:57:20ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -3247,7 +3247,7 @@ Started the read-only review swarm with all four reviewers (`fde-pm`, `sec-arch`
 
 ---
 
-## [223] Assistant (2026-11-28T14:57:30Z · `gemini-4-hydrogen-high`)
+## [223] Assistant (2026-11-28T14:57:30ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -3258,7 +3258,7 @@ Started the read-only review swarm with all four reviewers (`fde-pm`, `sec-arch`
 
 ---
 
-## [224] Assistant (2026-11-28T14:57:33Z · `gemini-4-hydrogen-high`)
+## [224] Assistant (2026-11-28T14:57:33ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -3269,7 +3269,7 @@ Started the read-only review swarm with all four reviewers (`fde-pm`, `sec-arch`
 
 ---
 
-## [225] Assistant (2026-11-28T14:57:42Z · `gemini-4-hydrogen-high`)
+## [225] Assistant (2026-11-28T14:57:42ZZ · `gemini-4-hydrogen-high`)
 
 All four reviewers (`fde-pm`, `sec-arch`, `qa-adversarial`, `biz-user`) completed independent read-only audits and a Phase 2 peer-challenge round (`npx tsc --noEmit` and `28/28` Vitest tests passed; no files were edited and no browser automation was run).
 
@@ -3368,7 +3368,7 @@ Want me to apply the **Tier 1 + high-ROI Tier 2 fixes** right now, run the full 
 
 ---
 
-## [226] User (2026-11-28T14:43:14Z)
+## [226] User (2026-11-28T14:43:14ZZ)
 
 <USER_REQUEST>
 pls also search on web to check free apis for ocr models like nemotron etc and possibility of integrating them in our project vs current ocr handlings. compare on different aspects like cost, efficiency, etc.
@@ -3387,7 +3387,7 @@ Other open documents:
 
 ---
 
-## [227] Assistant (2026-11-28T14:58:08Z · `gemini-4-hydrogen-high`)
+## [227] Assistant (2026-11-28T14:58:08ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (4)</summary>
@@ -3401,7 +3401,7 @@ Other open documents:
 
 ---
 
-## [228] Assistant (2026-11-28T14:58:29Z · `gemini-4-hydrogen-high`)
+## [228] Assistant (2026-11-28T14:58:29ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -3412,7 +3412,7 @@ Other open documents:
 
 ---
 
-## [229] Assistant (2026-11-28T14:58:37Z · `gemini-4-hydrogen-high`)
+## [229] Assistant (2026-11-28T14:58:37ZZ · `gemini-4-hydrogen-high`)
 
 Based on live web search and our current codebase ([pdf-parser.ts](file:///home/intruder-jsr/exps/mcaffeine-assignment/src/lib/pdf-parser.ts), [browser-ocr.ts](file:///home/intruder-jsr/exps/mcaffeine-assignment/src/lib/browser-ocr.ts), [gemini-ocr.ts](file:///home/intruder-jsr/exps/mcaffeine-assignment/src/lib/gemini-ocr.ts)), here is how free/low-cost OCR APIs compare for our Next.js/Vercel PO Portal:
 
@@ -3443,7 +3443,7 @@ Would you like me to go ahead and fix the **Tier 1 + high-ROI Tier 2 bugs** iden
 
 ---
 
-## [230] User (2026-11-28T15:07:54Z)
+## [230] User (2026-11-28T15:07:54ZZ)
 
 <USER_REQUEST>
 cool. pls do high priority changes first.
@@ -3454,7 +3454,7 @@ The current local time is: 2026-11-28T20:37:54+05:30.
 
 ---
 
-## [231] Assistant (2026-11-28T15:07:54Z · `gemini-4-hydrogen-high`)
+## [231] Assistant (2026-11-28T15:07:54ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (7)</summary>
@@ -3471,7 +3471,7 @@ The current local time is: 2026-11-28T20:37:54+05:30.
 
 ---
 
-## [232] Assistant (2026-11-28T15:08:25Z · `gemini-4-hydrogen-high`)
+## [232] Assistant (2026-11-28T15:08:25ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (7)</summary>
@@ -3488,7 +3488,7 @@ The current local time is: 2026-11-28T20:37:54+05:30.
 
 ---
 
-## [233] Assistant (2026-11-28T15:08:32Z · `gemini-4-hydrogen-high`)
+## [233] Assistant (2026-11-28T15:08:32ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (3)</summary>
@@ -3501,7 +3501,7 @@ The current local time is: 2026-11-28T20:37:54+05:30.
 
 ---
 
-## [234] Assistant (2026-11-28T15:08:38Z · `gemini-4-hydrogen-high`)
+## [234] Assistant (2026-11-28T15:08:38ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (16)</summary>
@@ -3527,7 +3527,7 @@ The current local time is: 2026-11-28T20:37:54+05:30.
 
 ---
 
-## [235] Assistant (2026-11-28T15:09:48Z · `gemini-4-hydrogen-high`)
+## [235] Assistant (2026-11-28T15:09:48ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (8)</summary>
@@ -3545,7 +3545,7 @@ The current local time is: 2026-11-28T20:37:54+05:30.
 
 ---
 
-## [236] Assistant (2026-11-28T15:10:46Z · `gemini-4-hydrogen-high`)
+## [236] Assistant (2026-11-28T15:10:46ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (12)</summary>
@@ -3567,7 +3567,7 @@ The current local time is: 2026-11-28T20:37:54+05:30.
 
 ---
 
-## [237] Assistant (2026-11-28T15:11:27Z · `gemini-4-hydrogen-high`)
+## [237] Assistant (2026-11-28T15:11:27ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (9)</summary>
@@ -3586,7 +3586,7 @@ The current local time is: 2026-11-28T20:37:54+05:30.
 
 ---
 
-## [238] Assistant (2026-11-28T15:12:10Z · `gemini-4-hydrogen-high`)
+## [238] Assistant (2026-11-28T15:12:10ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (8)</summary>
@@ -3604,7 +3604,7 @@ The current local time is: 2026-11-28T20:37:54+05:30.
 
 ---
 
-## [239] Assistant (2026-11-28T15:12:53Z · `gemini-4-hydrogen-high`)
+## [239] Assistant (2026-11-28T15:12:53ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (4)</summary>
@@ -3618,7 +3618,7 @@ The current local time is: 2026-11-28T20:37:54+05:30.
 
 ---
 
-## [240] Assistant (2026-11-28T15:12:58Z · `gemini-4-hydrogen-high`)
+## [240] Assistant (2026-11-28T15:12:58ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (6)</summary>
@@ -3634,7 +3634,7 @@ The current local time is: 2026-11-28T20:37:54+05:30.
 
 ---
 
-## [241] Assistant (2026-11-28T15:13:24Z · `gemini-4-hydrogen-high`)
+## [241] Assistant (2026-11-28T15:13:24ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -3645,7 +3645,7 @@ The current local time is: 2026-11-28T20:37:54+05:30.
 
 ---
 
-## [242] Assistant (2026-11-28T15:13:41Z · `gemini-4-hydrogen-high`)
+## [242] Assistant (2026-11-28T15:13:41ZZ · `gemini-4-hydrogen-high`)
 
 Applied all high-priority fixes across the backend, PDF/OCR pipeline, API routes, and React UI (`next.config.ts`, `storage.ts`, `auth.ts`, `money-and-dates.ts`, `pdf-parser.ts`, `gemini-ocr.ts`, `po-service.ts`, `/api/pos/**`, `NewPoClient.tsx`, `PoDetailClient.tsx`, `PoEditorForm.tsx`, `login/page.tsx`, `pos/[id]/page.tsx`, and `README.md`), plus regression unit tests (`30/30` passed).
 
@@ -3653,7 +3653,7 @@ Waiting for the production `next build` verification command to finish before pu
 
 ---
 
-## [243] Assistant (2026-11-28T15:13:46Z · `gemini-4-hydrogen-high`)
+## [243] Assistant (2026-11-28T15:13:46ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -3664,7 +3664,7 @@ Waiting for the production `next build` verification command to finish before pu
 
 ---
 
-## [244] Assistant (2026-11-28T15:14:02Z · `gemini-4-hydrogen-high`)
+## [244] Assistant (2026-11-28T15:14:02ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -3675,13 +3675,13 @@ Waiting for the production `next build` verification command to finish before pu
 
 ---
 
-## [245] Assistant (2026-11-28T15:14:06Z · `gemini-4-hydrogen-high`)
+## [245] Assistant (2026-11-28T15:14:06ZZ · `gemini-4-hydrogen-high`)
 
 Pushed commit `864f49c` to `main` after verifying `npx tsc --noEmit`, `30/30` Vitest tests, `npm run build`, and secret hygiene. Waiting ~45 seconds for Vercel to finish deploying so I can run the live verification suite (`scripts/verify-api.ts`) and re-seed demo data.
 
 ---
 
-## [246] Assistant (2026-11-28T15:14:51Z · `gemini-4-hydrogen-high`)
+## [246] Assistant (2026-11-28T15:14:51ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -3692,7 +3692,7 @@ Pushed commit `864f49c` to `main` after verifying `npx tsc --noEmit`, `30/30` Vi
 
 ---
 
-## [247] User (2026-11-28T15:16:26Z)
+## [247] User (2026-11-28T15:16:26ZZ)
 
 <USER_REQUEST>
 pls continue
@@ -3703,7 +3703,7 @@ The current local time is: 2026-11-28T20:46:26+05:30.
 
 ---
 
-## [248] Assistant (2026-11-28T15:16:27Z · `gemini-4-hydrogen-high`)
+## [248] Assistant (2026-11-28T15:16:27ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -3714,7 +3714,7 @@ The current local time is: 2026-11-28T20:46:26+05:30.
 
 ---
 
-## [249] Assistant (2026-11-28T15:16:40Z · `gemini-4-hydrogen-high`)
+## [249] Assistant (2026-11-28T15:16:40ZZ · `gemini-4-hydrogen-high`)
 
 All high-priority fixes from the swarm review are implemented, tested, deployed (`864f49c` on `main`), and verified against `https://mcaffeine-assignment.vercel.app`:
 
@@ -3751,7 +3751,7 @@ Ready for me to export the unedited AI session transcript into `ai-session/sessi
 
 ---
 
-## [250] User (2026-11-28T15:19:10Z)
+## [250] User (2026-11-28T15:19:10ZZ)
 
 <USER_REQUEST>
 pls recheck what all is still remaining to implement (hi/mid/low/ux/etc features)
@@ -3762,7 +3762,7 @@ The current local time is: 2026-11-28T20:49:10+05:30.
 
 ---
 
-## [251] Assistant (2026-11-28T15:19:10Z · `gemini-4-hydrogen-high`)
+## [251] Assistant (2026-11-28T15:19:10ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (4)</summary>
@@ -3776,7 +3776,11 @@ The current local time is: 2026-11-28T20:49:10+05:30.
 
 ---
 
-## [252] User (2026-11-28T15:21:28Z)
+## [252] Assistant (2026-11-28T15:19:19ZZ · `gemini-4-hydrogen-high`)
+
+---
+
+## [253] User (2026-11-28T15:21:28ZZ)
 
 <USER_REQUEST>
 pls continue
@@ -3791,7 +3795,7 @@ Cursor is on line: 31
 
 ---
 
-## [253] Assistant (2026-11-28T15:21:28Z · `gemini-4-hydrogen-high`)
+## [254] Assistant (2026-11-28T15:21:28ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (4)</summary>
@@ -3805,7 +3809,7 @@ Cursor is on line: 31
 
 ---
 
-## [254] Assistant (2026-11-28T15:21:40Z · `gemini-4-hydrogen-high`)
+## [255] Assistant (2026-11-28T15:21:40ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -3816,7 +3820,7 @@ Cursor is on line: 31
 
 ---
 
-## [255] Assistant (2026-11-28T15:21:45Z · `gemini-4-hydrogen-high`)
+## [256] Assistant (2026-11-28T15:21:45ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (17)</summary>
@@ -3843,7 +3847,7 @@ Cursor is on line: 31
 
 ---
 
-## [256] Assistant (2026-11-28T15:22:37Z · `gemini-4-hydrogen-high`)
+## [257] Assistant (2026-11-28T15:22:37ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (4)</summary>
@@ -3857,13 +3861,13 @@ Cursor is on line: 31
 
 ---
 
-## [257] Assistant (2026-11-28T15:23:00Z · `gemini-4-hydrogen-high`)
+## [258] Assistant (2026-11-28T15:23:00ZZ · `gemini-4-hydrogen-high`)
 
 Running final TypeScript check, Vitest suite (`30/30` passed), and production `next build`, alongside inspecting the session log structure before exporting `ai-session/session_transcript.md`.
 
 ---
 
-## [258] Assistant (2026-11-28T15:23:06Z · `gemini-4-hydrogen-high`)
+## [259] Assistant (2026-11-28T15:23:06ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (3)</summary>
@@ -3876,7 +3880,7 @@ Running final TypeScript check, Vitest suite (`30/30` passed), and production `n
 
 ---
 
-## [259] Assistant (2026-11-28T15:23:17Z · `gemini-4-hydrogen-high`)
+## [260] Assistant (2026-11-28T15:23:17ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -3887,7 +3891,7 @@ Running final TypeScript check, Vitest suite (`30/30` passed), and production `n
 
 ---
 
-## [260] Assistant (2026-11-28T15:23:33Z · `gemini-4-hydrogen-high`)
+## [261] Assistant (2026-11-28T15:23:33ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (2)</summary>
@@ -3899,7 +3903,7 @@ Running final TypeScript check, Vitest suite (`30/30` passed), and production `n
 
 ---
 
-## [261] Assistant (2026-11-28T15:23:49Z · `gemini-4-hydrogen-high`)
+## [262] Assistant (2026-11-28T15:23:49ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -3910,7 +3914,7 @@ Running final TypeScript check, Vitest suite (`30/30` passed), and production `n
 
 ---
 
-## [262] Assistant (2026-11-28T15:24:00Z · `gemini-4-hydrogen-high`)
+## [263] Assistant (2026-11-28T15:24:00ZZ · `gemini-4-hydrogen-high`)
 
 Applied the UX polish (`DashboardClient`, `PoEditorForm`, `PoDetailClient` friendly labels, counts, search fields, tooltips, and `browser-ocr.ts` multi-page notice), security headers in `next.config.ts`, updated `README.md`, and exported the unedited session transcript to `ai-session/session_transcript.md` (verified zero leaked `.env` secrets, pushed commit `da8ddb6` to `main`).
 
@@ -3918,7 +3922,7 @@ Waiting ~45 seconds for Vercel to deploy `da8ddb6` before running the final live
 
 ---
 
-## [263] Assistant (2026-11-28T15:24:45Z · `gemini-4-hydrogen-high`)
+## [264] Assistant (2026-11-28T15:24:45ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (2)</summary>
@@ -3930,13 +3934,13 @@ Waiting ~45 seconds for Vercel to deploy `da8ddb6` before running the final live
 
 ---
 
-## [264] Assistant (2026-11-28T15:25:06Z · `gemini-4-hydrogen-high`)
+## [265] Assistant (2026-11-28T15:25:06ZZ · `gemini-4-hydrogen-high`)
 
 Deployment `da8ddb6` is live (`HTTP/2 200` on `/health` with security headers active); waiting for the live API verification script and demo PO reseed to finish.
 
 ---
 
-## [265] Assistant (2026-11-28T15:26:19Z · `gemini-4-hydrogen-high`)
+## [266] Assistant (2026-11-28T15:26:19ZZ · `gemini-4-hydrogen-high`)
 
 Everything is implemented, pushed (`da8ddb6` on `main`), deployed to Vercel, and verified live with **~33 minutes to spare before 10:00 PM IST**.
 
@@ -3963,7 +3967,7 @@ Everything is implemented, pushed (`da8ddb6` on `main`), deployed to Vercel, and
 
 ---
 
-## [266] User (2026-11-28T15:22:03Z)
+## [267] User (2026-11-28T15:22:03ZZ)
 
 <USER_REQUEST>
 make a single todo with suitable details.
@@ -3981,7 +3985,7 @@ Cursor is on line: 1
 
 ---
 
-## [267] Assistant (2026-11-28T15:26:31Z · `gemini-4-hydrogen-high`)
+## [268] Assistant (2026-11-28T15:26:31ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (3)</summary>
@@ -3994,7 +3998,7 @@ Cursor is on line: 1
 
 ---
 
-## [268] Assistant (2026-11-28T15:26:54Z · `gemini-4-hydrogen-high`)
+## [269] Assistant (2026-11-28T15:26:54ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -4005,13 +4009,13 @@ Cursor is on line: 1
 
 ---
 
-## [269] Assistant (2026-11-28T15:27:18Z · `gemini-4-hydrogen-high`)
+## [270] Assistant (2026-11-28T15:27:18ZZ · `gemini-4-hydrogen-high`)
 
 Audited `.env` variable names against `.env.example`/`src/lib` and ran Tier-1 `unpdf` (`0.6–18.8 ms` on all POs) and Tier-3 Gemini (`~2.6s` on scanned/garbled POs) benchmarks. Waiting a moment for the local Tier-2 `tesseract.js` benchmark (`task-878`) to finish before writing the consolidated TODO document.
 
 ---
 
-## [270] Assistant (2026-11-28T15:27:45Z · `gemini-4-hydrogen-high`)
+## [271] Assistant (2026-11-28T15:27:45ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -4022,7 +4026,7 @@ Audited `.env` variable names against `.env.example`/`src/lib` and ran Tier-1 `u
 
 ---
 
-## [271] Assistant (2026-11-28T15:28:08Z · `gemini-4-hydrogen-high`)
+## [272] Assistant (2026-11-28T15:28:08ZZ · `gemini-4-hydrogen-high`)
 
 Created the single consolidated master TODO document at [docs/2026-11-28_2100_consolidated_todo.md](file:///home/intruder-jsr/exps/mcaffeine-assignment/docs/2026-11-28_2100_consolidated_todo.md). Below are the direct answers from running live local benchmarks and inspecting your env & code:
 
@@ -4058,7 +4062,7 @@ Just run one quick manual browser click-through on https://mcaffeine-assignment.
 
 ---
 
-## [272] User (2026-11-28T15:25:22Z)
+## [273] User (2026-11-28T15:25:22ZZ)
 
 <USER_REQUEST>
 also this diag in readme looks little crowded. near "browser ui box" and "next vercel box"
@@ -4081,7 +4085,7 @@ You can embed this image in an artifact if you need the USER to review it.
 
 ---
 
-## [273] Assistant (2026-11-28T15:28:18Z · `gemini-4-hydrogen-high`)
+## [274] Assistant (2026-11-28T15:28:18ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -4092,7 +4096,7 @@ You can embed this image in an artifact if you need the USER to review it.
 
 ---
 
-## [274] Assistant (2026-11-28T15:28:34Z · `gemini-4-hydrogen-high`)
+## [275] Assistant (2026-11-28T15:28:34ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -4103,7 +4107,7 @@ You can embed this image in an artifact if you need the USER to review it.
 
 ---
 
-## [275] Assistant (2026-11-28T15:28:57Z · `gemini-4-hydrogen-high`)
+## [276] Assistant (2026-11-28T15:28:57ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -4114,7 +4118,7 @@ You can embed this image in an artifact if you need the USER to review it.
 
 ---
 
-## [276] Assistant (2026-11-28T15:29:03Z · `gemini-4-hydrogen-high`)
+## [277] Assistant (2026-11-28T15:29:03ZZ · `gemini-4-hydrogen-high`)
 
 Replaced the crowded `flowchart LR` in [README.md](file:///home/intruder-jsr/exps/mcaffeine-assignment/README.md#L74-L93) with a numbered Mermaid `sequenceDiagram` (`autonumber` + `opt Unreadable scan`), so every request/response between `Browser UI`, `Next.js API (Vercel)`, `Neon Private S3`, and `Neon PostgreSQL` sits on its own clean horizontal row without overlapping arrows.
 
@@ -4123,7 +4127,7 @@ Replaced the crowded `flowchart LR` in [README.md](file:///home/intruder-jsr/exp
 
 ---
 
-## [277] User (2026-11-28T15:31:59Z)
+## [278] User (2026-11-28T15:31:59ZZ)
 
 <USER_REQUEST>
 local ocr isnt fetching line items?
@@ -4148,7 +4152,7 @@ You can embed this image in an artifact if you need the USER to review it.
 
 ---
 
-## [278] Assistant (2026-11-28T15:31:59Z · `gemini-4-hydrogen-high`)
+## [279] Assistant (2026-11-28T15:31:59ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -4159,13 +4163,13 @@ You can embed this image in an artifact if you need the USER to review it.
 
 ---
 
-## [279] Assistant (2026-11-28T15:32:20Z · `gemini-4-hydrogen-high`)
+## [280] Assistant (2026-11-28T15:32:20ZZ · `gemini-4-hydrogen-high`)
 
 Running local Tesseract OCR diagnostic on `sample_13_tilted_faint_scan.pdf` to inspect the exact word bounding boxes and see why the table line item was dropped.
 
 ---
 
-## [280] Assistant (2026-11-28T15:33:06Z · `gemini-4-hydrogen-high`)
+## [281] Assistant (2026-11-28T15:33:06ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -4176,7 +4180,7 @@ Running local Tesseract OCR diagnostic on `sample_13_tilted_faint_scan.pdf` to i
 
 ---
 
-## [281] Assistant (2026-11-28T15:33:11Z · `gemini-4-hydrogen-high`)
+## [282] Assistant (2026-11-28T15:33:11ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -4187,7 +4191,7 @@ Running local Tesseract OCR diagnostic on `sample_13_tilted_faint_scan.pdf` to i
 
 ---
 
-## [282] Assistant (2026-11-28T15:33:20Z · `gemini-4-hydrogen-high`)
+## [283] Assistant (2026-11-28T15:33:20ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (2)</summary>
@@ -4199,7 +4203,7 @@ Running local Tesseract OCR diagnostic on `sample_13_tilted_faint_scan.pdf` to i
 
 ---
 
-## [283] Assistant (2026-11-28T15:33:32Z · `gemini-4-hydrogen-high`)
+## [284] Assistant (2026-11-28T15:33:32ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (4)</summary>
@@ -4213,7 +4217,7 @@ Running local Tesseract OCR diagnostic on `sample_13_tilted_faint_scan.pdf` to i
 
 ---
 
-## [284] Assistant (2026-11-28T15:34:21Z · `gemini-4-hydrogen-high`)
+## [285] Assistant (2026-11-28T15:34:21ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -4224,7 +4228,7 @@ Running local Tesseract OCR diagnostic on `sample_13_tilted_faint_scan.pdf` to i
 
 ---
 
-## [285] Assistant (2026-11-28T15:34:28Z · `gemini-4-hydrogen-high`)
+## [286] Assistant (2026-11-28T15:34:28ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -4235,7 +4239,7 @@ Running local Tesseract OCR diagnostic on `sample_13_tilted_faint_scan.pdf` to i
 
 ---
 
-## [286] Assistant (2026-11-28T15:34:40Z · `gemini-4-hydrogen-high`)
+## [287] Assistant (2026-11-28T15:34:40ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -4246,7 +4250,7 @@ Running local Tesseract OCR diagnostic on `sample_13_tilted_faint_scan.pdf` to i
 
 ---
 
-## [287] Assistant (2026-11-28T15:35:05Z · `gemini-4-hydrogen-high`)
+## [288] Assistant (2026-11-28T15:35:05ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -4257,7 +4261,7 @@ Running local Tesseract OCR diagnostic on `sample_13_tilted_faint_scan.pdf` to i
 
 ---
 
-## [288] Assistant (2026-11-28T15:35:17Z · `gemini-4-hydrogen-high`)
+## [289] Assistant (2026-11-28T15:35:17ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -4268,7 +4272,7 @@ Running local Tesseract OCR diagnostic on `sample_13_tilted_faint_scan.pdf` to i
 
 ---
 
-## [289] Assistant (2026-11-28T15:35:37Z · `gemini-4-hydrogen-high`)
+## [290] Assistant (2026-11-28T15:35:37ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (2)</summary>
@@ -4280,7 +4284,7 @@ Running local Tesseract OCR diagnostic on `sample_13_tilted_faint_scan.pdf` to i
 
 ---
 
-## [290] Assistant (2026-11-28T15:35:53Z · `gemini-4-hydrogen-high`)
+## [291] Assistant (2026-11-28T15:35:53ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -4291,7 +4295,7 @@ Running local Tesseract OCR diagnostic on `sample_13_tilted_faint_scan.pdf` to i
 
 ---
 
-## [291] Assistant (2026-11-28T15:36:06Z · `gemini-4-hydrogen-high`)
+## [292] Assistant (2026-11-28T15:36:06ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -4302,7 +4306,7 @@ Running local Tesseract OCR diagnostic on `sample_13_tilted_faint_scan.pdf` to i
 
 ---
 
-## [292] Assistant (2026-11-28T15:36:18Z · `gemini-4-hydrogen-high`)
+## [293] Assistant (2026-11-28T15:36:18ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -4313,7 +4317,7 @@ Running local Tesseract OCR diagnostic on `sample_13_tilted_faint_scan.pdf` to i
 
 ---
 
-## [293] Assistant (2026-11-28T15:36:31Z · `gemini-4-hydrogen-high`)
+## [294] Assistant (2026-11-28T15:36:31ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -4324,7 +4328,7 @@ Running local Tesseract OCR diagnostic on `sample_13_tilted_faint_scan.pdf` to i
 
 ---
 
-## [294] Assistant (2026-11-28T15:36:56Z · `gemini-4-hydrogen-high`)
+## [295] Assistant (2026-11-28T15:36:56ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -4335,7 +4339,7 @@ Running local Tesseract OCR diagnostic on `sample_13_tilted_faint_scan.pdf` to i
 
 ---
 
-## [295] Assistant (2026-11-28T15:37:08Z · `gemini-4-hydrogen-high`)
+## [296] Assistant (2026-11-28T15:37:08ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -4346,7 +4350,7 @@ Running local Tesseract OCR diagnostic on `sample_13_tilted_faint_scan.pdf` to i
 
 ---
 
-## [296] Assistant (2026-11-28T15:37:17Z · `gemini-4-hydrogen-high`)
+## [297] Assistant (2026-11-28T15:37:17ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -4357,7 +4361,7 @@ Running local Tesseract OCR diagnostic on `sample_13_tilted_faint_scan.pdf` to i
 
 ---
 
-## [297] Assistant (2026-11-28T15:37:23Z · `gemini-4-hydrogen-high`)
+## [298] Assistant (2026-11-28T15:37:23ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -4368,7 +4372,7 @@ Running local Tesseract OCR diagnostic on `sample_13_tilted_faint_scan.pdf` to i
 
 ---
 
-## [298] Assistant (2026-11-28T15:37:36Z · `gemini-4-hydrogen-high`)
+## [299] Assistant (2026-11-28T15:37:36ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -4379,7 +4383,7 @@ Running local Tesseract OCR diagnostic on `sample_13_tilted_faint_scan.pdf` to i
 
 ---
 
-## [299] Assistant (2026-11-28T15:37:43Z · `gemini-4-hydrogen-high`)
+## [300] Assistant (2026-11-28T15:37:43ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -4390,7 +4394,7 @@ Running local Tesseract OCR diagnostic on `sample_13_tilted_faint_scan.pdf` to i
 
 ---
 
-## [300] Assistant (2026-11-28T15:37:54Z · `gemini-4-hydrogen-high`)
+## [301] Assistant (2026-11-28T15:37:54ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -4401,7 +4405,7 @@ Running local Tesseract OCR diagnostic on `sample_13_tilted_faint_scan.pdf` to i
 
 ---
 
-## [301] Assistant (2026-11-28T15:38:16Z · `gemini-4-hydrogen-high`)
+## [302] Assistant (2026-11-28T15:38:16ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -4412,7 +4416,7 @@ Running local Tesseract OCR diagnostic on `sample_13_tilted_faint_scan.pdf` to i
 
 ---
 
-## [302] Assistant (2026-11-28T15:38:29Z · `gemini-4-hydrogen-high`)
+## [303] Assistant (2026-11-28T15:38:29ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -4423,7 +4427,7 @@ Running local Tesseract OCR diagnostic on `sample_13_tilted_faint_scan.pdf` to i
 
 ---
 
-## [303] Assistant (2026-11-28T15:38:46Z · `gemini-4-hydrogen-high`)
+## [304] Assistant (2026-11-28T15:38:46ZZ · `gemini-4-hydrogen-high`)
 
 Found and fixed all three causes that dropped line items on `sample_13_tilted_faint_scan.pdf`:
 1. Adaptive horizontal Y-tolerance in `groupItemsIntoRows` so slight page tilt doesn't split the header or line-item rows vertically.
@@ -4434,7 +4438,7 @@ All **31/31 Vitest unit tests pass** (including a new `sample_13` tilted-scan te
 
 ---
 
-## [304] Assistant (2026-11-28T15:38:53Z · `gemini-4-hydrogen-high`)
+## [305] Assistant (2026-11-28T15:38:53ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -4445,7 +4449,7 @@ All **31/31 Vitest unit tests pass** (including a new `sample_13` tilted-scan te
 
 ---
 
-## [305] Assistant (2026-11-28T15:39:12Z · `gemini-4-hydrogen-high`)
+## [306] Assistant (2026-11-28T15:39:12ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -4456,7 +4460,7 @@ All **31/31 Vitest unit tests pass** (including a new `sample_13` tilted-scan te
 
 ---
 
-## [306] Assistant (2026-11-28T15:39:35Z · `gemini-4-hydrogen-high`)
+## [307] Assistant (2026-11-28T15:39:35ZZ · `gemini-4-hydrogen-high`)
 
 Found and fixed the bug behind `Line Items (0)` on `sample_13_tilted_faint_scan.pdf`! Inspecting the exact Tesseract word boxes revealed four subtle issues happening together:
 
@@ -4473,7 +4477,7 @@ Give Vercel ~30–40 seconds to finish deploying `0a3e536`, then refresh https:/
 
 ---
 
-## [307] User (2026-11-28T15:35:09Z)
+## [308] User (2026-11-28T15:35:09ZZ)
 
 <USER_REQUEST>
 also. middle highlighted warning is in much focus but not specifying about ocr/gemini thing.
@@ -4498,7 +4502,7 @@ You can embed this image in an artifact if you need the USER to review it.
 
 ---
 
-## [308] Assistant (2026-11-28T15:39:44Z · `gemini-4-hydrogen-high`)
+## [309] Assistant (2026-11-28T15:39:44ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (2)</summary>
@@ -4510,7 +4514,7 @@ You can embed this image in an artifact if you need the USER to review it.
 
 ---
 
-## [309] Assistant (2026-11-28T15:39:53Z · `gemini-4-hydrogen-high`)
+## [310] Assistant (2026-11-28T15:39:53ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (2)</summary>
@@ -4522,7 +4526,7 @@ You can embed this image in an artifact if you need the USER to review it.
 
 ---
 
-## [310] Assistant (2026-11-28T15:40:01Z · `gemini-4-hydrogen-high`)
+## [311] Assistant (2026-11-28T15:40:01ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (7)</summary>
@@ -4539,7 +4543,7 @@ You can embed this image in an artifact if you need the USER to review it.
 
 ---
 
-## [311] Assistant (2026-11-28T15:40:28Z · `gemini-4-hydrogen-high`)
+## [312] Assistant (2026-11-28T15:40:28ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -4550,13 +4554,13 @@ You can embed this image in an artifact if you need the USER to review it.
 
 ---
 
-## [312] Assistant (2026-11-28T15:41:04Z · `gemini-4-hydrogen-high`)
+## [313] Assistant (2026-11-28T15:41:04ZZ · `gemini-4-hydrogen-high`)
 
 Updated `PoEditorForm.tsx`, `NewPoClient.tsx`, and `PoDetailClient.tsx` so the amber scan callout clearly explains the Local OCR / Gemini AI / manual options and embeds the action buttons directly inside the highlighted notice (`31/31` Vitest tests passed). Waiting a moment for `next build` and `git push` (`task-984`) to complete.
 
 ---
 
-## [313] Assistant (2026-11-28T15:41:19Z · `gemini-4-hydrogen-high`)
+## [314] Assistant (2026-11-28T15:41:19ZZ · `gemini-4-hydrogen-high`)
 
 Build, tests, and push (`739aa2e` on `main`) are complete:
 
@@ -4572,7 +4576,7 @@ Give Vercel ~30–40 seconds to finish deploying `739aa2e`, then hard-refresh ht
 
 ---
 
-## [314] User (2026-11-28T15:36:29Z)
+## [315] User (2026-11-28T15:36:29ZZ)
 
 <USER_REQUEST>
 quick fill can fill username as well as pwd for the 4 accounts, we may remove pwd from readme. it will be easier for the ai/human evaluator.
@@ -4593,7 +4597,7 @@ Other open documents:
 
 ---
 
-## [315] Assistant (2026-11-28T15:41:27Z · `gemini-4-hydrogen-high`)
+## [316] Assistant (2026-11-28T15:41:27ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (3)</summary>
@@ -4606,7 +4610,7 @@ Other open documents:
 
 ---
 
-## [316] Assistant (2026-11-28T15:41:54Z · `gemini-4-hydrogen-high`)
+## [317] Assistant (2026-11-28T15:41:54ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -4617,13 +4621,13 @@ Other open documents:
 
 ---
 
-## [317] Assistant (2026-11-28T15:42:22Z · `gemini-4-hydrogen-high`)
+## [318] Assistant (2026-11-28T15:42:22ZZ · `gemini-4-hydrogen-high`)
 
 Updated [LoginClient.tsx](file:///home/intruder-jsr/exps/mcaffeine-assignment/src/components/LoginClient.tsx), [src/app/login/page.tsx](file:///home/intruder-jsr/exps/mcaffeine-assignment/src/app/login/page.tsx), and [README.md](file:///home/intruder-jsr/exps/mcaffeine-assignment/README.md) (`31/31` Vitest tests passed). Waiting a moment for `next build` and `git push` (`task-995`) to finish.
 
 ---
 
-## [318] Assistant (2026-11-28T15:42:29Z · `gemini-4-hydrogen-high`)
+## [319] Assistant (2026-11-28T15:42:29ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -4634,13 +4638,13 @@ Updated [LoginClient.tsx](file:///home/intruder-jsr/exps/mcaffeine-assignment/sr
 
 ---
 
-## [319] Assistant (2026-11-28T15:42:34Z · `gemini-4-hydrogen-high`)
+## [320] Assistant (2026-11-28T15:42:34ZZ · `gemini-4-hydrogen-high`)
 
 Commit `21d1bf0` is pushed (`31/31` Vitest tests passed, `next build` succeeded, zero secret leaks in tracked files). Waiting ~35 seconds for Vercel to deploy so I can verify that quick-fill (username + password) is active on live `/login` and ensure demo POs are cleanly seeded.
 
 ---
 
-## [320] Assistant (2026-11-28T15:43:09Z · `gemini-4-hydrogen-high`)
+## [321] Assistant (2026-11-28T15:43:09ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -4651,13 +4655,13 @@ Commit `21d1bf0` is pushed (`31/31` Vitest tests passed, `next build` succeeded,
 
 ---
 
-## [321] Assistant (2026-11-28T15:43:31Z · `gemini-4-hydrogen-high`)
+## [322] Assistant (2026-11-28T15:43:31ZZ · `gemini-4-hydrogen-high`)
 
 Verified live `/login` is serving `"Quick-fill Test Account (Username + Password)"` from `SEED_USER_PASSWORD`. Waiting for `verify-api.ts` and `npm run db:demo` (`task-1004`) to finish cleanly.
 
 ---
 
-## [322] Assistant (2026-11-28T15:44:41Z · `gemini-4-hydrogen-high`)
+## [323] Assistant (2026-11-28T15:44:41ZZ · `gemini-4-hydrogen-high`)
 
 All updates are live on https://mcaffeine-assignment.vercel.app (commit `21d1bf0` on `main`):
 
@@ -4671,7 +4675,7 @@ All updates are live on https://mcaffeine-assignment.vercel.app (commit `21d1bf0
 
 ---
 
-## [323] User (2026-11-28T15:39:12Z)
+## [324] User (2026-11-28T15:39:12ZZ)
 
 <USER_REQUEST>
 can we make fitting better so that in the row action is fully/partially visible without scrolling?
@@ -4696,7 +4700,7 @@ You can embed this image in an artifact if you need the USER to review it.
 
 ---
 
-## [324] Assistant (2026-11-28T15:44:49Z · `gemini-4-hydrogen-high`)
+## [325] Assistant (2026-11-28T15:44:49ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -4707,7 +4711,7 @@ You can embed this image in an artifact if you need the USER to review it.
 
 ---
 
-## [325] Assistant (2026-11-28T15:44:58Z · `gemini-4-hydrogen-high`)
+## [326] Assistant (2026-11-28T15:44:58ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -4718,7 +4722,7 @@ You can embed this image in an artifact if you need the USER to review it.
 
 ---
 
-## [326] Assistant (2026-11-28T15:45:04Z · `gemini-4-hydrogen-high`)
+## [327] Assistant (2026-11-28T15:45:04ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (3)</summary>
@@ -4731,7 +4735,7 @@ You can embed this image in an artifact if you need the USER to review it.
 
 ---
 
-## [327] Assistant (2026-11-28T15:45:23Z · `gemini-4-hydrogen-high`)
+## [328] Assistant (2026-11-28T15:45:23ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -4742,13 +4746,13 @@ You can embed this image in an artifact if you need the USER to review it.
 
 ---
 
-## [328] Assistant (2026-11-28T15:45:50Z · `gemini-4-hydrogen-high`)
+## [329] Assistant (2026-11-28T15:45:50ZZ · `gemini-4-hydrogen-high`)
 
 Applied compact column sizing, `max-w-7xl` layout, clickable PO numbers, and a sticky right `Action` column in [DashboardClient.tsx](file:///home/intruder-jsr/exps/mcaffeine-assignment/src/components/DashboardClient.tsx) (`31/31` unit tests and `next build` succeeded). Waiting a moment for transcript refresh and `git push` (`task-1019`) to complete.
 
 ---
 
-## [329] Assistant (2026-11-28T15:45:57Z · `gemini-4-hydrogen-high`)
+## [330] Assistant (2026-11-28T15:45:57ZZ · `gemini-4-hydrogen-high`)
 
 Updated [DashboardClient.tsx](file:///home/intruder-jsr/exps/mcaffeine-assignment/src/components/DashboardClient.tsx#L93-L275) and pushed commit `a1e19f2` to `main`:
 
@@ -4760,7 +4764,7 @@ Give Vercel ~30–40 seconds to finish deploying `a1e19f2`, then refresh https:/
 
 ---
 
-## [330] User (2026-11-28T15:40:45Z)
+## [331] User (2026-11-28T15:40:45ZZ)
 
 <USER_REQUEST>
 for the rejected pdfs pls also give correct pdfs so to test them.
@@ -4781,7 +4785,7 @@ Other open documents:
 
 ---
 
-## [331] Assistant (2026-11-28T15:46:05Z · `gemini-4-hydrogen-high`)
+## [332] Assistant (2026-11-28T15:46:05ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -4792,7 +4796,7 @@ Other open documents:
 
 ---
 
-## [332] Assistant (2026-11-28T15:46:29Z · `gemini-4-hydrogen-high`)
+## [333] Assistant (2026-11-28T15:46:29ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -4803,7 +4807,7 @@ Other open documents:
 
 ---
 
-## [333] Assistant (2026-11-28T15:46:40Z · `gemini-4-hydrogen-high`)
+## [334] Assistant (2026-11-28T15:46:40ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (4)</summary>
@@ -4817,7 +4821,7 @@ Other open documents:
 
 ---
 
-## [334] Assistant (2026-11-28T15:47:03Z · `gemini-4-hydrogen-high`)
+## [335] Assistant (2026-11-28T15:47:03ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -4828,13 +4832,13 @@ Other open documents:
 
 ---
 
-## [335] Assistant (2026-11-28T15:47:30Z · `gemini-4-hydrogen-high`)
+## [336] Assistant (2026-11-28T15:47:30ZZ · `gemini-4-hydrogen-high`)
 
 Generated the 4 corrected replacement PDFs under `samples/05_corrected_replacements/` and verified **`32/32` Vitest unit tests pass**. Waiting a moment for `next build`, transcript refresh, and `git push` (`task-1035`) to finish.
 
 ---
 
-## [336] Assistant (2026-11-28T15:47:36Z · `gemini-4-hydrogen-high`)
+## [337] Assistant (2026-11-28T15:47:36ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -4845,7 +4849,7 @@ Generated the 4 corrected replacement PDFs under `samples/05_corrected_replaceme
 
 ---
 
-## [337] Assistant (2026-11-28T15:47:47Z · `gemini-4-hydrogen-high`)
+## [338] Assistant (2026-11-28T15:47:47ZZ · `gemini-4-hydrogen-high`)
 
 Added 4 corrected replacement PDFs under `samples/05_corrected_replacements/` (generated in [scripts/generate-sample-pdfs.ts](file:///home/intruder-jsr/exps/mcaffeine-assignment/scripts/generate-sample-pdfs.ts#L482-L558), verified by [tests/pdf-parser.test.ts](file:///home/intruder-jsr/exps/mcaffeine-assignment/tests/pdf-parser.test.ts#L172-L190), documented in [README.md](file:///home/intruder-jsr/exps/mcaffeine-assignment/README.md#L39), and pushed in commit `c90a392`):
 
@@ -4866,7 +4870,7 @@ Added 4 corrected replacement PDFs under `samples/05_corrected_replacements/` (g
 
 ---
 
-## [338] User (2026-11-28T15:45:05Z)
+## [339] User (2026-11-28T15:45:05ZZ)
 
 <USER_REQUEST>
 also think about whether we can allow the evaluators to use pre-configured pdfs otherwise they would need to manually download and use pdfs. so basically along with new pdf upload, we use some suitable ux for pre-uploaded pdfs that we've.
@@ -4889,7 +4893,7 @@ Other open documents:
 
 ---
 
-## [339] Assistant (2026-11-28T15:47:56Z · `gemini-4-hydrogen-high`)
+## [340] Assistant (2026-11-28T15:47:56ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (2)</summary>
@@ -4901,7 +4905,7 @@ Other open documents:
 
 ---
 
-## [340] Assistant (2026-11-28T15:48:27Z · `gemini-4-hydrogen-high`)
+## [341] Assistant (2026-11-28T15:48:27ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (3)</summary>
@@ -4914,7 +4918,7 @@ Other open documents:
 
 ---
 
-## [341] Assistant (2026-11-28T15:48:39Z · `gemini-4-hydrogen-high`)
+## [342] Assistant (2026-11-28T15:48:39ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (2)</summary>
@@ -4926,7 +4930,7 @@ Other open documents:
 
 ---
 
-## [342] Assistant (2026-11-28T15:48:46Z · `gemini-4-hydrogen-high`)
+## [343] Assistant (2026-11-28T15:48:46ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (8)</summary>
@@ -4944,7 +4948,7 @@ Other open documents:
 
 ---
 
-## [343] Assistant (2026-11-28T15:49:27Z · `gemini-4-hydrogen-high`)
+## [344] Assistant (2026-11-28T15:49:27ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -4955,13 +4959,13 @@ Other open documents:
 
 ---
 
-## [344] Assistant (2026-11-28T15:50:02Z · `gemini-4-hydrogen-high`)
+## [345] Assistant (2026-11-28T15:50:02ZZ · `gemini-4-hydrogen-high`)
 
 Added the 1-click pre-loaded test PDF picker (`src/lib/sample-catalog.ts`, `NewPoClient.tsx`, `PoDetailClient.tsx`, `public/sample-pdfs/`) plus 3 extra sandbox PDFs (`PO-2026-014..016`), and verified `32/32` Vitest tests pass. Waiting a moment for `next build`, transcript refresh, and `git push` (`task-1063`) to finish.
 
 ---
 
-## [345] Assistant (2026-11-28T15:50:13Z · `gemini-4-hydrogen-high`)
+## [346] Assistant (2026-11-28T15:50:13ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (2)</summary>
@@ -4973,13 +4977,13 @@ Added the 1-click pre-loaded test PDF picker (`src/lib/sample-catalog.ts`, `NewP
 
 ---
 
-## [346] Assistant (2026-11-28T15:50:25Z · `gemini-4-hydrogen-high`)
+## [347] Assistant (2026-11-28T15:50:25ZZ · `gemini-4-hydrogen-high`)
 
 Pushed commit `5b9fba8` to `main`, reset Postgres cleanly (`npm run db:demo` -> `PO-2026-101`, `PO-2026-102`, `PO-2026-103`), and waiting ~35 seconds for Vercel to finish deploying so I can verify the pre-loaded `/sample-pdfs/*` URLs live.
 
 ---
 
-## [347] Assistant (2026-11-28T15:51:01Z · `gemini-4-hydrogen-high`)
+## [348] Assistant (2026-11-28T15:51:01ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -4990,7 +4994,7 @@ Pushed commit `5b9fba8` to `main`, reset Postgres cleanly (`npm run db:demo` -> 
 
 ---
 
-## [348] Assistant (2026-11-28T15:51:13Z · `gemini-4-hydrogen-high`)
+## [349] Assistant (2026-11-28T15:51:13ZZ · `gemini-4-hydrogen-high`)
 
 1-click pre-loaded test PDFs and extra non-conflicting sandbox PDFs are live on https://mcaffeine-assignment.vercel.app (commit `5b9fba8` on `main`):
 
@@ -5012,7 +5016,7 @@ Pushed commit `5b9fba8` to `main`, reset Postgres cleanly (`npm run db:demo` -> 
 
 ---
 
-## [349] User (2026-11-28T15:47:10Z)
+## [350] User (2026-11-28T15:47:10ZZ)
 
 <USER_REQUEST>
 now pls recheck everything is fine? or we need to fix anything pending, see this chat history/plans.
@@ -5033,7 +5037,7 @@ Other open documents:
 
 ---
 
-## [350] Assistant (2026-11-28T15:51:23Z · `gemini-4-hydrogen-high`)
+## [351] Assistant (2026-11-28T15:51:23ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (2)</summary>
@@ -5045,13 +5049,13 @@ Other open documents:
 
 ---
 
-## [351] Assistant (2026-11-28T15:51:45Z · `gemini-4-hydrogen-high`)
+## [352] Assistant (2026-11-28T15:51:45ZZ · `gemini-4-hydrogen-high`)
 
 Running the final repository, secret hygiene, `README.md`, live production endpoint, TypeScript, and unit test verification (`task-1078`).
 
 ---
 
-## [352] Assistant (2026-11-28T15:51:51Z · `gemini-4-hydrogen-high`)
+## [353] Assistant (2026-11-28T15:51:51ZZ · `gemini-4-hydrogen-high`)
 
 Everything checks out cleanly—nothing critical or functional is pending before the 10:00 PM IST deadline (`task-1078`):
 
@@ -5079,7 +5083,7 @@ Everything checks out cleanly—nothing critical or functional is pending before
 
 ---
 
-## [353] User (2026-11-28T15:58:04Z)
+## [354] User (2026-11-28T15:58:04ZZ)
 
 <USER_REQUEST>
 with ocr. it says:
@@ -5096,7 +5100,7 @@ You can embed this image in an artifact if you need the USER to review it.
 
 ---
 
-## [354] Assistant (2026-11-28T15:58:05Z · `gemini-4-hydrogen-high`)
+## [355] Assistant (2026-11-28T15:58:05ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -5107,7 +5111,7 @@ You can embed this image in an artifact if you need the USER to review it.
 
 ---
 
-## [355] Assistant (2026-11-28T15:58:21Z · `gemini-4-hydrogen-high`)
+## [356] Assistant (2026-11-28T15:58:21ZZ · `gemini-4-hydrogen-high`)
 
 That is expected behavior on **`04_garbled_ocr_PO-2026-005.pdf`** (`sample_4_garbled.pdf`) and is the exact reason **Tier-3 Gemini AI OCR** sits right next to **Local Browser OCR**:
 
@@ -5117,7 +5121,7 @@ That is expected behavior on **`04_garbled_ocr_PO-2026-005.pdf`** (`sample_4_gar
 
 ---
 
-## [356] User (2026-11-28T15:59:58Z)
+## [357] User (2026-11-28T15:59:58ZZ)
 
 <USER_REQUEST>
 pls simplify this nomenclature.
@@ -5132,7 +5136,7 @@ You can embed this image in an artifact if you need the USER to review it.
 
 ---
 
-## [357] Assistant (2026-11-28T15:59:58Z · `gemini-4-hydrogen-high`)
+## [358] Assistant (2026-11-28T15:59:58ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (2)</summary>
@@ -5144,7 +5148,7 @@ You can embed this image in an artifact if you need the USER to review it.
 
 ---
 
-## [358] Assistant (2026-11-28T16:00:26Z · `gemini-4-hydrogen-high`)
+## [359] Assistant (2026-11-28T16:00:26ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
@@ -5155,13 +5159,13 @@ You can embed this image in an artifact if you need the USER to review it.
 
 ---
 
-## [359] Assistant (2026-11-28T16:00:56Z · `gemini-4-hydrogen-high`)
+## [360] Assistant (2026-11-28T16:00:56ZZ · `gemini-4-hydrogen-high`)
 
 Simplified all pre-loaded sample PO card labels and status badges in [sample-catalog.ts](file:///home/intruder-jsr/exps/mcaffeine-assignment/src/lib/sample-catalog.ts) and [NewPoClient.tsx](file:///home/intruder-jsr/exps/mcaffeine-assignment/src/components/NewPoClient.tsx) (`32/32` Vitest tests passed). Waiting a moment for `next build`, transcript refresh, and `git push` (`task-1092`) to complete.
 
 ---
 
-## [360] Assistant (2026-11-28T16:01:03Z · `gemini-4-hydrogen-high`)
+## [361] Assistant (2026-11-28T16:01:03ZZ · `gemini-4-hydrogen-high`)
 
 Updated the sample card nomenclature in [sample-catalog.ts](file:///home/intruder-jsr/exps/mcaffeine-assignment/src/lib/sample-catalog.ts#L11-L103) and [NewPoClient.tsx](file:///home/intruder-jsr/exps/mcaffeine-assignment/src/components/NewPoClient.tsx#L494-L499) and pushed commit `d1819ca` to `main`:
 
@@ -5178,7 +5182,7 @@ Updated the sample card nomenclature in [sample-catalog.ts](file:///home/intrude
 
 ---
 
-## [361] User (2026-11-28T16:04:20Z)
+## [362] User (2026-11-28T16:04:20ZZ)
 
 <USER_REQUEST>
 pls refresh db. whats the cmd for it.
@@ -5194,7 +5198,7 @@ Other open documents:
 
 ---
 
-## [362] Assistant (2026-11-28T16:04:21Z · `gemini-4-hydrogen-high`)
+## [363] Assistant (2026-11-28T16:04:21ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (2)</summary>
@@ -5206,7 +5210,7 @@ Other open documents:
 
 ---
 
-## [363] Assistant (2026-11-28T16:04:37Z · `gemini-4-hydrogen-high`)
+## [364] Assistant (2026-11-28T16:04:37ZZ · `gemini-4-hydrogen-high`)
 
 Database refreshed! The command is:
 
@@ -5222,7 +5226,7 @@ npm run db:demo
 
 ---
 
-## [364] User (2026-11-28T16:12:42Z)
+## [365] User (2026-11-28T16:12:42ZZ)
 
 <USER_REQUEST>
 pls see @[tmp/screenshots] we might use them in final readme.
@@ -5238,7 +5242,7 @@ The user has mentioned some items in the form @[ITEM]. Here is extra information
 
 ---
 
-## [365] Assistant (2026-11-28T16:12:43Z · `gemini-4-hydrogen-high`)
+## [366] Assistant (2026-11-28T16:12:43ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (2)</summary>
@@ -5250,7 +5254,7 @@ The user has mentioned some items in the form @[ITEM]. Here is extra information
 
 ---
 
-## [366] Assistant (2026-11-28T16:12:57Z · `gemini-4-hydrogen-high`)
+## [367] Assistant (2026-11-28T16:12:57ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (6)</summary>
@@ -5266,7 +5270,7 @@ The user has mentioned some items in the form @[ITEM]. Here is extra information
 
 ---
 
-## [367] Assistant (2026-11-28T16:13:13Z · `gemini-4-hydrogen-high`)
+## [368] Assistant (2026-11-28T16:13:13ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (5)</summary>
@@ -5281,7 +5285,7 @@ The user has mentioned some items in the form @[ITEM]. Here is extra information
 
 ---
 
-## [368] Assistant (2026-11-28T16:13:26Z · `gemini-4-hydrogen-high`)
+## [369] Assistant (2026-11-28T16:13:26ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (2)</summary>
@@ -5293,7 +5297,190 @@ The user has mentioned some items in the form @[ITEM]. Here is extra information
 
 ---
 
-## [369] Assistant (2026-11-28T16:13:50Z · `gemini-4-hydrogen-high`)
+## [370] Assistant (2026-11-28T16:13:50ZZ · `gemini-4-hydrogen-high`)
+
+<details>
+<summary>Tool calls (1)</summary>
+
+- `run_command`
+
+</details>
+
+---
+
+## [371] Assistant (2026-11-28T16:14:21ZZ · `gemini-4-hydrogen-high`)
+
+Copied 6 curated screenshots from `tmp/screenshots/` into tracked `docs/screenshots/`, embedded them as a clean 2-column gallery in [README.md](file:///home/intruder-jsr/exps/mcaffeine-assignment/README.md#L145-L180), refreshed [ai-session/session_transcript.md](file:///home/intruder-jsr/exps/mcaffeine-assignment/ai-session/session_transcript.md) (`369` entries, `0` leaks), and pushed commit `f2e54b8` to `main`:
+
+1. [01_login_quickfill.png](file:///home/intruder-jsr/exps/mcaffeine-assignment/docs/screenshots/01_login_quickfill.png) — 1-Click Role Quick-Fill Login
+2. [02_upload_sample_picker.png](file:///home/intruder-jsr/exps/mcaffeine-assignment/docs/screenshots/02_upload_sample_picker.png) — Drag & Drop + Pre-Loaded Sample POs
+3. [03_local_ocr_tilted_scan.png](file:///home/intruder-jsr/exps/mcaffeine-assignment/docs/screenshots/03_local_ocr_tilted_scan.png) — Local Browser OCR (Tilted Scan `PO-2026-013` extracting `MC-701` line item)
+4. [04_gemini_ai_ocr.png](file:///home/intruder-jsr/exps/mcaffeine-assignment/docs/screenshots/04_gemini_ai_ocr.png) — Gemini AI OCR Fallback (Shaded Garbled Table `PO-2026-005`)
+5. [05_replace_rejected_pdf.png](file:///home/intruder-jsr/exps/mcaffeine-assignment/docs/screenshots/05_replace_rejected_pdf.png) — Rejected PO PDF Replacement & Staging (`PO-2026-103`)
+6. [06_version_history_audit.png](file:///home/intruder-jsr/exps/mcaffeine-assignment/docs/screenshots/06_version_history_audit.png) — PDF Version History (`v1`/`v2`) & Append-Only Audit Trail
+
+*(If you created any extra POs during testing, remember `npm run db:demo` resets Postgres back to `PO-2026-101/102/103` before submitting.)*
+
+---
+
+## [372] User (2026-11-28T16:21:06ZZ)
+
+<USER_REQUEST>
+see /home/intruder-jsr/exps/mcaffeine-assignment/tmp/2026-11-28 21-47-38.mp4
+
+</USER_REQUEST>
+<ADDITIONAL_METADATA>
+The current local time is: 2026-11-28T21:51:06+05:30.
+</ADDITIONAL_METADATA>
+
+---
+
+## [373] Assistant (2026-11-28T16:21:07ZZ · `gemini-4-hydrogen-high`)
+
+<details>
+<summary>Tool calls (1)</summary>
+
+- `read_file`
+
+</details>
+
+---
+
+## [374] Assistant (2026-11-28T16:21:30ZZ · `gemini-4-hydrogen-high`)
+
+<details>
+<summary>Tool calls (1)</summary>
+
+- `run_command`
+
+</details>
+
+---
+
+## [375] Assistant (2026-11-28T16:22:57ZZ · `gemini-4-hydrogen-high`)
+
+Watched the full `02:22` walkthrough in [2026-11-28 21-47-38.mp4](file:///home/intruder-jsr/exps/mcaffeine-assignment/tmp/2026-11-28%2021-47-38.mp4) — everything worked cleanly end-to-end on the live site:
+
+- **`00:00–00:12` Login & Dashboard:** `creator1` quick-fill + Dashboard loaded cleanly with the right-side `ACTION` (`Open`) button fully visible without horizontal clipping.
+- **`00:13–01:02` Rejected PO Correction & Approval:** Replacing `PO-2026-103` with `PO-2026-103 · Corrected (₹19.50 rate)` (`demo_103_corrected.pdf`) updated `v1` -> `v2 Current`, matched `1500 × ₹19.50 = ₹29,250.00`, resubmitted to `SUBMITTED`, and `approver1` completed the 2-step approval to permanently lock it as `APPROVED`.
+- **`01:04–01:44` Garbled Shaded-Table OCR -> Gemini AI OCR:** `creator2` ran Local OCR on `PO-2026-005` (extracting headers `PO-2026-005`, `22-11-2026`, `Green Leaf Naturals`, `191400.00`), then clicked `Retry with AI OCR (Gemini)`, which extracted all 4 lines (`HY-305`, `HY-311`, `MC-042`, `HY-320`, `₹1,91,400.00`, `Totals match`) and submitted cleanly.
+- **`01:46–02:10` Clean Image Scan Local OCR:** `PO-2026-009` extracted all headers and `MC-501 Caffeine Extract 10kg Pack` (`20 × 900.00 = 18000.00`, `Totals match`) purely in-browser and submitted cleanly.
+- **`02:11–02:22` Duplicate Block:** Re-uploading `PO-2026-005` was immediately blocked on SHA-256 content hash without leaking creator metadata.
+
+**Database reset done:** Because the recording submitted `PO-2026-005`, `PO-2026-009`, and approved `PO-2026-103`, I ran `npm run db:demo` right after checking the video (`Demo POs ready: PO-2026-101, PO-2026-102, PO-2026-103`) so the live DB is back in clean initial evaluator state at commit `f2e54b8` (`https://mcaffeine-assignment.vercel.app`).
+
+---
+
+## [376] User (2026-11-28T16:22:27ZZ)
+
+<USER_REQUEST>
+pls finalise project we can use video demo link to readme.
+</USER_REQUEST>
+<ADDITIONAL_METADATA>
+The current local time is: 2026-11-28T21:52:27+05:30.
+</ADDITIONAL_METADATA>
+
+---
+
+## [377] User (2026-11-28T16:22:41ZZ)
+
+<USER_REQUEST>
+pls prepare final zip file.
+</USER_REQUEST>
+<ADDITIONAL_METADATA>
+The current local time is: 2026-11-28T21:52:41+05:30.
+</ADDITIONAL_METADATA>
+
+---
+
+## [378] Assistant (2026-11-28T16:23:08ZZ · `gemini-4-hydrogen-high`)
+
+<details>
+<summary>Tool calls (2)</summary>
+
+- `read_file`
+- `run_command`
+
+</details>
+
+---
+
+## [379] Assistant (2026-11-28T16:23:16ZZ · `gemini-4-hydrogen-high`)
+
+<details>
+<summary>Tool calls (2)</summary>
+
+- `read_file`
+- `run_command`
+
+</details>
+
+---
+
+## [380] Assistant (2026-11-28T16:23:34ZZ · `gemini-4-hydrogen-high`)
+
+<details>
+<summary>Tool calls (2)</summary>
+
+- `read_file`
+- `run_command`
+
+</details>
+
+---
+
+## [381] Assistant (2026-11-28T16:23:44ZZ · `gemini-4-hydrogen-high`)
+
+<details>
+<summary>Tool calls (3)</summary>
+
+- `update_steps`
+- `update_focus`
+- `run_command`
+
+</details>
+
+---
+
+## [382] Assistant (2026-11-28T16:23:57ZZ · `gemini-4-hydrogen-high`)
+
+<details>
+<summary>Tool calls (4)</summary>
+
+- `edit_file`
+- `edit_file`
+- `edit_file`
+- `read_file`
+
+</details>
+
+---
+
+## [383] Assistant (2026-11-28T16:24:14ZZ · `gemini-4-hydrogen-high`)
+
+<details>
+<summary>Tool calls (3)</summary>
+
+- `update_steps`
+- `update_focus`
+- `run_command`
+
+</details>
+
+---
+
+## [384] Assistant (2026-11-28T16:24:24ZZ · `gemini-4-hydrogen-high`)
+
+<details>
+<summary>Tool calls (1)</summary>
+
+- `run_command`
+
+</details>
+
+---
+
+## [385] Assistant (2026-11-28T16:24:33ZZ · `gemini-4-hydrogen-high`)
 
 <details>
 <summary>Tool calls (1)</summary>
