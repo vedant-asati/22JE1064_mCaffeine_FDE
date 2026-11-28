@@ -59,6 +59,7 @@ export const purchaseOrders = pgTable(
       .references(() => users.id),
     pdfStoragePath: text("pdf_storage_path").notNull(),
     pdfOriginalName: text("pdf_original_name").notNull(),
+    pdfSha256: text("pdf_sha256"),
     rejectionReason: text("rejection_reason"),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
@@ -67,6 +68,7 @@ export const purchaseOrders = pgTable(
     uniqueIndex("purchase_orders_po_number_norm_uidx").on(
       sql`UPPER(TRIM(${table.poNumber}))`
     ),
+    uniqueIndex("purchase_orders_pdf_sha256_uidx").on(table.pdfSha256),
     check(
       "purchase_orders_status_chk",
       sql`${table.status} IN ('DRAFT', 'SUBMITTED', 'APPROVED', 'REJECTED')`

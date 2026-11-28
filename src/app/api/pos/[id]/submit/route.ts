@@ -23,6 +23,14 @@ export async function POST(
     const { id } = await context.params;
     const result = await submitPurchaseOrderForUser(id, user);
     if (!result.ok) {
+      logEvent("warn", "Submit PO blocked", {
+        route: "POST /api/pos/[id]/submit",
+        requestId,
+        poId: id,
+        userId: user.id,
+        status: result.status,
+        reason: result.error,
+      });
       return apiError(result.status, result.error, { checks: result.details });
     }
 

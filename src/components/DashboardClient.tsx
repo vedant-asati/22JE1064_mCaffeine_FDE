@@ -40,9 +40,11 @@ export function DashboardClient({
   initialOrders: PoListItem[];
 }) {
   const router = useRouter();
-  const [filter, setFilter] = useState<string>("ALL");
   const isCreator = user.roles.includes("CREATOR");
   const isApprover = user.roles.includes("APPROVER");
+  const [filter, setFilter] = useState<string>(
+    isApprover && !isCreator ? "PENDING_APPROVAL" : "ALL"
+  );
 
   const pendingApprovalCount = initialOrders.filter(
     (p) => p.status === "SUBMITTED" && p.creatorId !== user.id

@@ -8,8 +8,12 @@ import {
   logEvent,
 } from "@/lib/logger";
 import { parsePurchaseOrderPdf } from "@/lib/pdf-parser";
-import { checkDuplicatePoNumber } from "@/lib/po-service";
 import {
+  checkDuplicatePdfHash,
+  checkDuplicatePoNumber,
+} from "@/lib/po-service";
+import {
+  computeSha256Hex,
   downloadPdfBytes,
   isValidPdfMagicHeader,
   MAX_PDF_BYTES,
@@ -48,16 +52,22 @@ export async function POST(req: Request) {
       return apiError(400, "Uploaded file is not a valid PDF document.");
     }
 
+    const pdfSha256 = computeSha256Hex(bytes);
+    const duplicateFile = await checkDuplicatePdfHash(pdfSha256);
+
     const extracted = await parsePurchaseOrderPdf(bytes);
 
     let duplicatePo = false;
-    let duplicateError: string | undefined;
     if (extracted.poNumber.trim()) {
       duplicatePo = await checkDuplicatePoNumber(extracted.poNumber);
-      if (duplicatePo) {
-        // Never leak whose PO it is or its contents
-        duplicateError = `PO number ${extracted.poNumber} already exists in the system.`;
-      }
+    }
+
+    let duplicateError: string | undefined;
+    if (duplicateFile) {
+      duplicateError =
+        "An identical PDF file (matching SHA-256 content hash) has already been uploaded.";
+    } else if (duplicatePo) {
+      duplicateError = `PO number ${extracted.poNumber} already exists in the system.`;
     }
 
     logEvent("info", "PDF parsed", {
@@ -68,12 +78,15 @@ export async function POST(req: Request) {
       extractionMethod: extracted.extractionMethod,
       lineCount: extracted.lineItems.length,
       duplicatePo,
+      duplicateFile,
     });
 
     return NextResponse.json({
       storagePath,
       originalFilename,
+      pdfSha256,
       ...extracted,
+      duplicateFile,
       duplicatePo,
       duplicateError,
     });

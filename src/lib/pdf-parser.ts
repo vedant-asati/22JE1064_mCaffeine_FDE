@@ -173,6 +173,9 @@ export function assessTextReadability(rawText: string): {
   return { readable: true };
 }
 
+const HEADER_LABEL_GUARD =
+  /^(?:purchase\s*order\s*no\.?|po\s*number|p\.?o\.?\s*(?:no\.?|#)|order\s*no\.?|po\s*date|order\s*date|date|currency|vendor|supplier|deliver\s*to|delivery|payment)\b/i;
+
 function extractHeaderValue(
   rows: TextRow[],
   labelRegex: RegExp,
@@ -189,12 +192,13 @@ function extractHeaderValue(
         const inlineValue = (match[1] ?? "").replace(/^[:#\-\s]+/, "").trim();
         if (inlineValue) return inlineValue;
 
-        // Check next segment on the same row within left/header half
+        // Check next segment on the same row only if it is NOT another column's label
         const nextSeg = row.segments[sIdx + 1];
         if (
           nextSeg &&
           (options?.maxX === undefined || nextSeg.x <= options.maxX) &&
-          nextSeg.x - seg.rightX < 140
+          nextSeg.x - seg.rightX < 140 &&
+          !HEADER_LABEL_GUARD.test(nextSeg.text.trim())
         ) {
           return nextSeg.text.replace(/^[:\-\s]+/, "").trim();
         }
@@ -382,7 +386,8 @@ function extractLineItems(rows: TextRow[]): ParsedLineItem[] {
 export async function parsePurchaseOrderPdf(
   pdfBytes: Uint8Array
 ): Promise<ParsedPoResult> {
-  const { items: pageItems } = await extractTextItems(pdfBytes);
+  // Pass a copy because pdf.js transfers/detaches the underlying ArrayBuffer
+  const { items: pageItems } = await extractTextItems(new Uint8Array(pdfBytes));
   const rows = groupItemsIntoRows(pageItems);
 
   const rawText = rows

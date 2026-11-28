@@ -1,3 +1,4 @@
+import { createHash } from "crypto";
 import {
   GetObjectCommand,
   PutBucketCorsCommand,
@@ -108,9 +109,14 @@ export async function createSignedPdfDownloadUrl(
     Bucket: bucket,
     Key: storagePath,
     ResponseContentType: "application/pdf",
+    ResponseContentDisposition: "inline",
   });
 
   return getSignedUrl(s3, command, { expiresIn: expiresInSeconds });
+}
+
+export function computeSha256Hex(bytes: Uint8Array): string {
+  return createHash("sha256").update(bytes).digest("hex");
 }
 
 export async function configureBucketCors(allowedOrigins = ["*"]): Promise<void> {

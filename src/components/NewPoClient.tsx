@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type ChangeEvent } from "react";
 import { ArrowLeft, FileUp, Loader2 } from "lucide-react";
+import { PdfPreviewPanel } from "@/components/PdfPreviewPanel";
 import {
   PoEditorForm,
   type EditableLineItem,
@@ -14,6 +15,7 @@ import { paiseToDecimalString } from "@/lib/money-and-dates";
 interface ParseApiResponse {
   storagePath: string;
   originalFilename: string;
+  pdfSha256: string;
   readable: boolean;
   extractionMethod: "text_layer" | "manual";
   unreadableReason?: string;
@@ -28,6 +30,7 @@ interface ParseApiResponse {
     unitPricePaise: number;
     lineTotalPaise: number;
   }>;
+  duplicateFile?: boolean;
   duplicatePo?: boolean;
   duplicateError?: string;
 }
@@ -198,8 +201,8 @@ export function NewPoClient() {
     : null;
 
   return (
-    <div className="min-h-screen bg-slate-50 px-6 py-6">
-      <div className="mx-auto max-w-5xl space-y-6">
+    <div className="min-h-screen bg-slate-50 px-4 py-6 sm:px-6">
+      <div className="mx-auto max-w-7xl space-y-6">
         <div className="flex items-center gap-3">
           <Link
             href="/"
@@ -212,13 +215,13 @@ export function NewPoClient() {
               Upload &amp; Review Purchase Order
             </h1>
             <p className="text-xs text-slate-500">
-              PDFs are stored in a private bucket and checked on the server before submission.
+              PDFs are hashed (SHA-256), stored in private object storage, and checked on the server.
             </p>
           </div>
         </div>
 
         {stage === "upload" && (
-          <div className="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center shadow-sm">
+          <div className="mx-auto max-w-3xl rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center shadow-sm">
             <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-700">
               {uploading ? (
                 <Loader2 className="h-6 w-6 animate-spin" />
@@ -230,7 +233,7 @@ export function NewPoClient() {
               Select a Purchase Order PDF (max 5 MB)
             </h2>
             <p className="mt-1 text-xs text-slate-500">
-              Digital PDFs auto-fill header and line items. Scans/garbled PDFs open manual entry cleanly.
+              Digital PDFs auto-fill header and line items. Scans/garbled PDFs open manual entry with side-by-side preview.
             </p>
 
             {uploadError && (
@@ -255,9 +258,14 @@ export function NewPoClient() {
         {stage === "review" && parsed && initialEditorValues && (
           <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-4 py-3 text-xs">
-              <span>
-                Uploaded file: <strong>{parsed.originalFilename}</strong>
-              </span>
+              <div className="flex flex-wrap items-center gap-3">
+                <span>
+                  Uploaded: <strong>{parsed.originalFilename}</strong>
+                </span>
+                <span className="font-mono text-[11px] text-slate-500">
+                  SHA-256: {parsed.pdfSha256.slice(0, 12)}…
+                </span>
+              </div>
               <button
                 type="button"
                 onClick={() => {
@@ -267,20 +275,37 @@ export function NewPoClient() {
                 }}
                 className="font-semibold text-slate-600 underline hover:text-slate-900"
               >
-                Upload a different PDF
+                Discard / Upload a different PDF
               </button>
             </div>
 
-            <PoEditorForm
-              initial={initialEditorValues}
-              duplicateError={parsed.duplicateError}
-              unreadableNotice={!parsed.readable ? parsed.unreadableReason : undefined}
-              submitLabel="Save as Draft"
-              busy={saving}
-              serverError={saveError}
-              onSaveDraft={handleSaveDraftOnly}
-              onSaveAndSubmit={handleSaveAndSubmit}
-            />
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
+              <div className="order-2 lg:order-1 lg:col-span-7">
+                <PoEditorForm
+                  initial={initialEditorValues}
+                  duplicateFileError={
+                    parsed.duplicateFile ? parsed.duplicateError : undefined
+                  }
+                  duplicatePoError={
+                    !parsed.duplicateFile && parsed.duplicatePo
+                      ? parsed.duplicateError
+                      : undefined
+                  }
+                  unreadableNotice={!parsed.readable ? parsed.unreadableReason : undefined}
+                  submitLabel="Save as Draft"
+                  busy={saving}
+                  serverError={saveError}
+                  onSaveDraft={handleSaveDraftOnly}
+                  onSaveAndSubmit={handleSaveAndSubmit}
+                />
+              </div>
+              <div className="order-1 lg:order-2 lg:col-span-5">
+                <PdfPreviewPanel
+                  previewUrl={`/api/uploads/preview?path=${encodeURIComponent(parsed.storagePath)}`}
+                  filename={parsed.originalFilename}
+                />
+              </div>
+            </div>
           </div>
         )}
       </div>

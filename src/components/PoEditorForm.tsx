@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { AlertTriangle, CheckCircle2, Plus, Trash2 } from "lucide-react";
 import {
+  computeExpectedLineTotalPaise,
   formatIsoToDisplayDate,
   formatPaiseToInr,
   paiseToDecimalString,
@@ -31,9 +32,11 @@ export interface PoEditorInitialValues {
 
 interface PoEditorFormProps {
   initial: PoEditorInitialValues;
-  duplicateError?: string;
+  duplicateFileError?: string;
+  duplicatePoError?: string;
   unreadableNotice?: string;
   submitLabel: string;
+  submitAndSendLabel?: string;
   canSubmitDirectly?: boolean;
   busy?: boolean;
   serverError?: string;
@@ -55,9 +58,11 @@ interface PoEditorFormProps {
 
 export function PoEditorForm({
   initial,
-  duplicateError,
+  duplicateFileError,
+  duplicatePoError,
   unreadableNotice,
   submitLabel,
+  submitAndSendLabel = "Save & Submit for Approval",
   canSubmitDirectly = true,
   busy = false,
   serverError,
@@ -69,6 +74,15 @@ export function PoEditorForm({
   const [vendorName, setVendorName] = useState(initial.vendorName);
   const [documentTotal, setDocumentTotal] = useState(initial.documentTotal);
   const [lineItems, setLineItems] = useState<EditableLineItem[]>(initial.lineItems);
+
+  // If duplicatePoError was triggered by initial parsed PO number, clear it once user edits PO Number
+  const activeDuplicatePoError =
+    duplicatePoError &&
+    poNumber.trim().toUpperCase() === initial.poNumber.trim().toUpperCase()
+      ? duplicatePoError
+      : undefined;
+
+  const activeDuplicateError = duplicateFileError || activeDuplicatePoError;
 
   const liveChecks = useMemo(() => {
     const iso = parsePoDateToIso(poDate) ?? "";
@@ -89,6 +103,12 @@ export function PoEditorForm({
       lineItems: parsedLines,
     });
   }, [poNumber, poDate, vendorName, documentTotal, lineItems]);
+
+  const docPaise = parseCurrencyToPaise(documentTotal);
+  const variancePaise =
+    docPaise !== null && liveChecks.totalsMatch === false
+      ? docPaise - liveChecks.calculatedTotalPaise
+      : null;
 
   const lineErrorMap = useMemo(() => {
     const map = new Map<number, string>();
@@ -142,7 +162,7 @@ export function PoEditorForm({
     : "";
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {unreadableNotice && (
         <div className="flex items-start gap-3 rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
           <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
@@ -153,12 +173,12 @@ export function PoEditorForm({
         </div>
       )}
 
-      {duplicateError && (
+      {activeDuplicateError && (
         <div className="flex items-start gap-3 rounded-lg border border-rose-300 bg-rose-50 p-4 text-sm text-rose-900">
           <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-rose-600" />
           <div>
             <p className="font-semibold">Duplicate Purchase Order Blocked</p>
-            <p className="mt-0.5">{duplicateError}</p>
+            <p className="mt-0.5">{activeDuplicateError}</p>
           </div>
         </div>
       )}
@@ -169,7 +189,7 @@ export function PoEditorForm({
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:grid-cols-2">
         <div>
           <label className="block text-xs font-semibold uppercase tracking-wide text-slate-600">
             PO Number *
@@ -180,7 +200,7 @@ export function PoEditorForm({
             onChange={(e) => setPoNumber(e.target.value)}
             placeholder="e.g. PO-2026-001"
             className={`mt-1 w-full rounded-lg border px-3 py-2 text-sm focus:outline-none focus:ring-2 ${
-              liveChecks.fieldErrors.poNumber || duplicateError
+              liveChecks.fieldErrors.poNumber || activeDuplicatePoError
                 ? "border-rose-400 bg-rose-50/40 focus:ring-rose-300"
                 : "border-slate-300 focus:ring-slate-400"
             }`}
@@ -256,14 +276,14 @@ export function PoEditorForm({
           )}
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 text-xs text-slate-600 md:col-span-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 text-xs text-slate-600 sm:col-span-2">
           <div>
             Extraction method:{" "}
             <span className="rounded bg-slate-100 px-2 py-0.5 font-mono font-semibold text-slate-800">
               {initial.extractionMethod}
             </span>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <span>
               Calculated Line Sum:{" "}
               <strong>{formatPaiseToInr(liveChecks.calculatedTotalPaise)}</strong>
@@ -275,7 +295,10 @@ export function PoEditorForm({
             )}
             {liveChecks.totalsMatch === false && (
               <span className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-2.5 py-0.5 font-semibold text-rose-700">
-                <AlertTriangle className="h-3.5 w-3.5" /> Totals mismatch
+                <AlertTriangle className="h-3.5 w-3.5" /> Mismatch
+                {variancePaise !== null && (
+                  <> ({variancePaise > 0 ? "+" : ""}{formatPaiseToInr(variancePaise)})</>
+                )}
               </span>
             )}
             {liveChecks.totalsMatch === null && (
@@ -308,20 +331,24 @@ export function PoEditorForm({
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[700px] text-left text-sm">
+            <table className="w-full min-w-[660px] text-left text-sm">
               <thead>
                 <tr className="border-b border-slate-200 text-xs font-semibold uppercase text-slate-500">
                   <th className="pb-2 pr-2">SKU</th>
                   <th className="pb-2 pr-2">Description</th>
-                  <th className="w-24 pb-2 pr-2">Qty</th>
-                  <th className="w-32 pb-2 pr-2">Unit Price (₹)</th>
-                  <th className="w-32 pb-2 pr-2">Line Total (₹)</th>
-                  <th className="w-20 pb-2 text-right">Actions</th>
+                  <th className="w-20 pb-2 pr-2">Qty</th>
+                  <th className="w-28 pb-2 pr-2">Unit Price (₹)</th>
+                  <th className="w-28 pb-2 pr-2">Line Total (₹)</th>
+                  <th className="w-24 pb-2 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {lineItems.map((item, idx) => {
                   const rowErr = lineErrorMap.get(idx);
+                  const expectedPaise = computeExpectedLineTotalPaise(
+                    item.quantity,
+                    parseCurrencyToPaise(item.unitPrice) ?? -1
+                  );
                   return (
                     <tr key={idx} className={rowErr ? "bg-rose-50/50" : ""}>
                       <td className="py-2 pr-2 align-top">
@@ -329,7 +356,7 @@ export function PoEditorForm({
                           type="text"
                           value={item.sku}
                           onChange={(e) => updateLine(idx, { sku: e.target.value })}
-                          className="w-28 rounded border border-slate-300 px-2 py-1 text-xs"
+                          className="w-24 rounded border border-slate-300 px-2 py-1 text-xs"
                           placeholder="MC-001"
                         />
                       </td>
@@ -346,6 +373,11 @@ export function PoEditorForm({
                         {rowErr && (
                           <p className="mt-1 text-xs font-medium text-rose-600">
                             {rowErr}
+                            {expectedPaise !== null && (
+                              <span className="ml-1 text-slate-600">
+                                (Click Recalc to set {paiseToDecimalString(expectedPaise)})
+                              </span>
+                            )}
                           </p>
                         )}
                       </td>
@@ -364,7 +396,7 @@ export function PoEditorForm({
                           onChange={(e) =>
                             updateLine(idx, { unitPrice: e.target.value })
                           }
-                          className="w-28 rounded border border-slate-300 px-2 py-1 text-right text-xs"
+                          className="w-24 rounded border border-slate-300 px-2 py-1 text-right text-xs"
                         />
                       </td>
                       <td className="py-2 pr-2 align-top">
@@ -374,7 +406,7 @@ export function PoEditorForm({
                           onChange={(e) =>
                             updateLine(idx, { lineTotal: e.target.value })
                           }
-                          className="w-28 rounded border border-slate-300 px-2 py-1 text-right text-xs"
+                          className="w-24 rounded border border-slate-300 px-2 py-1 text-right text-xs"
                         />
                       </td>
                       <td className="py-2 text-right align-top">
@@ -382,10 +414,10 @@ export function PoEditorForm({
                           <button
                             type="button"
                             onClick={() => recalcLineTotal(idx)}
-                            title="Calculate qty × price"
+                            title="Recalculate line total = qty × unit price"
                             className="rounded border border-slate-200 px-1.5 py-1 text-[10px] font-semibold text-slate-600 hover:bg-slate-100"
                           >
-                            =
+                            Recalc
                           </button>
                           <button
                             type="button"
@@ -410,7 +442,7 @@ export function PoEditorForm({
       <div className="flex flex-wrap items-center justify-end gap-3">
         <button
           type="button"
-          disabled={busy || Boolean(duplicateError)}
+          disabled={busy || Boolean(activeDuplicateError)}
           onClick={() => onSaveDraft(buildPayload())}
           className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
         >
@@ -420,11 +452,11 @@ export function PoEditorForm({
         {canSubmitDirectly && onSaveAndSubmit && (
           <button
             type="button"
-            disabled={busy || !liveChecks.validForSubmit || Boolean(duplicateError)}
+            disabled={busy || !liveChecks.validForSubmit || Boolean(activeDuplicateError)}
             onClick={() => onSaveAndSubmit(buildPayload())}
             className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40"
           >
-            {busy ? "Working..." : "Save & Submit for Approval"}
+            {busy ? "Working..." : submitAndSendLabel}
           </button>
         )}
       </div>

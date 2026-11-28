@@ -37,6 +37,14 @@ export async function POST(
     });
 
     if (!result.ok) {
+      logEvent("warn", "Reject PO blocked", {
+        route: "POST /api/pos/[id]/reject",
+        requestId,
+        poId: id,
+        actorId: user.id,
+        status: result.status,
+        reason: result.error,
+      });
       return apiError(result.status, result.error);
     }
 

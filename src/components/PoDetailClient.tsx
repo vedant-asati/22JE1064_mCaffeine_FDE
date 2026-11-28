@@ -8,7 +8,6 @@ import {
   ArrowLeft,
   CheckCircle2,
   Clock,
-  ExternalLink,
   Lock,
   XCircle,
 } from "lucide-react";
@@ -19,6 +18,7 @@ import {
   paiseToDecimalString,
   type PoCheckResult,
 } from "@/lib/money-and-dates";
+import { PdfPreviewPanel } from "./PdfPreviewPanel";
 import { PoEditorForm, type EditableLineItem } from "./PoEditorForm";
 import { StatusBadge } from "./StatusBadge";
 
@@ -71,6 +71,7 @@ export function PoDetailClient({ user, detail }: PoDetailProps) {
 
   const [busy, setBusy] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
+  const [savedNotice, setSavedNotice] = useState("");
   const [rejectReason, setRejectReason] = useState("");
   const [approveRemark, setApproveRemark] = useState("");
 
@@ -94,6 +95,7 @@ export function PoDetailClient({ user, detail }: PoDetailProps) {
   }) {
     setBusy(true);
     setErrorMsg("");
+    setSavedNotice("");
     try {
       const res = await fetch(`/api/pos/${po.id}`, {
         method: "PATCH",
@@ -105,6 +107,7 @@ export function PoDetailClient({ user, detail }: PoDetailProps) {
         setErrorMsg(data.error || "Failed to update Purchase Order.");
         return;
       }
+      setSavedNotice("Changes saved.");
       router.refresh();
     } finally {
       setBusy(false);
@@ -120,6 +123,7 @@ export function PoDetailClient({ user, detail }: PoDetailProps) {
   }) {
     setBusy(true);
     setErrorMsg("");
+    setSavedNotice("");
     try {
       const patchRes = await fetch(`/api/pos/${po.id}`, {
         method: "PATCH",
@@ -192,8 +196,8 @@ export function PoDetailClient({ user, detail }: PoDetailProps) {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 px-6 py-6">
-      <div className="mx-auto max-w-5xl space-y-6">
+    <div className="min-h-screen bg-slate-50 px-4 py-6 sm:px-6">
+      <div className="mx-auto max-w-7xl space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <Link
@@ -203,7 +207,7 @@ export function PoDetailClient({ user, detail }: PoDetailProps) {
               <ArrowLeft className="h-3.5 w-3.5" /> Back
             </Link>
             <div>
-              <div className="flex items-center gap-2.5">
+              <div className="flex flex-wrap items-center gap-2.5">
                 <h1 className="font-mono text-xl font-bold text-slate-900">
                   {po.poNumber}
                 </h1>
@@ -217,16 +221,6 @@ export function PoDetailClient({ user, detail }: PoDetailProps) {
               </p>
             </div>
           </div>
-
-          <a
-            href={`/api/pos/${po.id}/pdf`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 shadow-sm hover:bg-slate-50"
-          >
-            <ExternalLink className="h-3.5 w-3.5" /> Open Original PDF (
-            {po.pdfOriginalName})
-          </a>
         </div>
 
         {po.status === "REJECTED" && po.rejectionReason && (
@@ -239,6 +233,12 @@ export function PoDetailClient({ user, detail }: PoDetailProps) {
           </div>
         )}
 
+        {savedNotice && (
+          <div className="rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-2.5 text-xs font-semibold text-emerald-800">
+            {savedNotice}
+          </div>
+        )}
+
         {isSelfSubmittedBlock && (
           <div className="flex items-center gap-3 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
             <Lock className="h-5 w-5 shrink-0 text-amber-600" />
@@ -248,215 +248,236 @@ export function PoDetailClient({ user, detail }: PoDetailProps) {
           </div>
         )}
 
-        {canCreatorEdit ? (
-          <PoEditorForm
-            initial={{
-              poNumber: po.poNumber,
-              poDate: po.poDate,
-              vendorName: po.vendorName,
-              documentTotal: paiseToDecimalString(po.documentTotalPaise),
-              extractionMethod: po.extractionMethod,
-              lineItems: lineItems.map((l) => ({
-                sku: l.sku,
-                description: l.description,
-                quantity: l.quantity,
-                unitPrice: paiseToDecimalString(l.unitPricePaise),
-                lineTotal: paiseToDecimalString(l.lineTotalPaise),
-              })),
-            }}
-            submitLabel="Save Changes"
-            busy={busy}
-            serverError={errorMsg}
-            onSaveDraft={handleSaveEdits}
-            onSaveAndSubmit={handleSaveAndSubmit}
-          />
-        ) : (
-          <div className="space-y-5">
-            {errorMsg && (
-              <div className="rounded-lg border border-rose-300 bg-rose-50 p-3 text-sm font-medium text-rose-800">
-                {errorMsg}
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
+          <div className="order-2 space-y-6 lg:order-1 lg:col-span-7">
+            {canCreatorEdit ? (
+              <PoEditorForm
+                initial={{
+                  poNumber: po.poNumber,
+                  poDate: po.poDate,
+                  vendorName: po.vendorName,
+                  documentTotal: paiseToDecimalString(po.documentTotalPaise),
+                  extractionMethod: po.extractionMethod,
+                  lineItems: lineItems.map((l) => ({
+                    sku: l.sku,
+                    description: l.description,
+                    quantity: l.quantity,
+                    unitPrice: paiseToDecimalString(l.unitPricePaise),
+                    lineTotal: paiseToDecimalString(l.lineTotalPaise),
+                  })),
+                }}
+                submitLabel="Save Changes"
+                submitAndSendLabel={
+                  po.status === "REJECTED"
+                    ? "Save & Resubmit for Approval"
+                    : "Save & Submit for Approval"
+                }
+                busy={busy}
+                serverError={errorMsg}
+                onSaveDraft={handleSaveEdits}
+                onSaveAndSubmit={handleSaveAndSubmit}
+              />
+            ) : (
+              <div className="space-y-5">
+                {errorMsg && (
+                  <div className="rounded-lg border border-rose-300 bg-rose-50 p-3 text-sm font-medium text-rose-800">
+                    {errorMsg}
+                  </div>
+                )}
+
+                <div className="grid grid-cols-1 gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:grid-cols-2">
+                  <div>
+                    <div className="text-xs font-semibold uppercase text-slate-500">
+                      PO Date
+                    </div>
+                    <div className="mt-1 text-sm font-semibold text-slate-900">
+                      {formatIsoToDisplayDate(po.poDate)}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-xs font-semibold uppercase text-slate-500">
+                      Vendor
+                    </div>
+                    <div className="mt-1 text-sm font-semibold text-slate-900">
+                      {po.vendorName}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-xs font-semibold uppercase text-slate-500">
+                      Printed PO Total
+                    </div>
+                    <div className="mt-1 text-sm font-bold text-slate-900">
+                      {formatPaiseToInr(po.documentTotalPaise)}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-xs font-semibold uppercase text-slate-500">
+                      Server Math Check
+                    </div>
+                    <div className="mt-1 text-xs font-semibold">
+                      {checks.totalsMatch === true && (
+                        <span className="inline-flex items-center gap-1 text-emerald-700">
+                          <CheckCircle2 className="h-4 w-4" /> Totals match (
+                          {formatPaiseToInr(checks.calculatedTotalPaise)})
+                        </span>
+                      )}
+                      {checks.totalsMatch === false && (
+                        <span className="inline-flex items-center gap-1 text-rose-700">
+                          <AlertTriangle className="h-4 w-4" /> Mismatch (Sum:{" "}
+                          {formatPaiseToInr(checks.calculatedTotalPaise)})
+                        </span>
+                      )}
+                      {checks.totalsMatch === null && (
+                        <span className="inline-flex items-center gap-1 text-amber-700">
+                          <AlertTriangle className="h-4 w-4" /> Line items not checked
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+                  <div className="border-b border-slate-200 px-5 py-3 text-sm font-semibold text-slate-800">
+                    Line Items ({lineItems.length})
+                  </div>
+                  {lineItems.length === 0 ? (
+                    <div className="p-5 text-sm text-amber-700">
+                      No line items recorded — Line items not checked.
+                    </div>
+                  ) : (
+                    <div className="overflow-x-auto">
+                      <table className="w-full min-w-[540px] text-left text-sm">
+                        <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase text-slate-500">
+                          <tr>
+                            <th className="px-4 py-2.5">SKU</th>
+                            <th className="px-4 py-2.5">Description</th>
+                            <th className="px-4 py-2.5 text-right">Qty</th>
+                            <th className="px-4 py-2.5 text-right">Unit Price</th>
+                            <th className="px-4 py-2.5 text-right">Amount</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-100">
+                          {lineItems.map((l) => (
+                            <tr key={l.id}>
+                              <td className="px-4 py-2.5 font-mono text-xs font-semibold">
+                                {l.sku}
+                              </td>
+                              <td className="px-4 py-2.5">{l.description}</td>
+                              <td className="px-4 py-2.5 text-right">{l.quantity}</td>
+                              <td className="px-4 py-2.5 text-right">
+                                {formatPaiseToInr(l.unitPricePaise)}
+                              </td>
+                              <td className="px-4 py-2.5 text-right font-semibold">
+                                {formatPaiseToInr(l.lineTotalPaise)}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </div>
+
+                {canApproverDecide && (
+                  <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+                    <h3 className="text-sm font-bold text-slate-900">
+                      Finance Decision
+                    </h3>
+                    <p className="mt-0.5 text-xs text-slate-500">
+                      Verify extracted totals and line items against the Original PDF preview before deciding.
+                    </p>
+                    <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
+                      <div className="rounded-lg border border-emerald-200 bg-emerald-50/40 p-4">
+                        <label className="block text-xs font-semibold text-emerald-900">
+                          Approval Remark (optional)
+                        </label>
+                        <input
+                          type="text"
+                          value={approveRemark}
+                          onChange={(e) => setApproveRemark(e.target.value)}
+                          placeholder="e.g. Verified rates against contract"
+                          className="mt-1.5 w-full rounded-lg border border-emerald-300 bg-white px-3 py-2 text-sm"
+                        />
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={handleApprove}
+                          className="mt-3 w-full rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-50"
+                        >
+                          {busy ? "Processing..." : "Approve Purchase Order"}
+                        </button>
+                      </div>
+
+                      <div className="rounded-lg border border-rose-200 bg-rose-50/40 p-4">
+                        <label className="block text-xs font-semibold text-rose-900">
+                          Rejection Reason (required) *
+                        </label>
+                        <input
+                          type="text"
+                          value={rejectReason}
+                          onChange={(e) => setRejectReason(e.target.value)}
+                          placeholder="e.g. Unit price does not match vendor quote"
+                          className="mt-1.5 w-full rounded-lg border border-rose-300 bg-white px-3 py-2 text-sm"
+                        />
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={handleReject}
+                          className="mt-3 w-full rounded-lg bg-rose-700 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-800 disabled:opacity-50"
+                        >
+                          {busy ? "Processing..." : "Reject Purchase Order"}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                )}
               </div>
             )}
 
-            <div className="grid grid-cols-1 gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:grid-cols-4">
-              <div>
-                <div className="text-xs font-semibold uppercase text-slate-500">
-                  PO Date
-                </div>
-                <div className="mt-1 text-sm font-semibold text-slate-900">
-                  {formatIsoToDisplayDate(po.poDate)}
-                </div>
-              </div>
-              <div>
-                <div className="text-xs font-semibold uppercase text-slate-500">
-                  Vendor
-                </div>
-                <div className="mt-1 text-sm font-semibold text-slate-900">
-                  {po.vendorName}
-                </div>
-              </div>
-              <div>
-                <div className="text-xs font-semibold uppercase text-slate-500">
-                  Printed PO Total
-                </div>
-                <div className="mt-1 text-sm font-bold text-slate-900">
-                  {formatPaiseToInr(po.documentTotalPaise)}
-                </div>
-              </div>
-              <div>
-                <div className="text-xs font-semibold uppercase text-slate-500">
-                  Server Math Check
-                </div>
-                <div className="mt-1 text-xs font-semibold">
-                  {checks.totalsMatch === true && (
-                    <span className="inline-flex items-center gap-1 text-emerald-700">
-                      <CheckCircle2 className="h-4 w-4" /> Totals match (
-                      {formatPaiseToInr(checks.calculatedTotalPaise)})
+            {/* Append-only Action History */}
+            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+              <h3 className="flex items-center gap-2 text-sm font-bold text-slate-900">
+                <Clock className="h-4 w-4 text-slate-500" /> Action History (Append-Only Audit Trail)
+              </h3>
+              <div className="mt-4 space-y-3">
+                {history.map((entry) => (
+                  <div
+                    key={entry.id}
+                    className="flex flex-wrap items-start justify-between gap-2 border-l-2 border-slate-300 pl-3 text-xs"
+                  >
+                    <div>
+                      <span className="font-bold text-slate-900">{entry.action}</span>{" "}
+                      by{" "}
+                      <span className="font-mono font-semibold text-slate-700">
+                        @{entry.actorUsername}
+                      </span>{" "}
+                      <span className="text-slate-500">
+                        ({entry.fromStatus ? `${entry.fromStatus} → ` : ""}
+                        {entry.toStatus})
+                      </span>
+                      {entry.remark && (
+                        <p className="mt-0.5 text-slate-700">Remark: {entry.remark}</p>
+                      )}
+                    </div>
+                    <span className="font-mono text-[11px] text-slate-500">
+                      {new Date(entry.createdAt).toLocaleString("en-IN", {
+                        dateStyle: "medium",
+                        timeStyle: "medium",
+                        timeZone: "Asia/Kolkata",
+                      })}{" "}
+                      IST
                     </span>
-                  )}
-                  {checks.totalsMatch === false && (
-                    <span className="inline-flex items-center gap-1 text-rose-700">
-                      <AlertTriangle className="h-4 w-4" /> Mismatch (Sum:{" "}
-                      {formatPaiseToInr(checks.calculatedTotalPaise)})
-                    </span>
-                  )}
-                  {checks.totalsMatch === null && (
-                    <span className="inline-flex items-center gap-1 text-amber-700">
-                      <AlertTriangle className="h-4 w-4" /> Line items not checked
-                    </span>
-                  )}
-                </div>
+                  </div>
+                ))}
               </div>
             </div>
-
-            <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-              <div className="border-b border-slate-200 px-5 py-3 text-sm font-semibold text-slate-800">
-                Line Items ({lineItems.length})
-              </div>
-              {lineItems.length === 0 ? (
-                <div className="p-5 text-sm text-amber-700">
-                  No line items recorded — Line items not checked.
-                </div>
-              ) : (
-                <table className="w-full text-left text-sm">
-                  <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase text-slate-500">
-                    <tr>
-                      <th className="px-4 py-2.5">SKU</th>
-                      <th className="px-4 py-2.5">Description</th>
-                      <th className="px-4 py-2.5 text-right">Qty</th>
-                      <th className="px-4 py-2.5 text-right">Unit Price</th>
-                      <th className="px-4 py-2.5 text-right">Amount</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {lineItems.map((l) => (
-                      <tr key={l.id}>
-                        <td className="px-4 py-2.5 font-mono text-xs font-semibold">
-                          {l.sku}
-                        </td>
-                        <td className="px-4 py-2.5">{l.description}</td>
-                        <td className="px-4 py-2.5 text-right">{l.quantity}</td>
-                        <td className="px-4 py-2.5 text-right">
-                          {formatPaiseToInr(l.unitPricePaise)}
-                        </td>
-                        <td className="px-4 py-2.5 text-right font-semibold">
-                          {formatPaiseToInr(l.lineTotalPaise)}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              )}
-            </div>
-
-            {canApproverDecide && (
-              <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-                <h3 className="text-sm font-bold text-slate-900">
-                  Finance Decision
-                </h3>
-                <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
-                  <div className="rounded-lg border border-emerald-200 bg-emerald-50/40 p-4">
-                    <label className="block text-xs font-semibold text-emerald-900">
-                      Approval Remark (optional)
-                    </label>
-                    <input
-                      type="text"
-                      value={approveRemark}
-                      onChange={(e) => setApproveRemark(e.target.value)}
-                      placeholder="e.g. Verified rates against contract"
-                      className="mt-1.5 w-full rounded-lg border border-emerald-300 bg-white px-3 py-2 text-sm"
-                    />
-                    <button
-                      type="button"
-                      disabled={busy}
-                      onClick={handleApprove}
-                      className="mt-3 w-full rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-50"
-                    >
-                      {busy ? "Processing..." : "Approve Purchase Order"}
-                    </button>
-                  </div>
-
-                  <div className="rounded-lg border border-rose-200 bg-rose-50/40 p-4">
-                    <label className="block text-xs font-semibold text-rose-900">
-                      Rejection Reason (required) *
-                    </label>
-                    <input
-                      type="text"
-                      value={rejectReason}
-                      onChange={(e) => setRejectReason(e.target.value)}
-                      placeholder="e.g. Unit price does not match vendor quote"
-                      className="mt-1.5 w-full rounded-lg border border-rose-300 bg-white px-3 py-2 text-sm"
-                    />
-                    <button
-                      type="button"
-                      disabled={busy}
-                      onClick={handleReject}
-                      className="mt-3 w-full rounded-lg bg-rose-700 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-800 disabled:opacity-50"
-                    >
-                      {busy ? "Processing..." : "Reject Purchase Order"}
-                    </button>
-                  </div>
-                </div>
-              </div>
-            )}
           </div>
-        )}
 
-        {/* Append-only Action History */}
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-          <h3 className="flex items-center gap-2 text-sm font-bold text-slate-900">
-            <Clock className="h-4 w-4 text-slate-500" /> Action History (Append-Only Audit Trail)
-          </h3>
-          <div className="mt-4 space-y-3">
-            {history.map((entry) => (
-              <div
-                key={entry.id}
-                className="flex flex-wrap items-start justify-between gap-2 border-l-2 border-slate-300 pl-3 text-xs"
-              >
-                <div>
-                  <span className="font-bold text-slate-900">{entry.action}</span>{" "}
-                  by{" "}
-                  <span className="font-mono font-semibold text-slate-700">
-                    @{entry.actorUsername}
-                  </span>{" "}
-                  <span className="text-slate-500">
-                    ({entry.fromStatus ? `${entry.fromStatus} → ` : ""}
-                    {entry.toStatus})
-                  </span>
-                  {entry.remark && (
-                    <p className="mt-0.5 text-slate-700">Remark: {entry.remark}</p>
-                  )}
-                </div>
-                <span className="font-mono text-[11px] text-slate-500">
-                  {new Date(entry.createdAt).toLocaleString("en-IN", {
-                    dateStyle: "medium",
-                    timeStyle: "medium",
-                    timeZone: "Asia/Kolkata",
-                  })}{" "}
-                  IST
-                </span>
-              </div>
-            ))}
+          <div className="order-1 lg:order-2 lg:col-span-5">
+            <PdfPreviewPanel
+              previewUrl={`/api/pos/${po.id}/pdf`}
+              filename={po.pdfOriginalName}
+            />
           </div>
         </div>
       </div>

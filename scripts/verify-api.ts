@@ -164,6 +164,23 @@ async function main() {
   assert.equal(String(dupCreate.json.error).includes("creator1"), false);
   console.log("✓ Duplicate PO blocked with 409 without leaking owner");
 
+  // 7b. Identical PDF bytes uploaded under a different filename AND different PO number blocked by SHA-256 (409)
+  const renamedDup = await uploadAndParseSample(c2, "sample_1_digital.pdf");
+  assert.equal(renamedDup.duplicateFile, true);
+  const shaCreate = await api("POST", "/api/pos", c2, {
+    poNumber: `PO-RENAMED-${uniqueSuffix}`,
+    poDate: "2026-11-15",
+    vendorName: "ABC Industries",
+    documentTotal: 254200,
+    extractionMethod: "text_layer",
+    pdfStoragePath: renamedDup.storagePath,
+    pdfOriginalName: "renamed_copy.pdf",
+    lineItems: [],
+  });
+  assert.equal(shaCreate.status, 409);
+  assert.match(String(shaCreate.json.error), /SHA-256/i);
+  console.log("✓ Identical PDF bytes renamed + different PO number blocked by SHA-256 -> 409");
+
   // 8. Creator2 cannot open Creator1's PO (404) or its PDF (404)
   const c2Read = await api("GET", `/api/pos/${po1Id}`, c2);
   assert.equal(c2Read.status, 404);

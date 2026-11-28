@@ -11,6 +11,12 @@ import {
   createPurchaseOrderForUser,
   listPurchaseOrdersForUser,
 } from "@/lib/po-service";
+import {
+  computeSha256Hex,
+  downloadPdfBytes,
+  isValidPdfMagicHeader,
+  MAX_PDF_BYTES,
+} from "@/lib/storage";
 import type { ExtractionMethod } from "@/db/schema";
 
 const lineItemSchema = z.object({
@@ -62,12 +68,33 @@ export async function POST(req: Request) {
       });
     }
 
+    if (!parsed.data.pdfStoragePath.startsWith(`pos/${user.id}/`)) {
+      return apiError(403, "Unauthorized storage object path.");
+    }
+
+    const pdfBytes = await downloadPdfBytes(parsed.data.pdfStoragePath);
+    if (pdfBytes.byteLength === 0 || pdfBytes.byteLength > MAX_PDF_BYTES) {
+      return apiError(400, "Uploaded PDF is empty or exceeds the 5 MB limit.");
+    }
+    if (!isValidPdfMagicHeader(pdfBytes)) {
+      return apiError(400, "Uploaded file is not a valid PDF document.");
+    }
+    const pdfSha256 = computeSha256Hex(pdfBytes);
+
     const result = await createPurchaseOrderForUser(user, {
       ...parsed.data,
+      pdfSha256,
       extractionMethod: parsed.data.extractionMethod as ExtractionMethod | undefined,
     });
 
     if (!result.ok) {
+      logEvent("warn", "Create PO rejected", {
+        route: "POST /api/pos",
+        requestId,
+        userId: user.id,
+        status: result.status,
+        reason: result.error,
+      });
       return apiError(result.status, result.error, { details: result.details });
     }
 

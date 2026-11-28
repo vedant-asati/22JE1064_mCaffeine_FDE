@@ -48,6 +48,7 @@ export interface PoWriteInput {
   extractionMethod?: ExtractionMethod;
   pdfStoragePath?: string;
   pdfOriginalName?: string;
+  pdfSha256?: string;
   lineItems: PoLineInput[];
 }
 
@@ -115,10 +116,32 @@ export async function checkDuplicatePoNumber(
   return Boolean(existing);
 }
 
-function isPgUniqueViolation(err: unknown): boolean {
-  if (!err || typeof err !== "object") return false;
-  const record = err as { code?: string; cause?: { code?: string } };
-  return record.code === "23505" || record.cause?.code === "23505";
+export async function checkDuplicatePdfHash(sha256: string): Promise<boolean> {
+  const normalized = sha256.trim().toLowerCase();
+  if (!normalized) return false;
+
+  const db = getDb();
+  const [existing] = await db
+    .select({ id: purchaseOrders.id })
+    .from(purchaseOrders)
+    .where(eq(purchaseOrders.pdfSha256, normalized))
+    .limit(1);
+
+  return Boolean(existing);
+}
+
+function getUniqueViolationField(err: unknown): "sha256" | "po_number" | null {
+  if (!err || typeof err !== "object") return null;
+  const record = err as {
+    code?: string;
+    constraint?: string;
+    cause?: { code?: string; constraint?: string };
+  };
+  const code = record.code ?? record.cause?.code;
+  if (code !== "23505") return null;
+  const constraint = record.constraint ?? record.cause?.constraint ?? "";
+  if (constraint.includes("pdf_sha256")) return "sha256";
+  return "po_number";
 }
 
 export async function listPurchaseOrdersForUser(user: AuthUser) {
@@ -352,6 +375,18 @@ export async function createPurchaseOrderForUser(
     };
   }
 
+  if (input.pdfSha256) {
+    const isDupFile = await checkDuplicatePdfHash(input.pdfSha256);
+    if (isDupFile) {
+      return {
+        ok: false,
+        status: 409,
+        error:
+          "An identical PDF file (matching SHA-256 content hash) has already been uploaded.",
+      };
+    }
+  }
+
   const checks = validatePoChecks({
     poNumber,
     poDateIso,
@@ -383,6 +418,7 @@ export async function createPurchaseOrderForUser(
           creatorId: user.id,
           pdfStoragePath: input.pdfStoragePath!,
           pdfOriginalName: input.pdfOriginalName!.trim(),
+          pdfSha256: input.pdfSha256?.trim().toLowerCase() ?? null,
         })
         .returning({ id: purchaseOrders.id });
 
@@ -415,7 +451,16 @@ export async function createPurchaseOrderForUser(
 
     return { ok: true, data: { id: createdId } };
   } catch (err) {
-    if (isPgUniqueViolation(err)) {
+    const dupField = getUniqueViolationField(err);
+    if (dupField === "sha256") {
+      return {
+        ok: false,
+        status: 409,
+        error:
+          "An identical PDF file (matching SHA-256 content hash) has already been uploaded.",
+      };
+    }
+    if (dupField === "po_number") {
       return {
         ok: false,
         status: 409,
@@ -562,7 +607,7 @@ export async function updatePurchaseOrderForUser(
 
     return { ok: true, data: { id: poId, checks } };
   } catch (err) {
-    if (isPgUniqueViolation(err)) {
+    if (getUniqueViolationField(err) === "po_number") {
       return {
         ok: false,
         status: 409,
