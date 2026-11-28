@@ -138,6 +138,62 @@ describe("Tier-2 OCR box parser & Tier-3 Gemini normalization", () => {
     expect(res.checks.validForSubmit).toBe(true);
   });
 
+  it("extracts tilted OCR scans with squashed UnitPrice header and near-Qty units like '5kg'", () => {
+    const tiltedBoxes = [
+      { str: "Order", x: 34.0, y: 670.8, width: 29.6, height: 10 },
+      { str: "No.", x: 67.6, y: 672.0, width: 16.8, height: 10 },
+      { str: ":", x: 88.4, y: 672.8, width: 2.4, height: 10 },
+      { str: "PO-2026-013", x: 95.6, y: 672.8, width: 70.0, height: 10 },
+      { str: "PO", x: 375.6, y: 681.6, width: 14.4, height: 10 },
+      { str: "Date", x: 394.8, y: 682.4, width: 22.4, height: 10 },
+      { str: ":", x: 421.6, y: 682.8, width: 2.0, height: 10 },
+      { str: "26/11/2026", x: 428.0, y: 683.2, width: 54.4, height: 10 },
+      { str: "Vendor", x: 34.8, y: 648.0, width: 32.4, height: 10 },
+      { str: ":", x: 70.8, y: 648.8, width: 1.6, height: 10 },
+      { str: "Malabar", x: 76.8, y: 649.2, width: 36.0, height: 10 },
+      { str: "Spices", x: 115.6, y: 648.8, width: 29.6, height: 10 },
+      { str: "&", x: 149.2, y: 651.6, width: 6.0, height: 10 },
+      { str: "Oils", x: 158.8, y: 651.6, width: 17.2, height: 10 },
+      { str: "SKU", x: 36.0, y: 608.4, width: 22.4, height: 10 },
+      { str: "Description", x: 75.2, y: 608.4, width: 60.0, height: 10 },
+      { str: "Qty", x: 203.2, y: 611.6, width: 18.0, height: 10 },
+      { str: "UnitPrice", x: 237.2, y: 614.8, width: 50.8, height: 10 },
+      { str: "Amount", x: 303.6, y: 617.2, width: 42.0, height: 10 },
+      { str: "MC-701", x: 37.2, y: 583.2, width: 37.2, height: 10 },
+      { str: "Cardamom", x: 81.2, y: 584.4, width: 48.4, height: 10 },
+      { str: "Essential", x: 134.0, y: 586.4, width: 40.4, height: 10 },
+      { str: "Oil", x: 178.0, y: 588.0, width: 12.4, height: 10 },
+      { str: "5kg", x: 194.4, y: 586.4, width: 14.8, height: 10 },
+      { str: "10", x: 230.0, y: 589.2, width: 10.0, height: 10 },
+      { str: "Rs.", x: 258.0, y: 590.4, width: 14.0, height: 10 },
+      { str: "3,200.00", x: 276.4, y: 588.8, width: 39.2, height: 10 },
+      { str: "Rs.", x: 324.8, y: 592.0, width: 13.6, height: 10 },
+      { str: "32,000.00", x: 343.2, y: 591.2, width: 44.4, height: 10 },
+      { str: "PO", x: 360.0, y: 548.8, width: 15.2, height: 10 },
+      { str: "TOTAL", x: 378.4, y: 550.0, width: 43.2, height: 10 },
+      { str: ":", x: 418.4, y: 547.2, width: 4.0, height: 10 },
+      { str: "Rs.", x: 431.6, y: 551.2, width: 16.4, height: 10 },
+      { str: "32,000.00", x: 452.4, y: 550.4, width: 48.0, height: 10 },
+    ];
+
+    const res = parsePositionedTextItems([tiltedBoxes], "ocr_tesseract");
+    expect(res.readable).toBe(true);
+    expect(res.poNumber).toBe("PO-2026-013");
+    expect(res.poDateIso).toBe("2026-11-26");
+    expect(res.vendorName).toBe("Malabar Spices & Oils");
+    expect(res.lineItems).toHaveLength(1);
+    expect(res.lineItems[0]).toEqual({
+      sku: "MC-701",
+      description: "Cardamom Essential Oil 5kg",
+      quantity: 10,
+      unitPricePaise: 320000,
+      lineTotalPaise: 3200000,
+    });
+    expect(res.documentTotalPaise).toBe(3200000);
+    expect(res.checks.totalsMatch).toBe(true);
+    expect(res.checks.validForSubmit).toBe(true);
+  });
+
   it("normalizes Gemini JSON output and preserves mismatched printed totals", () => {
     const res = normalizeGeminiOcrPayload({
       po_number: "PO-2026-005",

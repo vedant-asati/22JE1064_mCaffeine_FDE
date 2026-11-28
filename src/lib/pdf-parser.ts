@@ -84,7 +84,25 @@ function groupItemsIntoRows(pages: OcrBoxItem[][]): TextRow[] {
 
     const rows: TextRow[] = [];
     for (const item of nonEmpty) {
-      const existing = rows.find((r) => Math.abs(r.y - item.y) <= 6);
+      let existing: TextRow | undefined;
+      for (const r of rows) {
+        let nearest = r.items[0];
+        let minDx = Math.abs(item.x - nearest.x);
+        for (let i = 1; i < r.items.length; i++) {
+          const dx = Math.abs(item.x - r.items[i].x);
+          if (dx < minDx) {
+            minDx = dx;
+            nearest = r.items[i];
+          }
+        }
+        // Adapt Y tolerance slightly with horizontal distance so tilted scans stay grouped
+        // while keeping small vertical tolerance when items stack at the same X coordinate.
+        const adaptiveTol = 5.5 + Math.min(8, minDx * 0.035);
+        if (Math.abs(nearest.y - item.y) <= adaptiveTol) {
+          existing = r;
+          break;
+        }
+      }
       if (existing) {
         existing.items.push(item);
       } else {
@@ -259,10 +277,14 @@ function detectTableColumns(row: TextRow): TableColumnBounds | null {
 
   for (const box of candidates) {
     const t = box.text.trim().toLowerCase();
+    const compact = t.replace(/\s+/g, "");
     if (!t) continue;
     if (!srBox && (t === "sr." || t === "sr" || t === "s.no." || t === "s.no")) {
       srBox = { x: box.x, rightX: box.rightX };
-    } else if (!skuBox && (t === "sku" || t === "item code" || t === "code")) {
+    } else if (
+      !skuBox &&
+      (t === "sku" || t === "item code" || compact === "itemcode" || t === "code")
+    ) {
       skuBox = { x: box.x, rightX: box.rightX };
     } else if (!descBox && t.includes("description")) {
       descBox = { x: box.x, rightX: box.rightX };
@@ -270,10 +292,16 @@ function detectTableColumns(row: TextRow): TableColumnBounds | null {
       qtyBox = { x: box.x, rightX: box.rightX };
     } else if (
       !priceBox &&
-      (t.includes("unit price") || t.includes("rate") || t === "price")
+      (t.includes("unit price") ||
+        compact.includes("unitprice") ||
+        t.includes("rate") ||
+        t === "price")
     ) {
       priceBox = { x: box.x, rightX: box.rightX };
-    } else if (!amountBox && (t.includes("amount") || t.includes("line total"))) {
+    } else if (
+      !amountBox &&
+      (t.includes("amount") || t.includes("line total") || compact.includes("linetotal"))
+    ) {
       amountBox = { x: box.x, rightX: box.rightX };
     }
   }
@@ -346,12 +374,17 @@ function extractLineItems(rows: TextRow[]): ParsedLineItem[] {
         continue;
       }
 
-      if (item.x < numericZoneStart) {
-        if (item.x < skuDescBoundary) {
-          skuParts.push(txt);
-        } else {
-          descParts.push(txt);
-        }
+      const isPureNumericToken = /^[\d,]+(?:\.\d+)?$/.test(txt);
+      const belongsToDescription =
+        item.x < skuDescBoundary
+          ? false
+          : item.x < numericZoneStart ||
+            (item.x < cols.qtyLeft && !isPureNumericToken);
+
+      if (item.x < skuDescBoundary) {
+        skuParts.push(txt);
+      } else if (belongsToDescription) {
+        descParts.push(txt);
       } else {
         const distQty = Math.abs(itemCenter - cols.qtyCenter);
         const distPrice = Math.abs(itemCenter - cols.priceCenter);
